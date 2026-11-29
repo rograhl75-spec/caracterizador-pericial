@@ -1,7 +1,7 @@
 /* ===== Alertas de alteração em fontes oficiais =====
    Arquivo gravado pelo robô (scripts/monitor.mjs, GitHub Actions). Pode ser editado à mão:
    depois de revisar um alerta, troque status:'pendente' por status:'revisado'. */
-const MONITOR = {"ultima":"2026-11-28","fontes":{"nr09":{"ok":"2026-11-27","falhas":2},"nr01":{"ok":"2026-11-27","falhas":2},"nr10":{"ok":"2026-11-27","falhas":2},"nr15":{"ok":"2026-11-27","falhas":2},"nr16":{"ok":"2026-11-27","falhas":2},"nho":{"ok":"2026-11-27","falhas":2},"in128":{"ok":"2026-11-27","falhas":2},"sst":{"ok":"2026-11-27","falhas":2},"ec103":{"ok":"2026-11-28","falhas":0},"lei8213":{"ok":"2026-11-28","falhas":0},"d3048":{"ok":"2026-11-28","falhas":0},"dou":{"ok":"2026-11-26","falhas":6}}};
+const MONITOR = {"ultima":"2026-11-29","fontes":{"nr09":{"ok":"2026-11-27","falhas":3},"nr01":{"ok":"2026-11-27","falhas":3},"nr10":{"ok":"2026-11-27","falhas":3},"nr15":{"ok":"2026-11-27","falhas":3},"nr16":{"ok":"2026-11-27","falhas":3},"nho":{"ok":"2026-11-27","falhas":3},"in128":{"ok":"2026-11-27","falhas":3},"sst":{"ok":"2026-11-27","falhas":3},"ec103":{"ok":"2026-11-29","falhas":0},"lei8213":{"ok":"2026-11-29","falhas":0},"d3048":{"ok":"2026-11-29","falhas":0},"dou":{"ok":"2026-11-26","falhas":7}}};
 const ALERTAS = [
  {
   "id": "in215-2026",
@@ -25,6 +25,17 @@ const ALERTAS = [
   "analise": "Impacto: nenhum\n(1) A portaria dispensa, a pedido, Edvaldo Estevam Alves do mandato de Conselheiro Suplente, representante do Governo na 5ª Junta do Conselho de Recursos da Previdência Social (CRPS), a partir de 12/10/2026. É ato de pessoal, publicado na Seção 2 do DOU.\n(2) Não altera nada do que o app usa: limites de tolerância, graus, anexos da NR-15/NR-16, marcos de vigência, regras do INSS para agentes nocivos, PPP/LTCAT, adicionais ou teses de tribunais. A menção ao art. 303 do Decreto 3.048/99 serve só para fundamentar a competência do ato. Nenhuma atualização é necessária.",
   "issue": "https://github.com/rograhl75-spec/caracterizador-pericial/issues/41",
   "nota": "Revisado em 26/11/2026: ato de pessoal (dispensa de conselheiro suplente da 5ª Junta do CRPS); cita o Decreto 3.048/99 só no preâmbulo. Não altera a base do app."
+ },
+ {
+  "id": "cdec8110d5e2",
+  "fonte": "dou",
+  "nomeFonte": "Diário Oficial da União (busca por termos)",
+  "data": "2026-11-29",
+  "status": "pendente",
+  "tipo": "fonte-inacessivel",
+  "titulo": "Diário Oficial da União (busca por termos): sem acesso há 7 verificações (HTTP 502)",
+  "url": "https://www.in.gov.br/consulta",
+  "issue": "https://github.com/rograhl75-spec/caracterizador-pericial/issues/44"
  }
 ];
 if (typeof module !== 'undefined') module.exports = {ALERTAS, MONITOR};
