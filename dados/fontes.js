@@ -28,7 +28,7 @@ const FONTES = [
   url:MTE_NR+'norma-regulamentadora-no-10-nr-10', monitor:{modo:'links', linkFiltro:'\\.pdf'}},
  {id:'nr15', nome:'NR-15 e anexos', area:'trab', versao:'Até a Portaria MTE 2.021/2025 (item 15.4.1.3); Anexos 3, 11 e 13 conferidos com o texto oficial', conferido:'2026-11-21',
   url:MTE_NR+'norma-regulamentadora-no-15-nr-15', monitor:{modo:'links', linkFiltro:'\\.pdf'}},
- {id:'nr16', nome:'NR-16 e anexos', area:'trab', versao:'Até a Portaria MTE 2.021/2025 (Anexo V) e 1.411/2025 (Anexo VI); Anexo 4 ainda remete ao item 10.2.8 da NR-10 antiga', conferido:'2026-11-21',
+ {id:'nr16', nome:'NR-16 e anexos', area:'trab', versao:'Até a Portaria MTE 2.021/2025 (Anexo 5) e 1.411/2025 (Anexo 6); Anexo 4 ainda remete ao item 10.2.8 da NR-10 antiga', conferido:'2026-11-21',
   url:MTE_NR+'norma-regulamentadora-no-16-nr-16', monitor:{modo:'links', linkFiltro:'\\.pdf'}},
  {id:'sst', nome:'Portarias SST do MTE (ano corrente)', area:'trab', versao:'Lidas até a Portaria MTE 1.758/2026', conferido:'2026-11-21',
   url:MTE_SST, monitor:{modo:'links', urls:[MTE_SST+'{ano}-1', MTE_SST+'{ano}', MTE_SST+'{ano-1}-1', MTE_SST+'{ano-1}'],

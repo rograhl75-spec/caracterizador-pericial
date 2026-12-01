@@ -16,7 +16,7 @@ const NR16_GERAL = [
 ];
 
 const NR16 = [
-{id:'a1', n:'Anexo I', t:'Explosivos', port:'Portaria SSMT 2/1979', j:['s364'],
+{id:'a1', n:'Anexo 1', t:'Explosivos', port:'Portaria SSMT 2/1979', j:['s364'],
  secoes:[
   {tit:'Item 1 — Quadro 1: atividades perigosas', sel:'atv', cols:['Atividade','Têm direito ao adicional'], itens:[
    ['a','No armazenamento de explosivos','Todos os trabalhadores nessa atividade ou que permaneçam na área de risco'],
@@ -30,7 +30,7 @@ const NR16 = [
   {tit:'Item 2', txt:'O trabalhador enquadrado faz jus a 30% sobre o salário, sem gratificações, prêmios ou participação nos lucros, ressalvada a opção pela insalubridade.'},
   {tit:'Item 3 — Áreas de risco (Quadros 2, 3 e 4)', calc:'explosivos', txt:'a) armazenagem de pólvoras químicas, artifícios pirotécnicos e produtos químicos para misturas explosivas ou fogos de artifício (Quadro 2); b) armazenagem de explosivos iniciadores (Quadro 3); c) armazenagem de explosivos de ruptura e pólvoras mecânicas — pólvora negra e chocolate ou parda (Quadro 4); d) depósitos barricados ou entrincheirados: distâncias do Quadro 4 reduzidas à metade; e) é obrigatória a delimitação física da área de risco.'}
  ]},
-{id:'a2', n:'Anexo II', t:'Inflamáveis', port:'Portaria MTb 3.214/1978; Portaria MTE 545/2000', j:['s39','oj385','s364','tst82','tst87'],
+{id:'a2', n:'Anexo 2', t:'Inflamáveis', port:'Portaria MTb 3.214/1978; Portaria MTE 545/2000', j:['s39','oj385','s364','tst82','tst87'],
  secoes:[
   {tit:'Item 1 — Atividades ou operações perigosas', sel:'atv', cols:['Atividade','Têm direito ao adicional (30%)'], itens:[
    ['a','Na produção, transporte, processamento e armazenamento de gás liquefeito','Na produção, transporte, processamento e armazenamento de gás liquefeito'],
@@ -77,10 +77,10 @@ const NR16 = [
   {tit:'Item 4 — Não caracterizam periculosidade', sel:'exc', cols:['Hipótese','Condição'], itens:[
    ['4.1','Manuseio, armazenagem e transporte de líquidos inflamáveis em embalagens certificadas (simples, compostas ou combinadas)','Dentro dos limites do Quadro I do anexo, independentemente do número de embalagens, obedecidas as NR, a NBR 11564/91 e a legislação de produtos perigosos'],
    ['4.2','Manuseio, armazenagem e transporte de recipientes de até 5 litros, lacrados na fabricação, com líquidos inflamáveis','Independentemente do número de recipientes, obedecidas as NR e a legislação de produtos perigosos']]},
-  {tit:'Nota do especialista — empilhadeira a GLP', txt:'A troca do cilindro de GLP de empilhadeira não consta expressamente do Anexo II nem do Quadro do item 3. O TST (Tema 87, IRR, 24/03/2025) fixou que o adicional é devido a quem abastece empilhadeiras trocando cilindros de GLP, ainda que a operação dure tempo extremamente reduzido. Para as demais situações vale a Súmula 364. O tanque de consumo próprio da máquina não conta para o item 16.6 (16.6.1 e 16.6.1.1).'},
+  {tit:'Nota do especialista — empilhadeira a GLP', txt:'A troca do cilindro de GLP de empilhadeira não consta expressamente do Anexo 2 nem do Quadro do item 3. O TST (Tema 87, IRR, 24/03/2025) fixou que o adicional é devido a quem abastece empilhadeiras trocando cilindros de GLP, ainda que a operação dure tempo extremamente reduzido. Para as demais situações vale a Súmula 364. O tanque de consumo próprio da máquina não conta para o item 16.6 (16.6.1 e 16.6.1.1).'},
   {tit:'Transporte (itens 16.6 e 16.6.1.1 da NR)', calc:'transporte'}
  ]},
-{id:'a3', n:'Anexo III', t:'Segurança pessoal ou patrimonial', port:'Portaria MTE 1.885/2013', j:['s364'],
+{id:'a3', n:'Anexo 3', t:'Segurança pessoal ou patrimonial', port:'Portaria MTE 1.885/2013', j:['s364'],
  secoes:[
   {tit:'Item 1', txt:'São perigosas as atividades ou operações que impliquem exposição dos profissionais de segurança pessoal ou patrimonial a roubos ou outras espécies de violência física.'},
   {tit:'Item 2 — Quem é profissional de segurança (atender a uma das condições)', sel:'cond', cols:['Condição','Descrição'], itens:[
@@ -97,7 +97,7 @@ const NR16 = [
    ['8','Supervisão/fiscalização operacional','Supervisão e/ou fiscalização direta dos locais de trabalho para acompanhamento e orientação dos vigilantes'],
    ['9','Telemonitoramento/telecontrole','Execução de controle e/ou monitoramento de locais, através de sistemas eletrônicos de segurança']]}
  ]},
-{id:'a4', n:'Anexo IV', t:'Energia elétrica', port:'Portaria MTE 1.078/2014 · nova NR-10 em 01/06/2027 (Portaria MTE 737/2026)', j:['s364','s191'],
+{id:'a4', n:'Anexo 4', t:'Energia elétrica', port:'Portaria MTE 1.078/2014 · nova NR-10 em 01/06/2027 (Portaria MTE 737/2026)', j:['s364','s191'],
  secoes:[
   {tit:'Item 1 — Têm direito ao adicional', sel:'atv', cols:['Hipótese','Descrição'], itens:[
    ['a','Alta tensão','Atividades ou operações em instalações ou equipamentos elétricos energizados em alta tensão'],
@@ -117,7 +117,7 @@ const NR16 = [
    ['III','Inspeção, testes, ensaios, calibração, medição e reparos em equipamentos e materiais elétricos, eletrônicos, eletromecânicos e de segurança individual e coletiva em sistemas elétricos de potência de alta e baixa tensão','a) oficinas e laboratórios de testes e manutenção elétrica, eletrônica e eletromecânica com equipamentos energizados ou passíveis de energização acidental; b) sala de controle e casas de máquinas de usinas e unidades geradoras; c) pátios e salas de operação de subestações, inclusive consumidoras; d) salas de ensaios elétricos de alta tensão; e) sala de controle dos centros de operações'],
    ['IV','Treinamento em equipamentos ou instalações do SEP, energizadas ou desenergizadas mas com possibilidade de energização acidental ou por falha operacional','a) todas as áreas descritas nos itens anteriores']]}
  ]},
-{id:'a5', n:'Anexo V', t:'Motocicleta', port:'Portaria MTE 2.021/2025 (vigente desde 03/04/2026)', j:['s364','tst101','adpf1337'],
+{id:'a5', n:'Anexo 5', t:'Motocicleta', port:'Portaria MTE 2.021/2025 (vigente desde 03/04/2026)', j:['s364','tst101','adpf1337'],
  secoes:[
   {tit:'Item 2 — Campo de aplicação', txt:'2.1 Atividades que envolvam deslocamento de trabalhadores em motocicletas nas vias terrestres do Código de Trânsito Brasileiro. 2.2 Motocicleta: veículo automotor de duas rodas, com ou sem side-car, conduzido em posição montada ou sentada (motonetas). 2.3 Não se aplica a veículos que não necessitem de emplacamento ou que não exijam CNH.'},
   {tit:'Item 3.1 — Atividade perigosa', sel:'atv', cols:['Item','Descrição'], itens:[
@@ -130,7 +130,7 @@ const NR16 = [
    ['2.3','Veículo sem emplacamento ou sem CNH','Veículos que não necessitam de emplacamento ou que não exigem carteira nacional de habilitação']]},
   {tit:'Item 4 e histórico', txt:'4.1 A caracterização ou descaracterização é responsabilidade da organização, por laudo de Médico do Trabalho ou Engenheiro de Segurança do Trabalho (art. 195 da CLT e item 16.3). O Anexo 5 anterior (Portaria MTE 1.565/2014) foi anulado por decisão judicial. A Lei 12.997/2014 incluiu o §4º no art. 193 da CLT.'}
  ]},
-{id:'a6', n:'Anexo VI', t:'Agentes das autoridades de trânsito', port:'Portaria MTE 1.411/2025', j:[],
+{id:'a6', n:'Anexo 6', t:'Agentes das autoridades de trânsito', port:'Portaria MTE 1.411/2025', j:[],
  secoes:[
   {tit:'Item 2 — Campo de aplicação', txt:'2.1 Atividades dos Agentes das Autoridades de Trânsito com exposição a colisões, atropelamentos ou outras espécies de acidentes ou violências. 2.1.1 São agentes os previstos no Anexo I do Código de Trânsito Brasileiro (Lei 9.503/1997). 2.2 Nos termos previstos em lei, aplica-se a outras relações jurídicas.'},
   {tit:'Item 3 — Caracterização', sel:'atv', cols:['Item','Descrição'], itens:[
