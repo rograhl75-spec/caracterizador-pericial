@@ -247,3 +247,11 @@ test('roteiros de quesitos: gerais, por agente, insalubridade e periculosidade',
   for (const e of ['ruido','calor','vibracao','quimico','biologico','eletricidade','radion','outro']) assert.ok(QUESITOS.ap[e] && QUESITOS.ap[e].length, e);
   for (const q of [...QUESITOS.ap_geral, ...QUESITOS.ins, ...QUESITOS.per, ...Object.values(QUESITOS.ap).flat()]) assert.match(q, /\?|\)$/, q);
 });
+
+test('Anexo 11, ficha rápida: CAS de todas as entradas, com dígito verificador, e códigos do Anexo IV válidos', async () => {
+  const { createRequire } = await import('node:module'); const { A11_CAS, A11_IV } = createRequire(import.meta.url)('../dados/a11-ficha.js');
+  const ok = c => { const d = c.replace(/-/g,''); let s = 0; for (let i = 0; i < d.length - 1; i++) s += Number(d[d.length - 2 - i]) * (i + 1); return s % 10 === Number(d[d.length - 1]); };
+  assert.equal(Object.keys(A11_CAS).length, X.A11.length);
+  for (const x of X.A11) { const c = A11_CAS[x.n]; assert.ok(c && /^\d{2,7}-\d\d-\d$/.test(c) && ok(c), x.n + ': ' + c); }
+  for (const [c, v] of Object.entries(A11_IV)) { assert.ok(Object.values(A11_CAS).includes(c), c); assert.match(v[2], /^0[1-4]\.\d\d\.\d{3}$/); }
+});

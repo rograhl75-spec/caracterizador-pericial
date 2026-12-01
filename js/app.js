@@ -1,6 +1,6 @@
 /* ===== Interface ===== */
 /* versão do app: mude junto com VERSAO em sw.js a cada publicação (o teste confere) */
-const APP_VERSAO = {n:33, data:'2026-12-01'};
+const APP_VERSAO = {n:34, data:'2026-12-01'};
 const versaoTxt = () => 'versão '+APP_VERSAO.n+' de '+APP_VERSAO.data.split('-').reverse().join('/');
 const $ = (s,el=document)=>el.querySelector(s);
 const esc = s => String(s??'').replace(/[&<>"]/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -760,7 +760,17 @@ function calcIns(an){
   return '';
 }
 function normTxt(s){ return String(s||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase(); }
-function a11Match(s,q){ if(!q) return true; const nq=normTxt(q); return [s.n,...(s.vide||[]),...(s.al||[])].some(x=>normTxt(x).includes(nq)); }
+const a11Cas = s => (typeof A11_CAS!=='undefined'&&A11_CAS[s.n])||'';
+function a11Match(s,q){ if(!q) return true; const nq=normTxt(q); return [s.n,...(s.vide||[]),...(s.al||[]),a11Cas(s)].some(x=>normTxt(x).includes(nq)); }
+/* LINACH Grupo 1 (dados/biblioteca.js): CAS sem os zeros à esquerda */
+let LINACH_CAS=null;
+function linachDe(cas){ if(!cas||typeof LIB==='undefined'||!LIB.linach) return null; if(!LINACH_CAS){ LINACH_CAS={}; LIB.linach.forEach(r=>{ const c=String(r[1]||'').replace(/^0+/,''); if(/^\d+-\d\d-\d$/.test(c)) LINACH_CAS[c]=r[0]; }); } return LINACH_CAS[cas]||null; }
+function a11Ficha(s){ const cas=a11Cas(s), iv=cas&&typeof A11_IV!=='undefined'?A11_IV[cas]:null, li=linachDe(cas);
+  const kv=(k,v)=>'<div><span>'+k+'</span><b>'+v+'</b></div>';
+  return '<div class="a11ficha"><h4>Ficha rápida: '+esc(s.n)+'</h4><div class="kv">'+kv('CAS',cas?esc(cas):'—')+kv('LT (NR-15, Anexo 11)',(s.ppm!==null?brn(s.ppm)+' ppm':'')+(s.ppm!==null&&s.mg!==null?' · ':'')+(s.mg!==null?brn(s.mg)+' mg/m³':'')||'—')+kv('Grau',s.g||'—')+kv('Valor teto',s.teto?'sim':'não')+kv('Absorção pela pele',s.pele?'sim':'não')+'</div>'+(s.obs?'<p class="small">'+esc(s.obs)+'</p>':'')+
+   '<p class="small"><b>LINACH, Grupo 1:</b> '+(li&&/bebidas alco/i.test(li)?'consta apenas como "'+esc(li)+'": refere-se ao consumo de bebidas alcoólicas, não à exposição ocupacional.':li?'sim ('+esc(li)+'): cancerígeno confirmado para humanos; para a aposentadoria especial, avaliação qualitativa (IN 128/2022, art. 298), se também constar do Anexo IV.':'não consta pelo CAS.')+'</p>'+
+   '<p class="small"><b>Aposentadoria especial:</b> '+(iv?'citado no Anexo IV do Decreto 3.048/99, código '+esc(iv[0])+' ('+esc(iv[1])+'); eSocial, Tabela 24: '+esc(iv[2])+'.':'não citado nominalmente no Anexo IV. Como o rol de agentes do Anexo IV é exaustivo, a exposição só conta para a aposentadoria especial se o agente se enquadrar em algum código (ex.: derivados de petróleo no 1.0.17, nas atividades descritas); para insalubridade, vale o Anexo 11.')+'</p>'+
+   '<p class="fine">CAS conferido no PubChem em 01/12/2026. Associação ao Anexo IV feita pelo nome do agente no decreto; confira as atividades descritas em cada código.</p></div>'; }
 function quim11(){
   const n=v=>num(insv(v,INS_PADRAO[v]??'')); const q=insv('q11',''); const sel=insv('sub',null); const s= sel===null?null:A11[+sel];
   const un=insv('un', s&&s.ppm===null?'mg':'ppm');
@@ -768,10 +778,11 @@ function quim11(){
   const md=n('md'), mx=n('mx'), hs=n('hs');
   const list=A11.map((x,k)=>[x,k]).filter(([x])=>a11Match(x,q));
   if(q){ const nq=normTxt(q), rank=x=>{ const n=normTxt(x.n); return n.startsWith(nq)?0: new RegExp('(^|[^a-z0-9])'+nq.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')).test(n)?1: n.includes(nq)?2:3; }; list.sort((a,b)=>rank(a[0])-rank(b[0])); } /* nome principal antes dos sinônimos */
-  let h='<label class="f grow" for="i-q11"><span>Pesquisar no Quadro 1 (nome, sinônimo ou fórmula)</span><input id="i-q11" type="search" data-ins="q11" value="'+esc(q)+'" placeholder="Ex.: tolueno, toluol, MEK, H2S, formol"></label>';
+  let h='<label class="f grow" for="i-q11"><span>Pesquisar no Quadro 1 (nome, sinônimo, fórmula ou CAS)</span><input id="i-q11" type="search" data-ins="q11" value="'+esc(q)+'" placeholder="Ex.: tolueno, toluol, MEK, H2S, formol, 108-88-3"></label>';
   h+='<div class="scrollx a11wrap"><table class="pt a11"><thead><tr><th>Agente químico</th><th>Outros nomes</th><th>ppm</th><th>mg/m³</th><th>Teto</th><th>Pele</th><th>Grau</th><th></th></tr></thead><tbody>'+
-   list.map(([x,k])=>'<tr class="'+(String(sel)===String(k)?'on':'')+'"><td><b>'+hl(x.n,q)+'</b>'+(x.obs?'<small>'+esc(x.obs)+'</small>':'')+'</td><td class="small">'+[...(x.vide||[]),...(x.al||[])].map(a=>hl(a,q)).join('; ')+'</td><td class="mono">'+(x.ppm===null?'—':brn(x.ppm))+'</td><td class="mono">'+(x.mg===null?'—':brn(x.mg))+'</td><td>'+(x.teto?'<span class="tag t-teto">teto</span>':'')+'</td><td>'+(x.pele?'<span class="tag">pele</span>':'')+'</td><td>'+(x.g?'<em class="g-'+(x.g==='máximo'?'max':x.g==='médio'?'med':'min')+'">'+x.g+'</em>':'—')+'</td><td>'+((x.ppm!==null||x.mg!==null)?'<button class="ghost sm" data-a11="'+k+'">Usar</button>':'')+'</td></tr>').join('')+
+   list.map(([x,k])=>'<tr class="'+(String(sel)===String(k)?'on':'')+'"><td><b>'+hl(x.n,q)+'</b>'+(x.obs?'<small>'+esc(x.obs)+'</small>':'')+'</td><td class="small">'+(a11Cas(x)?'<span class="mono">CAS '+hl(a11Cas(x),q)+'</span>'+((x.vide||[]).length||(x.al||[]).length?'; ':''):'')+[...(x.vide||[]),...(x.al||[])].map(a=>hl(a,q)).join('; ')+'</td><td class="mono">'+(x.ppm===null?'—':brn(x.ppm))+'</td><td class="mono">'+(x.mg===null?'—':brn(x.mg))+'</td><td>'+(x.teto?'<span class="tag t-teto">teto</span>':'')+'</td><td>'+(x.pele?'<span class="tag">pele</span>':'')+'</td><td>'+(x.g?'<em class="g-'+(x.g==='máximo'?'max':x.g==='médio'?'med':'min')+'">'+x.g+'</em>':'—')+'</td><td>'+'<button class="ghost sm" data-a11="'+k+'">'+((x.ppm!==null||x.mg!==null)?'Usar':'Ficha')+'</button>'+'</td></tr>').join('')+
    '</tbody></table></div><p class="fine a11n">'+list.length+' de '+A11.length+' entradas do Quadro 1. "Outros nomes": remissões "vide" do próprio quadro e nomes usuais ou fórmulas acrescentados para pesquisa. LT válidos para jornada de até 48 h semanais (item 10).</p>';
+  if(s) h+=a11Ficha(s);
   h+='<div class="subcalc"><h4>'+(s?'Avaliação: '+esc(s.n):'Avaliação (escolha um agente ou informe o LT)')+'</h4>';
   if(s) h+=isel('un','Unidade','ppm',[...(s.ppm!==null?[['ppm','ppm (LT '+brn(s.ppm)+')']]:[]),...(s.mg!==null?[['mg','mg/m³ (LT '+brn(s.mg)+')']]:[])])+(s?'<button class="ghost sm" data-a11clr="1">Limpar escolha</button>':'');
   else h+=iin('lt','LT do Quadro 1','')+isel('gq','Grau','médio',[['mínimo','Mínimo'],['médio','Médio'],['máximo','Máximo']])+icb('teto','Agente com valor teto');

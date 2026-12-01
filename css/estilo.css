@@ -872,3 +872,4 @@ input[type=date]{min-height:2.6em}
 .quesitos{margin:12px 0; border:1px solid var(--line); border-radius:8px; padding:10px 14px; background:var(--surface)}
 .quesitos summary{cursor:pointer; font-weight:700}
 .quesitos ol{margin:8px 0; padding-left:22px; display:flex; flex-direction:column; gap:4px; font-size:.9rem}
+.a11ficha{margin:12px 0; padding:12px 14px; border:1px solid var(--line); border-radius:8px; background:var(--surface)} .a11ficha h4{margin:0 0 8px}
