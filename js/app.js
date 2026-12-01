@@ -660,15 +660,42 @@ function calcIns(an){
     }
     case 'impacto': { const p=n('pico'), t=insv('pt','lin'), lt=t==='lin'?130:120, rg=t==='lin'?140:130;
       return iin('pico','Nível de pico',132)+isel('pt','Medição','lin',[['lin','dB linear (pico), resposta para impacto'],['c','dB(C), resposta rápida (FAST)']])+resultado(p===null?null:p>lt,'médio','LT '+lt+(t==='lin'?' dB linear':' dB(C)')+' (itens 2 e 3).'+(p!==null&&p>rg?' Acima de '+rg+': risco grave e iminente (item 4).':'')); }
-    case 'calor': { const t0=n('ib'), av=n('av')||0, t=t0===null?null:r1(t0+av), m=n('m'), amb=insv('amb','fonte'), q=lookupM(m);
+    case 'calor': { const ver=insv('ver3','2019'), t0=n('ib'), avRaw=n('av'), av=ver==='2019'?(avRaw||0):0, t=t0===null?null:r1(t0+av), amb=insv('amb','fonte');
+      /* IBUTG a partir das leituras (NHO-06; item 1 do Anexo 3) */
+      const tbn=n('ltbn'), tg=n('ltg'), tbs=n('ltbs'), sol=!!insv('lsol',false), ibL=ibutgDe(tbn,tg,tbs,sol);
+      const leit='<details class="calccalor"'+((tbn!==null||tg!==null)?' open':'')+'><summary>Calcular o IBUTG a partir das leituras (tbn, tg, tbs)</summary><div class="fields">'+iin('ltbn','Bulbo úmido natural tbn (°C)','')+iin('ltg','Globo tg (°C)','')+iin('ltbs','Bulbo seco tbs (°C) · com carga solar','')+'</div>'+icb('lsol','Ambiente externo com carga solar direta')+
+        '<p class="fine">Sem carga solar: IBUTG = 0,7 tbn + 0,3 tg. Com carga solar: IBUTG = 0,7 tbn + 0,1 tbs + 0,2 tg.</p>'+(ibL!==null?'<div class="kv"><div><span>IBUTG calculado</span><b>'+f1(ibL)+' °C</b></div></div><div class="btns"><button type="button" class="ghost sm" data-insset="ib" data-v="'+(Math.round(ibL*10)/10)+'">Usar IBUTG '+f1(ibL)+' °C</button></div>':(sol&&tbn!==null&&tg!==null?'<p class="fine">Informe o tbs para calcular com carga solar.</p>':''))+'</details>';
+      const verSel=isel('ver3','Redação do Anexo 3 (pela data da exposição)','2019',[['2019','Portaria SEPRT 1.359/2019 — a partir de 11/12/2019'],['orig','Redação original (Portaria 3.214/78) — até 10/12/2019']]);
+      if(ver==='orig'){
+        const reg=insv('reg3','cont'), regOpts=[['cont','Trabalho contínuo'],['r4515','45 min trabalho / 15 min descanso (no próprio local)'],['r3030','30 min trabalho / 30 min descanso (no próprio local)'],['r1545','15 min trabalho / 45 min descanso (no próprio local)'],['q2','Descanso em outro local, mais ameno (Quadro 2)']];
+        let body=verSel+dicas('ibutg')+leit+iin('ib','IBUTG médio (°C)'+(reg==='q2'?' · média ponderada de 60 min':''),29.5)+isel('reg3','Regime de trabalho','cont',regOpts);
+        let lt=null, rot='';
+        if(reg==='q2'){ const mk=n('mk'); body+=iin('mk','Taxa metabólica média ponderada M (kcal/h)','','step="1"');
+          const q2=[[175,30.5],[200,30.0],[250,28.5],[300,27.5],[350,26.5],[400,26.0],[450,25.5],[500,25.0]], lin=mk===null?null:q2.find(([m])=>m>=mk);
+          if(mk===null) return body+resultado(null,'médio','Informe a taxa metabólica média ponderada M (Quadro 3 do anexo original, em kcal/h).');
+          if(!lin) return body+resultado(null,'médio','M acima de 500 kcal/h: fora do Quadro 2 do anexo original.');
+          lt=lin[1]; rot='Quadro 2, M '+brn(mk)+' kcal/h → linha '+lin[0]; }
+        else { const at=insv('at3','moderada'); body+=isel('at3','Tipo de atividade (Quadro 3 do anexo original)','moderada',[['leve','Leve'],['moderada','Moderada'],['pesada','Pesada']]); const q=Q1_ORIG[reg]||Q1_ORIG.cont; lt=q[at]; rot='Quadro 1, '+q.rot.toLowerCase()+', atividade '+at; }
+        body+=isel('amb','Ambiente','fonte',[['fonte','Com fonte artificial de calor'],['fechado','Ambiente fechado'],['ceu','Céu aberto, com carga solar']]);
+        body+='<div class="kv"><div><span>Limite de tolerância</span><b>'+f1(lt)+' °C</b></div></div>';
+        if(t0===null) return body+resultado(null,'médio','Informe o IBUTG.');
+        return body+resultado(r1(t0)>lt,'médio','IBUTG '+f1(t0)+(r1(t0)>lt?' > ':' ≤ ')+f1(lt)+' °C ('+rot+'). A redação original não previa ajuste de vestimenta.'+(amb==='ceu'?' Céu aberto: a OJ 173, II, do TST reconhecia o adicional pelo calor acima do limite, inclusive em ambiente externo com carga solar, nas condições do Anexo 3.':''));
+      }
+      const m=n('m'), q=lookupM(m);
       const opts=[['','Escolher no Quadro 2…']]; Q2_2019.forEach(([g,it])=>it.forEach(([a,w])=>opts.push([String(w)+'|'+g+' — '+a, g+' — '+a+' ('+w+' W)'])));
-      const body=dicas('ibutg','m')+iin('ib','IBUTG médio (°C)',29.5)+iin('av','Ajuste de vestimenta (°C, NHO-06) · opcional','')+isel('q2sel','Atividade (Quadro 2 do Anexo 3)','',opts)+iin('m','Taxa metabólica M (W)',300,'step="1"')+isel('amb','Ambiente','fonte',[['fonte','Com fonte artificial de calor'],['fechado','Ambiente fechado'],['ceu','Céu aberto sem fonte artificial']]);
-      if(amb==='ceu') return body+resultado(false,'médio','O Anexo 3 não se aplica a atividades a céu aberto sem fonte artificial (item 1.1.1). Até 10/12/2019 valia a OJ 173, II, do TST.');
+      const body=verSel+dicas('ibutg','m')+leit+iin('ib','IBUTG médio (°C)',29.5)+iin('av','Ajuste de vestimenta (°C, NHO-06) · opcional','')+isel('q2sel','Atividade (Quadro 2 do Anexo 3)','',opts)+iin('m','Taxa metabólica M (W)',300,'step="1"')+isel('amb','Ambiente','fonte',[['fonte','Com fonte artificial de calor'],['fechado','Ambiente fechado'],['ceu','Céu aberto sem fonte artificial']]);
+      if(amb==='ceu') return body+resultado(false,'médio','O Anexo 3 não se aplica a atividades a céu aberto sem fonte artificial (item 1.1.1). Até 10/12/2019 valia a OJ 173, II, do TST: escolha a redação original para esse período.');
       if(t===null||m===null) return body+resultado(null,'médio','Informe IBUTG e M.');
       if(!q) return body+resultado(null,'médio','M fora do Quadro 1 do Anexo 3: a tabela vai de 100 a 606 W. Verifique a taxa metabólica.');
       return body+'<div class="kv"><div><span>Linha do Quadro 1</span><b>'+q.m+' W</b></div><div><span>Limite de exposição</span><b>'+f1(q.lt)+' °C</b></div></div>'+resultado(t>q.lt,'médio','IBUTG '+f1(t)+(av?' (medido '+f1(t0)+' + vestimenta '+f1(av)+')':'')+(t>q.lt?' > ':' ≤ ')+f1(q.lt)+' °C (item 2.3; valor arredondado a 0,1 °C). O anexo não fixa regra para M fora da tabela; a ferramenta usa a linha imediatamente superior, que é a mais conservadora. Com várias atividades, use a M média ponderada dos 60 min mais críticos (item 2.4).'); }
-    case 'vibracao': { const tp=insv('vt','vci'), ar=n('ar'), vd=n('vd');
-      const body=isel('vt','Tipo','vci',[['vci','Corpo inteiro (VCI)'],['vmb','Mãos e braços (VMB)']])+iin('ar','aren (m/s²)',1.2)+(tp==='vci'?iin('vd','VDVR (m/s¹·⁷⁵)',''):'')+dicas('aren', tp==='vci'?'vdv':'');
+    case 'vibracao': { const ver=insv('ver8','2014'), tp=insv('vt','vci'), ar=n('ar'), vd=n('vd');
+      const verSel=isel('ver8','Redação do Anexo 8 (pela data da exposição)','2014',[['2014','Portaria MTE 1.297/2014 — a partir de 13/08/2014'],['orig','Redação original — até 12/08/2014']]);
+      if(ver==='orig'){ const ref=ISO_VIB.find(x=>x.id===insv('iso8','iso97'))||ISO_VIB[0], vmb=tp==='vmb';
+        const body=verSel+isel('vt','Tipo','vci',[['vci','Corpo inteiro (VCI)'],['vmb','Mãos e braços (VMB)']])+(vmb?'':isel('iso8','Norma de referência','iso97',ISO_VIB.filter(x=>x.tipo==='vci').map(x=>[x.id,x.rot]))+iin('ar','aren (m/s²)',1.2)+(ref.vdv!==null?iin('vd','VDV (m/s¹·⁷⁵)',''):''));
+        if(vmb) return body+resultado(null,'médio','Redação original: a insalubridade era caracterizada por perícia no local, com base na ISO 5349, que não fixa limite de tolerância (traz relação dose-resposta). A conclusão depende da análise do perito.');
+        const aA=ar!==null&&ar>ref.v, aV=vd!==null&&ref.vdv!==null&&vd>ref.vdv;
+        return body+'<p class="fine">'+esc(ref.nota)+'</p>'+resultado(ar===null&&vd===null?null:(aA||aV),'médio','Redação original: perícia no local com base na ISO 2631; o anexo não fixava valor numérico. Referência: '+esc(ref.rot)+' — aren '+brn(ref.v)+' m/s²'+(ref.vdv!==null?' ou VDV '+brn(ref.vdv)+' m/s¹·⁷⁵':'')+'.'); }
+      const body=verSel+isel('vt','Tipo','vci',[['vci','Corpo inteiro (VCI)'],['vmb','Mãos e braços (VMB)']])+iin('ar','aren (m/s²)',1.2)+(tp==='vci'?iin('vd','VDVR (m/s¹·⁷⁵)',''):'')+dicas('aren', tp==='vci'?'vdv':'');
       const ok= tp==='vci' ? ((ar!==null&&ar>1.1)||(vd!==null&&vd>21)) : (ar!==null&&ar>5);
       return body+resultado(ar===null&&vd===null?null:ok,'médio',tp==='vci'?'LT: aren 1,1 m/s² ou VDVR 21,0 m/s¹·⁷⁵ (item 2.2). O empregador deve comprovar a avaliação dos dois parâmetros (item 2.2.1).':'LT: aren 5 m/s² (item 2.1).'); }
     case 'quim11': return quim11();
@@ -1041,6 +1068,7 @@ document.addEventListener('click', ev=>{
   if(b.dataset.caq!==undefined){ const ca=(b.closest('.epibox')?.querySelector('[data-f="d.ca"]')?.value||'').trim(); if(ca) copiar(ca,'CA '+ca+' copiado: cole na consulta do MTE.'); window.open('https://caepi.mte.gov.br/internet/ConsultaCAInternet.aspx','_blank','noopener'); return; }
   if(b.dataset.rstep){ S.rstep=b.dataset.rstep; render(); const r=$('.rs'); if(r) r.scrollIntoView({block:'start'}); return; }
   if(b.dataset.rckclr){ S.rck={}; render(); return; }
+  if(b.dataset.insset){ S.ins[b.dataset.insset]=String(b.dataset.v); render(); const el=document.getElementById('i-'+b.dataset.insset); if(el) el.focus(); avisar('IBUTG '+String(b.dataset.v).replace('.',',')+' °C aplicado.'); return; }
   if(b.dataset.insclr){ S.ins[b.dataset.insclr]=''; render(); const f=document.querySelector('#pinsal input[type=radio]'); if(f) f.focus(); return; }
   if(b.dataset.usarcalor){ const box=b.closest('[id^="calcalor-"]'), k=box.id.slice(9), row=k==='s'?simRow():S.caso.rows[+k]; row.d=row.d||{}; row.d[b.dataset.usarcalor]=String(b.dataset.v); if(k!=='s') save(); render(); const el=document.getElementById('r'+k+'-d-'+b.dataset.usarcalor); if(el){ el.focus(); } avisar((b.dataset.usarcalor==='tef'?'TE':'IBUTG')+' '+String(b.dataset.v).replace('.',',')+' °C aplicado ao período.'); return; }
   if(b.dataset.relink){ const row=simRow(); row.manual=false; uSync(uCalc()); render(); const f=document.getElementById('rs-d-lavg'); if(f) f.focus(); return; }
