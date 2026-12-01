@@ -1,6 +1,6 @@
 /* ===== Interface ===== */
 /* versão do app: mude junto com VERSAO em sw.js a cada publicação (o teste confere) */
-const APP_VERSAO = {n:29, data:'2026-12-01'};
+const APP_VERSAO = {n:30, data:'2026-12-01'};
 const versaoTxt = () => 'versão '+APP_VERSAO.n+' de '+APP_VERSAO.data.split('-').reverse().join('/');
 const $ = (s,el=document)=>el.querySelector(s);
 const esc = s => String(s??'').replace(/[&<>"]/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -225,7 +225,10 @@ function situacaoTempo(t){
   const tempos=[...new Set(S.caso.rows.map(r=>{ const ag=agById(r.agente); return +(r.tempo||(ag&&ag.tempo)||25); }))];
   if(!S.caso.rows.length) return null;
   if(tempos.length!==1) return {misto:true, tempos};
-  const T=tempos[0], req=T*365, lin=k=>t[k].dias>=req?'atingido':'faltam '+fmtDias(req-t[k].dias);
+  const T=tempos[0], req=T*365;
+  /* data prevista: último dia de tempo especial reconhecido + dias que faltam, supondo exposição contínua a partir do dia seguinte */
+  const ultimo=k=>{ let u=null; S.caso.rows.forEach(r=>{ const ag=agById(r.agente); if(!ag) return; (avaliar(r,ag).segs||[]).forEach(sg=>{ if(sg[k].st==='E'&&(!u||sg.fim>u)) u=sg.fim; }); }); return u; };
+  const lin=k=>{ if(t[k].dias>=req) return 'atingido'; const u=ultimo(k), falta=req-t[k].dias; return 'faltam '+fmtDias(falta)+(u?' (completaria em '+fmtBR(addDays(u,falta))+' se a exposição continuasse sem interrupção depois de '+fmtBR(u)+')':''); };
   return {T, perito:lin('perito'), inss:lin('inss')};
 }
 function totBar(){
