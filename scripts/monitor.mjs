@@ -217,6 +217,8 @@ for (const f of alvo) {
   resultados.push(await verificar(f).catch(e => { console.warn(f.id, e); return []; }));
   await new Promise(ok => setTimeout(ok, 1500));
 }
+/* fonte que voltou a responder: o aviso de "sem acesso" se encerra sozinho */
+for (const a of ALERTAS) if (a.tipo === 'fonte-inacessivel' && a.status === 'pendente' && estado[a.fonte] && !estado[a.fonte].falhas && estado[a.fonte].ok === HOJE) { a.status = 'revisado'; a.nota = 'Acesso restabelecido em ' + HOJE.split('-').reverse().join('/') + '.'; }
 const conhecidos = new Set(ALERTAS.map(a => a.id));
 const novos = resultados.flat().filter(a => !conhecidos.has(a.id));
 if (TESTE) novos.push({ id: 'teste-' + HOJE, fonte: 'sst', nomeFonte: 'Portarias SST do MTE (TESTE)', data: HOJE, status: 'pendente', tipo: 'novo-documento',

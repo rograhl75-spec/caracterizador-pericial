@@ -33,7 +33,7 @@ const FONTES = [
  {id:'sst', nome:'Portarias SST do MTE (ano corrente)', area:'trab', versao:'Lidas até a Portaria MTE 1.758/2026', conferido:'2026-11-21',
   url:MTE_SST, monitor:{modo:'links', urls:[MTE_SST+'{ano}-1', MTE_SST+'{ano}', MTE_SST+'{ano-1}-1', MTE_SST+'{ano-1}'],
    linkFiltro:'sst-portarias/20\\d\\d[^"]*/portaria[^/]*(nr-?0?1\\b|nr-?0?1-|nr-?0?9|nr-?10|nr-?15|nr-?16|nr-?17|nr-?22|insalub|pericul)'}},
- {id:'dou', nome:'Diário Oficial da União (busca por termos)', area:'ambos', versao:'—', conferido:'2026-11-21',
+ {id:'dou', nome:'Diário Oficial da União (busca por termos)', area:'ambos', versao:'Não se aplica: é a busca diária de atos novos (portarias, INs, decretos) que citam NR-15, NR-16, aposentadoria especial ou o Decreto 3.048', conferido:'2026-11-21',
   url:'https://www.in.gov.br/consulta', monitor:{modo:'dou', termos:['"Norma Regulamentadora nº 15"','"Norma Regulamentadora nº 16"','"NR-15"','"NR-16"','"Instrução Normativa PRES/INSS"','"aposentadoria especial"','"Decreto nº 3.048"'],
    filtro:'^(portaria|instru[çc][ãa]o normativa|decreto|lei|medida provis|resolu[çc][ãa]o|emenda)[^(]*\\(DOU[^)]*(trabalho|previd|seguro social|poder executivo|presid[êe]ncia|congresso)'}},
  {id:'stf', nome:'STF: repercussão geral e controle concentrado', area:'ambos', versao:'Temas 555, 709, 1209, 1470, ADI 6309 e ADPF 1.337 (situação em 21/11/2026)', conferido:'2026-11-21', url:'https://portal.stf.jus.br/jurisprudenciaRepercussao/', monitor:null},
