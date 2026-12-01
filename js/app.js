@@ -1,6 +1,6 @@
 /* ===== Interface ===== */
 /* versão do app: mude junto com VERSAO em sw.js a cada publicação (o teste confere) */
-const APP_VERSAO = {n:27, data:'2026-12-01'};
+const APP_VERSAO = {n:28, data:'2026-12-01'};
 const versaoTxt = () => 'versão '+APP_VERSAO.n+' de '+APP_VERSAO.data.split('-').reverse().join('/');
 const $ = (s,el=document)=>el.querySelector(s);
 const esc = s => String(s??'').replace(/[&<>"]/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -1239,8 +1239,22 @@ function reportCaso(){
    '<table class="rep"><thead><tr><th>Período</th><th>Empresa / função</th><th>Agente</th><th>Base legal</th><th>Nota do especialista</th><th>INSS (IN 128/2022)</th></tr></thead><tbody>'+rows+'</tbody></table>'+
    '<table class="tot"><tr><th>Tempo especial — nota do especialista</th><td>'+fmtDias(t.perito.dias)+' ('+t.perito.dias.toLocaleString('pt-BR')+' dias)</td></tr><tr><th>Tempo especial — INSS</th><td>'+fmtDias(t.inss.dias)+' ('+t.inss.dias.toLocaleString('pt-BR')+' dias)</td></tr><tr><th>Acréscimo por conversão até 13/11/2019 (nota do especialista / INSS)</th><td>'+fmtDias(t.perito.conv)+' / '+fmtDias(t.inss.conv)+'</td></tr><tr><th>Trechos divergentes</th><td>'+t.diverg+'</td></tr></table>'+
    (()=>{ const sit=situacaoTempo(t); return (sit&&!sit.misto?'<p class="meta"><b>Tempo exigido: '+sit.T+' anos</b> · nota do especialista: '+sit.perito+' · INSS: '+sit.inss+' (sem considerar carência, idade mínima e regras de transição).</p>':'')+(t.perito.sobrep||t.inss.sobrep?'<p class="meta">'+fmtDias(Math.max(t.perito.sobrep,t.inss.sobrep))+' em períodos sobrepostos foram contados uma vez.</p>':''); })()+
-   '<p class="nota">Nota do especialista: ruído pela NR-15 (q = 5), Lavg até 18/11/2003 e NEN a partir de 19/11/2003; calor pelo código 2.0.4 do Decreto 3.048/99; agentes biológicos pelo rol do código 3.0.1. Contagem em dias corridos; anos, meses e dias aproximados por 365/30. Conversão pelo art. 70 do Decreto 3.048/99, só até 13/11/2019 (EC 103/2019).</p>';
+   '<p class="nota">Nota do especialista: ruído pela NR-15 (q = 5), Lavg até 18/11/2003 e NEN a partir de 19/11/2003; calor pelo código 2.0.4 do Decreto 3.048/99; agentes biológicos pelo rol do código 3.0.1. Contagem em dias corridos; anos, meses e dias aproximados por 365/30. Conversão pelo art. 70 do Decreto 3.048/99, só até 13/11/2019 (EC 103/2019).</p>'+memoriaCalculo(c);
 }
+/* memória de cálculo da folha de consulta: dados informados por período e derivações usadas */
+const MEM_ROT={mr:'Modo do ruído', lavg:'Lavg (q = 5), dB(A)', ne3:'NE (q = 3), dB(A)', te:'Jornada Te (min)', dose5:'Dose q = 5 (%)', dose3:'Dose q = 3 (%)', tm:'Tempo de medição (min)', epiu:'Protetor auditivo informado', nrr:'NRRsf (dB)', ca:'CA', tef:'TE (°C)', ibutg:'IBUTG (°C)', fonte:'Fonte de calor', regime:'Regime (Anexo 3 original)', ativ:'Atividade (Anexo 3 original)', mk:'M (kcal/h)', m:'M (W)', av:'Ajuste de vestimenta (°C)', caldeira:'Caldeira a carvão ou lenha', ltbs:'tbs (°C)', ltbu:'tbu (°C)', lv:'Velocidade do ar (m/s)', ltg:'tg (°C)', ltbn:'tbn (°C)', lsolar:'Carga solar', tipo:'Tipo de vibração', aren:'aren (m/s²)', vdv:'VDVR (m/s¹·⁷⁵)', iso:'Referência ISO', martelete:'Martelete ou perfuratriz', gpm:'Golpes por minuto', tfrio:'Temperatura do local (°C)', cond:'Condição descrita', conc:'Concentração', lt:'LT', modo:'Modo de avaliação', alinea:'Alínea do 3.0.1', saude97:'Estabelecimento de saúde (até 1997)', t383:'Situação do Tema 383 da TNU', cod:'Código da categoria'};
+function memoriaCalculo(c){
+  const VAL={mr:{lavg:'Lavg informado',dose:'dose do dosímetro',nps:'leituras pontuais'}, fonte:{artificial:'fonte artificial',fechado:'ambiente fechado',ceu:'céu aberto'}, tipo:{vci:'corpo inteiro',vmb:'mãos e braços'}, modo:{quant:'quantitativo',qual:'qualitativo',linach:'LINACH'}};
+  const fv=(k,v)=>{ if(v===true) return 'sim'; if(k==='regime') return (Q1_ORIG[v]&&Q1_ORIG[v].rot)||(v==='q2'?'descanso em outro local (Quadro 2)':String(v)); if(VAL[k]&&VAL[k][v]) return VAL[k][v]; return String(v).replace('.',','); };
+  const linhas=c.rows.map((row,i)=>{ const a=agById(row.agente), d=row.d||{};
+    const dados=Object.keys(d).filter(k=>MEM_ROT[k]&&d[k]!==''&&d[k]!==false&&d[k]!=null&&typeof d[k]!=='object').map(k=>MEM_ROT[k]+': '+fv(k,d[k]));
+    let der='';
+    if(a.engine==='ruido'){ const rv=ruidoDerive(d); if(rv.info) der=rv.info; }
+    if(a.engine==='calor'){ const t=temperaturaEfetiva(d.ltbs,d.ltbu,d.lv,d.ltg), ib=ibutgDe(d.ltbn,d.ltg,d.ltbs,d.lsolar); const p=[]; if(t) p.push('leituras → UR '+Math.round(t.ur)+'%, TE '+f1(t.te)+' °C'+(t.tec!=null?', TEC '+f1(t.tec)+' °C':'')); if(ib!=null) p.push('IBUTG das leituras '+f1(ib)+' °C'); der=p.join('; '); }
+    return '<li><b>'+String(i+1).padStart(2,'0')+' · '+esc(a.nome)+'</b> ('+fmtBR(row.ini)+' a '+fmtBR(row.fim)+(row.epi?', EPI eficaz informado':'')+'): '+(dados.length?esc(dados.join('; ')):'sem dados de medição')+(der?'. <i>Derivado:</i> '+esc(der):'')+'.</li>'; }).join('');
+  return '<h2>Memória de cálculo</h2><ul class="mem">'+linhas+'</ul><p class="nota">Fórmulas: Lavg = 85 + 16,61 · log(D · 480 / T) (q = 5); NEN = Lavg + 16,61 · log(Te / 480); NE (q = 3) = 85 + 10 · log(D · 480 / T); IBUTG = 0,7 tbn + 0,3 tg (sem carga solar) ou 0,7 tbn + 0,1 tbs + 0,2 tg (com carga solar); TE pela fórmula de Missenard modificada. Valores arredondados a 0,1 antes da comparação com o limite. Casos de teste dos cálculos: casos-teste.html, no endereço do app.</p>';
+}
+function baseNormativa(){ const ds=(FONTES_OK||[]).map(f=>f.conferido).filter(Boolean).sort(); return ds.length?brData(ds[ds.length-1]):''; }
 /* uma linha da tabela externa por bloco: o cabeçalho e o rodapé do timbrado se repetem sem sobrepor o conteúdo */
 function splitRows(html){
   const tmp=document.createElement('div'); tmp.innerHTML=html; const out=[];
@@ -1260,7 +1274,7 @@ function printOut(kind){
   else if(kind==='peric'){ html='<h1>Periculosidade — NR-16</h1><p class="meta">Consulta gerada em '+hoje()+'</p>'+freeze($('#pperic')); }
   const root=$('#printroot');
   const TB=timbradoPara(ori);
-  root.innerHTML=(TB.img?'<img class="lh" alt="" src="'+TB.img+'">':'')+'<table class="pwrap'+(TB.simples?' simples':'')+'"><thead><tr><td><div class="sp-top">'+(TB.simples?cabecalhoSimples():'')+'</div></td></tr></thead><tbody>'+splitRows(html)+(kind==='caso'?'<tr><td class="pbody">'+blocoAssinatura()+'</td></tr>':'')+'<tr><td class="pbody"><p class="disc">Folha de consulta gerada pelo Caracterizador Pericial, '+versaoTxt()+' (Grahl Consultoria e Treinamentos). Não é laudo, parecer nem documento técnico e não substitui a análise do caso concreto nem a redação oficial das normas. Qualquer conclusão é do profissional que a adotar em seu próprio documento.</p></td></tr></tbody><tfoot><tr><td><div class="sp-bot"></div></td></tr></tfoot></table>';
+  root.innerHTML=(TB.img?'<img class="lh" alt="" src="'+TB.img+'">':'')+'<table class="pwrap'+(TB.simples?' simples':'')+'"><thead><tr><td><div class="sp-top">'+(TB.simples?cabecalhoSimples():'')+'</div></td></tr></thead><tbody>'+splitRows(html)+(kind==='caso'?'<tr><td class="pbody">'+blocoAssinatura()+'</td></tr>':'')+'<tr><td class="pbody"><p class="disc">Folha de consulta gerada pelo Caracterizador Pericial, '+versaoTxt()+(baseNormativa()?', base normativa conferida em '+baseNormativa():'')+' (Grahl Consultoria e Treinamentos). Não é laudo, parecer nem documento técnico e não substitui a análise do caso concreto nem a redação oficial das normas. Qualquer conclusão é do profissional que a adotar em seu próprio documento.</p></td></tr></tbody><tfoot><tr><td><div class="sp-bot"></div></td></tr></tfoot></table>';
   root.dataset.ori=ori;
   $('#pagestyle').textContent='@page{size:A4 '+ori+';margin:0}';
   const emFrame = (()=>{ try{ return window.self!==window.top; }catch(e){ return true; } })();

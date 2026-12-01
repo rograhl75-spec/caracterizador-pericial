@@ -864,3 +864,4 @@ input[type=date]{min-height:2.6em}
 .pbar i{display:block; height:100%; background:var(--band)}
 .pesonota{margin:6px 0 0; font-size:.88rem}
 @media print{ .pbar{border:1px solid #999} .pbar i{background:#555!important; -webkit-print-color-adjust:exact; print-color-adjust:exact} }
+.mem{margin:6px 0 10px; padding-left:18px; font-size:.86rem; line-height:1.45} .mem li{margin:3px 0}

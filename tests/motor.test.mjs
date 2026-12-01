@@ -232,3 +232,11 @@ test('eSocial, Tabela 24: todo agente do Anexo IV tem código, e os de fora não
     for (const [c] of (T[a.id]||[])) assert.match(c, /^0[1-4]\.\d\d\.\d{3}/);
   }
 });
+
+test('casos de teste públicos (casos-teste.html): todos com o resultado esperado', async () => {
+  const { createRequire } = await import('node:module'); const req = createRequire(import.meta.url);
+  const { casosRodar } = req('../js/casos.js');
+  const r = casosRodar({ avaliar: X.avaliar, AGENTS: X.AGENTS, ibutgDe: X.ibutgDe, urPsicrometro: X.urPsicrometro, temperaturaEfetiva: X.temperaturaEfetiva });
+  for (const c of r.enq) assert.equal(c.obtido, c.esperado, c.desc);
+  for (const c of r.form) assert.ok(c.ok, c.desc + ': ' + c.obtido);
+});
