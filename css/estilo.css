@@ -146,9 +146,11 @@ table.rt tr.dv td{background:linear-gradient(90deg, var(--c-bg) 0 4px, transpare
 .ficha header{display:flex; flex-direction:column; gap:8px}
 .codes{display:flex; flex-wrap:wrap; gap:6px}
 .codes span{font:600 .78rem var(--f-mono); background:var(--surface-2); padding:4px 8px; border-radius:4px}
-.mxrow{display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:8px}
+.mxrow{display:grid; grid-template-columns:repeat(auto-fit,minmax(170px,1fr)); gap:8px}
 .mxrow > div{display:flex; flex-direction:column; gap:6px; padding:10px; border:1px solid var(--line); border-radius:6px}
 .mxrow span{font:600 .74rem var(--f-mono); color:var(--muted)}
+.mxrow small{color:var(--muted); font-size:.78rem; line-height:1.3}
+.mxtit{margin:14px 0 6px; font-weight:600}
 @media (max-width:600px){ .mxrow{grid-template-columns:repeat(2,minmax(0,1fr))} }
 .pt{font-size:.9rem} .pt td{padding:8px; border-bottom:1px solid var(--line); vertical-align:top}
 .pt.lib td{font-size:.86rem}
@@ -536,6 +538,9 @@ footer{border-top:1px solid var(--line); padding-block:18px 28px; font-size:.82r
 .alerta summary{cursor:pointer; line-height:1.4}
 .alerta ul{margin:10px 0 2px; padding-left:18px; display:flex; flex-direction:column; gap:8px}
 .alerta a{color:inherit; overflow-wrap:anywhere}
+.alerta.info{background:var(--i-bg); border-left-color:var(--i)}
+.alerta + .alerta{margin-top:8px}
+.alerta p.small{margin:8px 0 2px}
 .fontes .tscroll{overflow-x:auto}
 .fontes table.rt td a{overflow-wrap:anywhere}
 

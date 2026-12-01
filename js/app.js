@@ -599,7 +599,10 @@ function renderAgentes(){
   if(a.id==='ruido') return '<div class="agwrap">'+list+comVerTambem(rsHtml(a),'ag:ruido')+'</div>';
   const codes=[...(a.c53.length?['53.831: '+a.c53.join(', ')]:[]),...(a.c83.length?['83.080: '+a.c83.join(', ')]:[]),(a.cIV?'Anexo IV: '+a.cIV:'Fora do Anexo IV'),'NR-15: '+a.nr15];
   let f='<article class="ficha"><header><div class="fhead"><p class="eyebrow">'+a.grupo+'</p><span class="btns">'+favBtn('ag:'+a.id,a.nome+' — ficha do agente')+linkBtn('ag:'+a.id)+'<button class="printbtn" data-print="ficha">Imprimir / PDF</button></span></div><h2>'+esc(a.nome)+'</h2><div class="codes">'+codes.map(c=>'<span>'+esc(c)+'</span>').join('')+'<span>'+a.tempo+' anos</span></div></header>';
-  f+='<div class="mxrow">'+['até 05/03/1997','06/03/1997–18/11/2003','19/11/2003–13/11/2019','após 13/11/2019'].map((p,k)=>'<div><span>'+p+'</span><b class="mxc mx-'+MX[a.mx[k]][1]+'">'+(a.mx[k]==='X'&&MXX[a.id]?esc(MXX[a.id].rot):MX[a.mx[k]][0])+'</b></div>').join('')+'</div>'+(a.mx.includes('X')&&MXX[a.id]?'<p class="mxnote"><b>Por que "'+esc(MXX[a.id].rot)+'"?</b> '+esc(MXX[a.id].nota)+'</p>':'');
+  /* faixas do próprio agente (ex.: calor muda em 11/12/2019), com o tipo de avaliação da era em que cada faixa começa */
+  const eraDe=p=>{ const i=faixa(p[0])[0]; return !i||i<='1997-03-05'?0: i<='2003-11-18'?1: i<='2019-11-13'?2:3; };
+  const mxTxt=k=>(a.mx[k]==='X'&&MXX[a.id]?esc(MXX[a.id].rot):MX[a.mx[k]][0]);
+  f+='<p class="mxtit">Como se comprova a exposição em cada período <span class="fine">(qualitativo: basta a atividade descrita · limite: exige medição acima do LT)</span></p><div class="mxrow">'+a.periodos.map(p=>{ const k=eraDe(p); return '<div><span>'+esc(p[0])+'</span><b class="mxc mx-'+MX[a.mx[k]][1]+'">'+mxTxt(k)+'</b><small>'+esc(p[1])+'</small></div>'; }).join('')+'</div>'+(a.mx.includes('X')&&MXX[a.id]?'<p class="mxnote"><b>Por que "'+esc(MXX[a.id].rot)+'"?</b> '+esc(MXX[a.id].nota)+'</p>':'');
   f+='<h3>Enquadramento por período</h3><div class="scrollx"><table class="pt"><thead><tr><th>Período</th><th>Norma</th><th>Critério</th></tr></thead><tbody>'+a.periodos.map(p=>'<tr><td class="mono">'+esc(p[0])+'</td><td>'+esc(p[1])+'</td><td>'+esc(p[2])+'</td></tr>').join('')+'</tbody></table></div>';
   f+=simHtml(a);
   if(a.id==='ruido') f+=liHtml()+cmpHtml();
@@ -1781,10 +1784,10 @@ const fonteNome = id => (FONTES_OK.find(f=>f.id===id)||{}).nome || id;
 /* situação da última verificação automática de cada fonte (gravada pelo robô em dados/alertas.js) */
 function verifAuto(id){ const m=typeof MONITOR!=='undefined'&&MONITOR.fontes&&MONITOR.fontes[id]; if(!m) return 'diária';
   if(!m.falhas) return '<span class="vauto ok">✓ '+brData(m.ok)+'</span>';
-  return '<span class="vauto falha">sem acesso'+(m.ok?' desde '+brData(m.ok):'')+'</span><small>o site do governo recusou a conexão; nova tentativa a cada 12 h</small>'; }
+  return '<span class="vauto falha">sem acesso'+(m.ok?' desde '+brData(m.ok):'')+'</span><small>o site do governo recusou o acesso automático; nova tentativa a cada 12 h e conferência na revisão semanal</small>'; }
 function fontesHtml(){
   if(!FONTES_OK.length) return '';
-  const pend = id => ALERTAS_PEND.filter(a=>a.fonte===id).length;
+  const pend = id => ALERTAS_PEND.filter(a=>a.fonte===id&&a.tipo!=='fonte-inacessivel').length;
   return '<section class="isec panel fontes"><h2 class="ih">Fontes oficiais e conferência</h2><div class="tscroll"><table class="rt"><thead><tr><th>Fonte</th><th>Versão considerada no app</th><th>Revisada por especialista</th><th>Verificação automática</th></tr></thead><tbody>'+
    FONTES_OK.map(f=>'<tr><td>'+(f.url?'<a href="'+esc(f.url)+'" target="_blank" rel="noopener">'+esc(f.nome)+' ↗</a>':esc(f.nome))+'</td><td>'+esc(f.versao)+'</td><td>'+brData(f.conferido)+'</td><td>'+(pend(f.id)?'<span class="chip st-C">'+pend(f.id)+' em revisão</span>':f.monitor?verifAuto(f.id):'revisão semanal')+'</td></tr>').join('')+
    '</tbody></table></div><p class="fine"><b>Verificação automática</b>: duas vezes por dia um robô abre as páginas oficiais e avisa quando surge documento novo ou o texto muda'+(typeof MONITOR!=='undefined'&&MONITOR.ultima?' (última execução: '+brData(MONITOR.ultima)+')':'')+'. <b>Revisada por especialista</b>: data em que a versão considerada no app foi conferida com a fonte; só muda quando há alteração que afeta o app. Nenhuma alteração entra no app sem essa revisão.</p></section>';
@@ -1793,8 +1796,13 @@ function renderAlertas(){
   const el=document.getElementById('alertas'); if(!el) return;
   if(!ALERTAS_PEND.length){ el.hidden=true; return; }
   el.hidden=false;
-  el.innerHTML='<details class="alerta"><summary><b>'+ALERTAS_PEND.length+(ALERTAS_PEND.length>1?' alterações':' alteração')+' em fontes oficiais aguardando revisão.</b> Os dados afetados podem estar desatualizados.</summary><ul>'+
-   ALERTAS_PEND.map(a=>{ const f=FONTES.find(x=>x.id===a.fonte), u=safeUrl(a.url)||safeUrl(f&&f.url||''), t=String(a.titulo||'').replace(/[\u0000-\u001f\u202a-\u202e\u2066-\u2069]/g,' ').slice(0,160); return '<li><span class="small">'+brData(a.data)+' · '+esc(fonteNome(a.fonte))+'</span><br>'+(u?'<a href="'+esc(u)+'" target="_blank" rel="noopener">'+esc(t)+' ↗</a>':esc(t))+(a.nota?'<br><span class="small">'+esc(a.nota)+'</span>':'')+'</li>'; }).join('')+'</ul></details>';
+  const item=a=>{ const f=FONTES.find(x=>x.id===a.fonte), u=safeUrl(a.url)||safeUrl(f&&f.url||''), t=String(a.titulo||'').replace(/[\u0000-\u001f‪-‮⁦-⁩]/g,' ').slice(0,160); return '<li><span class="small">'+brData(a.data)+' · '+esc(fonteNome(a.fonte))+'</span><br>'+(u?'<a href="'+esc(u)+'" target="_blank" rel="noopener">'+esc(t)+' ↗</a>':esc(t))+(a.nota?'<br><span class="small">'+esc(a.nota)+'</span>':'')+'</li>'; };
+  /* fonte fora do ar não é alteração de norma: aviso informativo, sem dizer que os dados estão desatualizados */
+  const alt=ALERTAS_PEND.filter(a=>a.tipo!=='fonte-inacessivel'), sem=ALERTAS_PEND.filter(a=>a.tipo==='fonte-inacessivel');
+  let h='';
+  if(alt.length) h+='<details class="alerta"><summary><b>'+alt.length+(alt.length>1?' alterações':' alteração')+' em fontes oficiais aguardando revisão.</b> Os dados afetados podem estar desatualizados.</summary><ul>'+alt.map(item).join('')+'</ul></details>';
+  if(sem.length) h+='<details class="alerta info"><summary><b>Verificação automática interrompida em '+(sem.length>1?sem.length+' fontes':'1 fonte')+'.</b> Nenhuma alteração foi encontrada; o site do governo está recusando o acesso do robô.</summary><ul>'+sem.map(item).join('')+'</ul><p class="small">Os dados do app não mudam por isso. Enquanto o acesso automático não volta, essa fonte é conferida na revisão semanal da legislação. O aviso some sozinho quando o site voltar a responder.</p></details>';
+  el.innerHTML=h;
 }
 (function(){
   const c=document.getElementById('conferencia'); if(!c||!FONTES_OK.length) return;
