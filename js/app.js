@@ -1,6 +1,6 @@
 /* ===== Interface ===== */
 /* versão do app: mude junto com VERSAO em sw.js a cada publicação (o teste confere) */
-const APP_VERSAO = {n:19, data:'2026-12-01'};
+const APP_VERSAO = {n:20, data:'2026-12-01'};
 const versaoTxt = () => 'versão '+APP_VERSAO.n+' de '+APP_VERSAO.data.split('-').reverse().join('/');
 const $ = (s,el=document)=>el.querySelector(s);
 const esc = s => String(s??'').replace(/[&<>"]/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -1026,23 +1026,74 @@ const OBRIG=/^(Início|Fim|Lavg dB\(A\)|Dose medida|Dose \(q = 5\)|IBUTG médio|
 const temCampo=e=>!!(e.matches&&(e.matches('input,select,textarea')||e.querySelector('input:not([type=hidden]),select,textarea')));
 function marcaObrig(raiz){ raiz.querySelectorAll('label.f').forEach(l=>{ const sp=l.querySelector(':scope > span'), inp=l.querySelector('input:not([type=checkbox]):not([type=radio]):not([type=search]),select'); if(!sp||!inp||l.dataset.obrv) return;
   if(!OBRIG.test(sp.textContent.trim())) return; l.dataset.obrv='1'; inp.dataset.obr='1'; sp.insertAdjacentHTML('beforeend',' <em class="obr">obrigatório</em>'); inp.classList.toggle('vazio', !String(inp.value||'').trim()); }); }
-function zonaTopo(z){ return z.titulo===false?'':'<p class="zt">Seus dados</p>'; }
+function zonaTopo(z,c){ const t=z.titulo===false?'':'<p class="zt">Seus dados'+(instrOff()&&instrPara(z,c)?' <button type="button" class="linkbtn ver" data-instr="1">Mostrar instruções</button>':'')+'</p>'; return t+instrHtml(instrPara(z,c)); }
+
+/* instruções no topo de cada zona (etapa 2); o usuário pode ocultá-las (vale para todas as telas) */
+const instrOff=()=>{ try{ return localStorage.getItem('cp-instr')==='0'; }catch(e){ return false; } };
+const INSTR_SIM={
+ ruido:'Escolha o período, quando a medição foi feita e o que você tem em mãos: leituras do medidor, dose do dosímetro ou Lavg já calculado. A jornada vem do LTCAT ou do PPP.',
+ calor:'Informe o período e o índice da época: temperatura efetiva (TE) até 05/03/1997 e IBUTG depois. Sem esses valores prontos, use a calculadora com as leituras do laudo (tbs, tbu, tbn, tg).',
+ vibracao:'Informe o período e o tipo (corpo inteiro ou mãos e braços), com aren e VDVR do laudo. Até 05/03/1997 basta a atividade: martelete ou máquina a ar comprimido acima de 120 golpes/min.',
+ quimico:'Informe o período e marque a exposição na atividade descrita. Se o agente for avaliado por limite, informe também a concentração e o limite de tolerância do laudo.',
+ outro:'Informe o período e marque a condição descrita na norma. A avaliação é qualitativa: basta a atividade constar do PPP ou do LTCAT.'};
+const INSTR_INS={1:'Lance o nível e o tempo de cada situação da jornada (da planilha do laudo) ou o resultado do dosímetro.',2:'Informe o nível de pico medido para o ruído de impacto e o tipo de medição.',3:'Escolha a redação do Anexo 3 pela data da exposição. Informe o IBUTG do laudo (ou calcule pelas leituras de tbn, tg e tbs) e a taxa metabólica da atividade.',
+ 8:'Escolha a redação do Anexo 8 pela data da exposição e informe os valores do laudo de vibração (aren e VDVR).',11:'Pesquise o agente no Quadro 1 e clique em "Usar"; depois informe a média e a maior amostra do relatório de amostragem.',12:'Escolha o agente e informe a concentração do relatório de amostragem; para sílica, o teor de quartzo da análise.',
+ 13:'Marque a atividade constatada na inspeção do local.',14:'Marque a atividade constatada na inspeção do local.'};
+function instrPara(z,c){
+  if(z.k==='sim'){ if(c.id==='libox') return 'Digite as leituras do medidor de cada situação e o tempo de cada uma na jornada; a ferramenta calcula dose, Lavg, NE e NEN.'; if(c.id==='cmpbox') return 'Informe as grandezas que o laudo traz para comparar os critérios q = 5 (NR-15) e q = 3 (NHO-01).';
+    const e=(agById(S.ag)||{}).engine; return INSTR_SIM[e]||INSTR_SIM[e==='ate97'||e==='quali'?'outro':'outro']; }
+  if(z.k==='caso') return 'Lance o período como está no PPP: datas da exposição (campo 15.1), o agente (15.3) e a medição (15.4). Um agente por linha; se o PPP traz dois agentes no mesmo período, inclua duas linhas: a sobreposição conta uma vez.';
+  if(z.k==='casohead') return 'Dê um nome ao caso e informe o segurado (homem ou mulher muda os fatores de conversão). Depois, adicione os períodos.';
+  if(z.k==='ins'){ const n=String(S.a15); return INSTR_INS[n]||'Marque a condição constatada na inspeção do local (avaliação qualitativa).'; }
+  if(z.k==='per') return 'Marque as atividades constatadas na inspeção, a frequência da exposição e, se quiser o valor do adicional, o salário-base.';
+  return '';
+}
+function instrHtml(txt){ if(!txt) return ''; return instrOff()?'':'<div class="instr"><b class="i" aria-hidden="true">i</b><span>'+esc(txt)+'</span><button type="button" class="linkbtn oc" data-instr="0">Ocultar instruções</button></div>'; }
+/* "onde encontrar" o dado, embaixo do nome do campo */
+const ONDE=[
+ [/^(Início|Fim)\b/,'PPP, campo 15.1 (período), ou carteira de trabalho'],
+ [/^Empresa/,'carteira de trabalho ou PPP (Seção I)'],
+ [/^Função/,'PPP, campo 13 (lotação e atribuição)'],
+ [/^Lavg/,'PPP, campo 15.4, ou relatório do dosímetro (q = 5)'],
+ [/^NE q = 3/,'PPP, campo 15.4, quando a técnica (15.5) é a NHO-01'],
+ [/^Jornada Te/,'LTCAT ou PPP: duração da jornada'],
+ [/^(Dose|Tempo de medição)/,'relatório do dosímetro'],
+ [/^Atenuação NRRsf/,'certificado de aprovação (CA) do protetor'],
+ [/^(Número|Validade) do CA/,'PPP, campo 15.8, ou ficha de entrega do EPI'],
+ [/^TE \(°C\)/,'laudo da época ou calculadora abaixo'],
+ [/^IBUTG/,'PPP, campo 15.4, ou laudo de calor (NHO-06)'],
+ [/^(Taxa metabólica|M \(W\)|M média ponderada)/,'laudo de calor (Quadro 2 do Anexo 3 ou NHO-06)'],
+ [/^Ajuste de vestimenta/,'laudo de calor (NHO-06)'],
+ [/^(Bulbo|Globo|Velocidade do ar)/,'planilha de medição do laudo de calor'],
+ [/^aren/,'PPP, campo 15.4, ou laudo de vibração (NHO-09/NHO-10)'],
+ [/^VDV/,'laudo de vibração (NHO-09)'],
+ [/^Golpes por minuto/,'manual ou placa da máquina'],
+ [/^Temperatura do local/,'laudo da época ou especificação da câmara'],
+ [/^Concentração/,'PPP, campo 15.4, ou relatório de amostragem'],
+ [/^(Média das amostras|Maior amostra)/,'relatório de amostragem do laudo'],
+ [/^LT( do Quadro 1| \(mesma)/,'Quadro 1 do Anexo 11 da NR-15'],
+ [/^% de quartzo/,'análise da amostra pelo laboratório'],
+ [/^Nível de pico/,'laudo de ruído de impacto'],
+ [/^Quantidade armazenada/,'licença ou inventário do depósito'],
+ [/^Distância/,'medição no local ou planta baixa'],
+ [/^(Salário-base|Base de cálculo)/,'contracheque ou norma coletiva']];
+function marcaOnde(raiz){ if(instrOff()) return; raiz.querySelectorAll('label.f').forEach(l=>{ const sp=l.querySelector(':scope > span'); if(!sp||l.dataset.ondev) return; const t=sp.textContent.trim(), o=ONDE.find(([re])=>re.test(t)); if(!o) return; l.dataset.ondev='1'; sp.insertAdjacentHTML('afterend','<small class="onde">Onde encontrar: '+esc(o[1])+'</small>'); }); }
 function zonear(){
   const main=document.getElementById('main'); if(!main) return;
   for(const z of ZONAS) main.querySelectorAll(z.sel).forEach(c=>{
     if(c.dataset.zon) return; c.dataset.zon='1';
-    if(z.self){ c.classList.add('zona','zself'); if(z.titulo!==false) c.insertAdjacentHTML('afterbegin',zonaTopo(z)); marcaObrig(c); return; }
+    if(z.self){ c.classList.add('zona','zself'); if(z.titulo!==false) c.insertAdjacentHTML('afterbegin',zonaTopo(z,c)); marcaObrig(c); marcaOnde(c); return; }
     const kids=[...c.children].filter(e=>!(z.pula&&e.matches(z.pula)));
     let i0=kids.findIndex(temCampo); if(i0<0) return;
     let i1=kids.length-1; while(i1>i0&&!temCampo(kids[i1])) i1--;
     while(i1+1<kids.length&&kids[i1+1].matches('.btns')&&kids[i1+1].querySelector('[data-nps-add],[data-li-add],[data-add]')) i1++;
     /* texto introdutório logo antes dos campos entra na zona */
     while(i0>0&&kids[i0-1].matches('p.muted,p.small')) i0--;
-    const zona=document.createElement('div'); zona.className='zona'; zona.dataset.zk=z.k; zona.innerHTML=zonaTopo(z);
+    const zona=document.createElement('div'); zona.className='zona'; zona.dataset.zk=z.k; zona.innerHTML=zonaTopo(z,c);
     kids[i0].before(zona); kids.slice(i0,i1+1).forEach(e=>zona.appendChild(e));
     const resto=kids.slice(i1+1);
     if(resto.length){ const r=document.createElement('div'); r.className='zres'; r.innerHTML='<p class="zt">Resultado</p>'; zona.after(r); resto.forEach(e=>r.appendChild(e)); }
-    marcaObrig(zona);
+    marcaObrig(zona); marcaOnde(zona);
   });
 }
 document.addEventListener('input', ev=>{ const t=ev.target; if(t&&t.dataset&&t.dataset.obr) t.classList.toggle('vazio', !String(t.value||'').trim()); }, true);
@@ -1113,6 +1164,7 @@ document.addEventListener('click', ev=>{
   if(b.dataset.caq!==undefined){ const ca=(b.closest('.epibox')?.querySelector('[data-f="d.ca"]')?.value||'').trim(); if(ca) copiar(ca,'CA '+ca+' copiado: cole na consulta do MTE.'); window.open('https://caepi.mte.gov.br/internet/ConsultaCAInternet.aspx','_blank','noopener'); return; }
   if(b.dataset.rstep){ S.rstep=b.dataset.rstep; render(); const r=$('.rs'); if(r) r.scrollIntoView({block:'start'}); return; }
   if(b.dataset.rckclr){ S.rck={}; render(); return; }
+  if(b.dataset.instr!==undefined){ try{ localStorage.setItem('cp-instr', b.dataset.instr); }catch(e){} render(); avisar(b.dataset.instr==='0'?'Instruções ocultadas. Para ver de novo, use "Mostrar instruções".':'Instruções visíveis.'); return; }
   if(b.dataset.insset){ S.ins[b.dataset.insset]=String(b.dataset.v); render(); const el=document.getElementById('i-'+b.dataset.insset); if(el) el.focus(); avisar('IBUTG '+String(b.dataset.v).replace('.',',')+' °C aplicado.'); return; }
   if(b.dataset.insclr){ S.ins[b.dataset.insclr]=''; render(); const f=document.querySelector('#pinsal input[type=radio]'); if(f) f.focus(); return; }
   if(b.dataset.usarcalor){ const box=b.closest('[id^="calcalor-"]'), k=box.id.slice(9), row=k==='s'?simRow():S.caso.rows[+k]; row.d=row.d||{}; row.d[b.dataset.usarcalor]=String(b.dataset.v); if(k!=='s') save(); render(); const el=document.getElementById('r'+k+'-d-'+b.dataset.usarcalor); if(el){ el.focus(); } avisar((b.dataset.usarcalor==='tef'?'TE':'IBUTG')+' '+String(b.dataset.v).replace('.',',')+' °C aplicado ao período.'); return; }
