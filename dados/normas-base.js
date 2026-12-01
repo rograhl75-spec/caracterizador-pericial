@@ -56,13 +56,13 @@ const AGENTS = [
  inss:[
   'IN 128/2022, art. 292 (red. IN 170/2024): até 05/03/1997, acima de 80 dB(A); de 06/03/1997 a 18/11/2003, acima de 90 dB(A); de 19/11 a 31/12/2003, acima de 85 dB(A) pelo valor medido (NEN facultativo); valor resultante da medição no formulário. Até 02/12/1998, valores múltiplos acima e abaixo do LT vão à Perícia Médica com histograma ou memória de cálculo (§2º).',
   'A partir de 01/01/2004: NEN acima de 85 dB(A), pela NHO-01 da Fundacentro (q = 3), facultada desde 19/11/2003.',
-  'O PPP precisa informar a técnica (NHO-01/NEN). Citar só "dosímetro" ou "dosimetria" não basta, para o INSS (Manual 2018) e para a TNU (Tema 317, 2025).',
+  'Para períodos a partir de 19/11/2003, o PPP precisa informar a técnica (NHO-01/NEN). Citar só "dosímetro" ou "dosimetria" não basta, para o INSS (Manual 2018) e para a TNU (Temas 174 e 317, este rejulgado em 18/09/2025).',
   'A declaração de EPI eficaz não afasta o enquadramento por ruído.'],
  juris:['T:stj694','T:stj1083','T:tnu174','T:tnu317','T:stf555']},
 
 {id:'calor', nome:'Calor', grupo:'Físicos', engine:'calor', tempo:25, c53:['1.1.1'], c83:['1.1.1'], cIV:'2.0.4', sheet:'CALOR', nr15:'Anexo 3', mx:['L','L','L','L'],
  periodos:[
-  ['até 05/03/1997','Dec. 53.831/64 (1.1.1) e 83.080/79 (1.1.1)','TE acima de 28 °C de fonte artificial; ou alimentação de caldeiras a carvão ou lenha; ou atividades do Anexo II do 83.080/79, códigos 2.5.1, 2.5.2 e 2.5.5 (IN 141/2022, art. 293, I, a, 2)'],
+  ['até 05/03/1997','Dec. 53.831/64 (1.1.1) e 83.080/79 (1.1.1)','TE acima de 28 °C de fonte artificial; ou alimentação de caldeiras a carvão ou lenha; ou atividades do Anexo II do 83.080/79, códigos 2.5.1, 2.5.2 e 2.5.5 (IN 128/2022, art. 293, I, a, 2, red. IN 141/2022)'],
   ['06/03/1997 a 10/12/2019','Dec. 2.172/97 e 3.048/99 (2.0.4)','Acima dos LT do Anexo 3 da NR-15 (redação original: Quadros 1, 2 e 3)'],
   ['a partir de 11/12/2019','Dec. 3.048/99 (2.0.4) + Portaria SEPRT 1.359/19','Acima do LT do Quadro 1 do novo Anexo 3, em função de M (W)']],
  perito:[
@@ -167,7 +167,7 @@ const AGENTS = [
 /* ---------------- ASSOCIAÇÃO / CATEGORIA ---------------- */
 {id:'mineracao', nome:'Mineração subterrânea (associação de agentes)', grupo:'Associação e categoria', engine:'quali', tempo:15, c53:['1.2.10'], c83:['1.2.12'], cIV:'4.0.1 / 4.0.2', sheet:null, nr15:'—', mx:['Q','Q','Q','Q'],
  periodos:[
-  ['até 05/03/1997','Dec. 53.831/64 (1.2.10)','Subsolo, frentes de trabalho: 15 anos; subsolo afastado: 20 anos; céu aberto: 25 anos'],
+  ['até 05/03/1997','Dec. 53.831/64 (1.2.10) e 83.080/79 (Anexo I, 1.2.12; Anexo II, 2.3.1 e 2.3.2)','Subsolo, frentes de trabalho: 15 anos; subsolo afastado: 20 anos; céu aberto: 25 anos'],
   ['a partir de 06/03/1997','Dec. 2.172/97 e 3.048/99 (4.0.1 e 4.0.2)','Subsolo em frente de produção: 15 anos; afastado das frentes: 20 anos']],
  perito:[PERITO_PADRAO,'Nas associações de agentes acima do LT, vale o enquadramento que exigir menor tempo (4.0.0).'],
  inss:['IN 128/2022, art. 302: associação de agentes enquadra exclusivamente nas atividades do código 4.0.0.'], juris:[]},
