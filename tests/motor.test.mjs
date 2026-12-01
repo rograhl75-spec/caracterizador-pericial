@@ -211,3 +211,12 @@ test('até 05/03/1997: TE no calor, frio < 12 °C e vibração > 120 golpes/min'
   assert.equal(X.periodo('vibracao', '1990-01-01', '1996-12-31', { gpm: 1500 })[0].perito.st, 'E');
   assert.equal(X.periodo('vibracao', '1990-01-01', '1996-12-31', { gpm: 100 })[0].perito.st, 'N');
 });
+
+test('versão do app igual à do service worker', async () => {
+  const fs = await import('node:fs');
+  const app = fs.readFileSync(new URL('../js/app.js', import.meta.url), 'utf8');
+  const sw = fs.readFileSync(new URL('../sw.js', import.meta.url), 'utf8');
+  const a = app.match(/APP_VERSAO = \{n:(\d+), data:'(\d{4}-\d{2}-\d{2})'\}/), s = sw.match(/VERSAO = 'v(\d+)'/);
+  assert.ok(a && s, 'APP_VERSAO ou VERSAO não encontrados');
+  assert.equal(a[1], s[1], 'mude APP_VERSAO (js/app.js) junto com VERSAO (sw.js)');
+});
