@@ -110,4 +110,21 @@ const A1_QUADRO = [[85,480],[86,420],[87,360],[88,300],[89,270],[90,240],[91,210
   if(C){ C.perito=(Array.isArray(C.perito)?C.perito:[C.perito||PERITO_PADRAO]).filter(x=>x!==PERITO_PADRAO).concat(['O código 1.0.7 cobre carvão mineral e seus derivados (alcatrão, breu, betume, piche, creosoto). Óleos minerais e diesel vão para o 1.0.17.']); }
   if(I){ I.inss=(I.inss||[]).concat(['Iodo não consta dos Anexos 11 e 13 da NR-15: após 05/03/1997, o enquadramento depende de demonstrar exposição nociva (rol exemplificativo do Anexo IV para químicos, art. 287, §4º).']); }
 })();
+/* Contexto histórico de exposição (auditoria de 01/12/2026): notas do especialista para períodos de 20 a 40 anos atrás */
+(function(){
+  const HIST={
+   asbestos:'Até a decisão do STF de 29/11/2017 (ADIs 3.406 e 3.470, que estenderam a todo o país a inconstitucionalidade do art. 2º da Lei 9.055/1995, também reconhecida na ADI 3.937), o amianto crisotila era permitido e muito usado em telhas e caixas d\'água de fibrocimento, lonas e pastilhas de freio, juntas e isolamentos térmicos: nessas atividades, investigue a exposição em períodos anteriores.',
+   benzeno:'O benzeno foi componente de colas, tintas e solventes até a Portaria Interministerial MS/MTb 3/1982, que passou a admiti-lo só como contaminante até 1% em volume; desde 1995, a exposição é regida pelo Anexo 13-A da NR-15 (Portaria SSST 14/1995).',
+   petroleo:'A gasolina contém benzeno. Regras próprias de controle da exposição de frentistas só vieram com o Anexo 2 da NR-9 (Portaria MTb 1.109/2016): em períodos anteriores, raramente há medidas de controle documentadas.',
+   chumbo:'Até a eliminação do chumbo tetraetila da gasolina (iniciada em 1989 e concluída por volta de 1992), os Decretos 53.831/64 e 83.080/79 (código 1.2.4) previam expressamente a limpeza e a reparação de tanques de gasolina com esse aditivo.',
+   silica:'O jateamento com areia, seca ou úmida, comum na limpeza de superfícies metálicas, foi proibido pela Portaria SIT 99/2004 (DOU de 21/10/2004, vigência 90 dias depois); em períodos anteriores, essa atividade indica exposição elevada à sílica cristalina.',
+   calor:'Até 05/03/1997, o limite de 28 °C do Decreto 53.831/64 é expresso em temperatura efetiva (TE), índice diferente do IBUTG adotado pelo Anexo 3 da NR-15 desde 1978; a IN 128/2022 dispensa a medição em IBUTG nesse período.',
+   eletricidade:'Para a prova técnica de períodos posteriores a 05/03/1997, as áreas de risco elétrico eram definidas pelo Decreto 93.412/1986, que regulamentou a Lei 7.369/1985 (revogada pela Lei 12.740/2012), e, desde 2014, pelo Anexo 4 da NR-16 (Portaria MTE 1.078/2014).',
+   ruido:'Em períodos antigos, formulários e laudos costumam registrar medições pontuais com decibelímetro, sem dosimetria da jornada; a NHO-01 da Fundacentro é de 2001.',
+   iodo:'O código 1.2.11 do Decreto 83.080/79 cita flúor, cloro e bromo, e não o iodo: até 05/03/1997, o enquadramento do iodo por esse código é feito por analogia.',
+   cloro:'O cloro elementar não está no Grupo 1 da LINACH: a regra de cancerígenos vale só para compostos listados, como o cloreto de vinila e o PCB-126.',
+   fosforo:'O fósforo elementar não está no Grupo 1 da LINACH: a regra de cancerígenos vale só para o composto listado (fósforo-32, como fosfato).'
+  };
+  AGENTS.forEach(a=>{ const h=HIST[a.id]; if(!h) return; a.perito=(Array.isArray(a.perito)?a.perito:[a.perito||PERITO_PADRAO]).concat([h]); });
+})();
 MARCOS.sort((x,y)=>x.d<y.d?-1:1);
