@@ -31,11 +31,12 @@ const ALERTAS = [
   "fonte": "dou",
   "nomeFonte": "Diário Oficial da União (busca por termos)",
   "data": "2026-11-29",
-  "status": "pendente",
+  "status": "revisado",
   "tipo": "fonte-inacessivel",
   "titulo": "Diário Oficial da União (busca por termos): sem acesso há 7 verificações (HTTP 502)",
   "url": "https://www.in.gov.br/consulta",
-  "issue": "https://github.com/rograhl75-spec/caracterizador-pericial/issues/44"
+  "issue": "https://github.com/rograhl75-spec/caracterizador-pericial/issues/44",
+  "nota": "Revisado em 01/12/2026: o site do DOU (in.gov.br) recusa o acesso automático do robô. Não é alteração de norma; o DOU segue coberto pela revisão semanal."
  }
 ];
 if (typeof module !== 'undefined') module.exports = {ALERTAS, MONITOR};
