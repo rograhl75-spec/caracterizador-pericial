@@ -216,7 +216,7 @@ test('versão do app igual à do service worker', async () => {
   const fs = await import('node:fs');
   const app = fs.readFileSync(new URL('../js/app.js', import.meta.url), 'utf8');
   const sw = fs.readFileSync(new URL('../sw.js', import.meta.url), 'utf8');
-  const a = app.match(/APP_VERSAO = \{n:(\d+), data:'(\d{4}-\d{2}-\d{2})'\}/), s = sw.match(/VERSAO = 'v(\d+)'/);
+  const a = app.match(/APP_VERSAO = \{n:(\d+), data:'(\d{4}-\d{2}-\d{2})'(?:, hora:'\d{2}:\d{2}')?\}/), s = sw.match(/VERSAO = 'v(\d+)'/);
   assert.ok(a && s, 'APP_VERSAO ou VERSAO não encontrados');
   assert.equal(a[1], s[1], 'mude APP_VERSAO (js/app.js) junto com VERSAO (sw.js)');
 });
