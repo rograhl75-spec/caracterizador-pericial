@@ -1,6 +1,6 @@
 /* ===== Interface ===== */
 /* versão do app: mude junto com VERSAO em sw.js a cada publicação (o teste confere) */
-const APP_VERSAO = {n:31, data:'2026-12-01'};
+const APP_VERSAO = {n:32, data:'2026-12-01'};
 const versaoTxt = () => 'versão '+APP_VERSAO.n+' de '+APP_VERSAO.data.split('-').reverse().join('/');
 const $ = (s,el=document)=>el.querySelector(s);
 const esc = s => String(s??'').replace(/[&<>"]/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -237,6 +237,27 @@ function totBar(){
     (t.perito.sobrep||t.inss.sobrep?'<p class="totnota">'+fmtDias(Math.max(t.perito.sobrep,t.inss.sobrep))+' em períodos sobrepostos foram contados uma vez.</p>':'');
   return extra+'<div class="totbar"><div><span>Nota do especialista</span><b>'+fmtDias(t.perito.dias)+'</b></div><div><span>INSS</span><b>'+fmtDias(t.inss.dias)+'</b></div><div><span>Conversão até 13/11/2019 (nota do especialista)</span><b>+ '+fmtDias(t.perito.conv)+'</b></div><div><span>Trechos divergentes</span><b>'+t.diverg+'</b></div></div>';
 }
+/* Pontos de atenção do caso (regras fixas, sem IA): o que conferir no PPP/LTCAT conforme os períodos informados */
+function pontosAtencao(c, soLista){
+  const P=[], add=(i,t)=>P.push('<li>'+(i!==null?'<b>Período '+String(i+1).padStart(2,'0')+':</b> ':'')+t+'</li>');
+  c.rows.forEach((r,i)=>{ const a=agById(r.agente); if(!a||!r.ini||!r.fim) return; const d=r.d||{};
+    if(a.engine==='ruido'){
+      if(r.fim>='2003-11-19') add(i,'para o trecho a partir de 19/11/2003, confira se o PPP informa a técnica (campo 15.5): o INSS exige o NEN pela NHO-01, e "dosímetro" sozinho não basta (TNU, Temas 174 e 317).');
+      if(r.fim>='2004-01-01'&&(d.mr||'lavg')==='lavg'&&num(d.ne3)===null) add(i,'sem o NE em q = 3 (NHO-01), o critério do INSS fica sem dados a partir de 2004: informe o NE se o PPP ou o LTCAT o trouxer.');
+      if(r.ini<'2003-11-19'&&r.fim>'1997-03-05'&&num(d.lavg)!==null&&num(d.lavg)>85&&num(d.lavg)<=90) add(i,'Lavg entre 85 e 90 dB(A): de 06/03/1997 a 18/11/2003 o limite é 90 dB(A) (STJ, Tema 694, sem retroação do Decreto 4.882/03).');
+    }
+    if(a.engine==='calor'&&r.ini<='1997-03-05'&&num(d.tef)===null) add(i,'até 05/03/1997 o critério é a temperatura efetiva (TE): sem a TE, o app usa o IBUTG como referência. Procure a TE no laudo da época ou calcule pelas leituras.');
+    if(!a.cIV&&a.engine!=='categoria'&&r.fim>'1997-03-05') add(i,esc(a.nome)+' não está no Anexo IV: depois de 05/03/1997, o enquadramento só pela via judicial, com prova técnica (STJ, Tema 534).');
+    if(a.engine==='categoria'&&r.fim>'1995-04-28') add(i,'categoria profissional só até 28/04/1995 (Lei 9.032/95); depois, é preciso provar a exposição a agente nocivo.');
+    if(r.epi&&r.fim<'1998-12-03') add(i,'EPI eficaz informado em período anterior a 03/12/1998: não afasta o tempo especial (Lei 9.732/98; IN 128, art. 291).');
+    if(r.epi&&a.engine!=='ruido'&&a.linach) add(i,'agente cancerígeno da LINACH: de 08/10/2014 a 30/06/2020 o EPI não descaracteriza; a partir de 01/07/2020, só medidas que eliminem a nocividade (IN 128, art. 298).');
+    if(['quali','ate97','radion','eletricidade'].includes(a.engine)&&!d.cond) add(i,'a condição descrita na norma não foi marcada: confira a profissiografia (campo 14) e a descrição do agente no PPP.');
+  });
+  if(c.rows.some(r=>r.fim&&r.fim>'2019-11-13')) add(null,'A conversão de tempo especial em comum vale só até 13/11/2019 (EC 103/2019, art. 25, §2º).');
+  if(soLista) return P.length?'<h2>Pontos de atenção</h2><ul class="mem">'+P.join('')+'</ul>':'';
+  const lista=['O PPP cobre todo o período e se baseia em LTCAT ou laudo do período, ou a empresa declara que o ambiente não mudou (IN 128, art. 279).','Há responsável pelos registros ambientais em cada período (campo 16 do PPP em papel).','Para cada período: agente, intensidade ou concentração e técnica utilizada (campos 15.3, 15.4 e 15.5).','EPI eficaz e número do CA (campos 15.7 e 15.8): para ruído, o EPI não afasta o tempo especial (STF, Tema 555).','A profissiografia (campo 14) descreve exposição habitual e permanente, não ocasional nem intermitente.','Data de emissão e assinatura do representante legal (campos 19 e 20).','No PPP eletrônico (eSocial, desde 2023), confira o evento S-2240 e o código da Tabela 24 do agente.'];
+  return '<details class="pontos"'+(P.length?' open':'')+'><summary><b>Pontos de atenção</b> '+(P.length?'('+P.length+')':'')+' e conferência do PPP</summary>'+(P.length?'<ul>'+P.join('')+'</ul>':'<p class="small">Nenhum ponto de atenção pelas regras do app para os períodos informados.</p>')+'<p class="small"><b>Conferência do PPP</b> (numeração do modelo em papel):</p><ul class="chk">'+lista.map(x=>'<li>'+x+'</li>').join('')+'</ul><p class="fine">Regras fixas aplicadas aos dados digitados; não examinam o documento. São pontos a conferir, não conclusão.</p></details>';
+}
 function renderCaso(){
   const c=S.caso;
   return '<section class="intro"><div><p class="eyebrow">Simulação de enquadramento</p><h2>Aposentadoria especial por período</h2><p class="muted">Informe os períodos e os dados de exposição para ver como cada regra os trataria. Cada período é dividido nos marcos legais do agente e comparado com dois critérios: a nota do especialista (leitura técnica das normas, com a fundamentação de cada ponto; cabe ao profissional adotá-la ou não) e o critério do INSS (IN 128/2022).</p></div></section>'+
@@ -250,7 +271,7 @@ function renderCaso(){
   casebar()+'<div class="casehead"><label class="f wide" for="c-nome"><span>Identificação do caso</span><input id="c-nome" type="text" data-c="nome" value="'+esc(c.nome)+'"></label>'+
   '<label class="f" for="c-sexo"><span>Segurado</span><select id="c-sexo" data-c="sexo"><option value="H"'+(c.sexo!=='M'?' selected':'')+'>Homem</option><option value="M"'+(c.sexo==='M'?' selected':'')+'>Mulher</option></select></label>'+
   '<div class="btns"><button data-act="add">Adicionar período</button><button class="ghost" data-act="clr">Limpar períodos</button><button class="ghost" data-act="copy">Copiar quadro-resumo</button><button class="printbtn" data-print="caso">Imprimir / PDF</button></div></div>'+
-  '<div id="totbar" aria-live="polite">'+totBar()+'</div><div class="rows">'+c.rows.map(rowCard).join('')+'</div>'+
+  '<div id="totbar" aria-live="polite">'+totBar()+'</div><div id="pontos">'+pontosAtencao(c)+'</div><div class="rows">'+c.rows.map(rowCard).join('')+'</div>'+
   (c.rows.length?'':'<p class="empty">Nenhum período. Use <b>Adicionar período</b> ou crie um caso a partir do <button class="linkbtn" data-act="ex">exemplo</button>.</p>')+
   '<p class="fine">Os dois critérios aplicam a informação de EPI eficaz a partir de 03/12/1998, conforme o STJ (Tema 1090), salvo ruído e cancerígenos LINACH. Contagem em dias corridos; a conversão em anos, meses e dias usa 365/30 dias.</p>';
 }
@@ -1138,7 +1159,7 @@ window.addEventListener('hashchange', ()=>{ if(!route()) window.scrollTo(0,0); }
 (()=>{ let ult=0; window.addEventListener('scroll', ()=>{ const y=window.scrollY, hd=document.querySelector('header.band'); if(!hd) return; if(window.innerWidth>700){ hd.classList.remove('esconde'); ult=y; return; } if(y>ult+6&&y>160&&!hd.contains(document.activeElement)) hd.classList.add('esconde'); else if(y<ult-6||y<80) hd.classList.remove('esconde'); ult=y; }, {passive:true}); })();
 
 function setPath(obj, path, val){ const ps=path.split('.'); let o=obj; for(let k=0;k<ps.length-1;k++){ o[ps[k]]=o[ps[k]]||{}; o=o[ps[k]]; } o[ps[ps.length-1]]=val; }
-function refreshCaso(i){ const rw=i==='s'?simRow():S.caso.rows[i], cc=document.getElementById('calcalor-'+i); if(cc&&rw) cc.innerHTML=calcCalorRes(rw.d||{}); if(i==='s'){ const el=$('#res-s'); if(el) el.innerHTML=resTable(simRow()); return; } const el=$('#res-'+i); if(el) el.innerHTML=resTable(S.caso.rows[i]); const tb=$('#totbar'); if(tb) tb.innerHTML=totBar(); const r=S.caso.rows[i], art=document.querySelector('.row[data-i="'+i+'"] .rtt'); if(art) art.innerHTML='<b>'+esc(r.funcao||'Função')+'</b><span>'+esc(r.empresa||'Empresa')+'</span>'; }
+function refreshCaso(i){ const rw=i==='s'?simRow():S.caso.rows[i], cc=document.getElementById('calcalor-'+i); if(cc&&rw) cc.innerHTML=calcCalorRes(rw.d||{}); if(i==='s'){ const el=$('#res-s'); if(el) el.innerHTML=resTable(simRow()); return; } const el=$('#res-'+i); if(el) el.innerHTML=resTable(S.caso.rows[i]); const tb=$('#totbar'); if(tb) tb.innerHTML=totBar(); const pa=$('#pontos'); if(pa){ const ab=pa.querySelector('details')?.open; pa.innerHTML=pontosAtencao(S.caso); const dd=pa.querySelector('details'); if(dd&&ab!==undefined) dd.open=ab; } const r=S.caso.rows[i], art=document.querySelector('.row[data-i="'+i+'"] .rtt'); if(art) art.innerHTML='<b>'+esc(r.funcao||'Função')+'</b><span>'+esc(r.empresa||'Empresa')+'</span>'; }
 let CARET=null;
 function refocus(id){ const el=document.getElementById(id); if(!el) return; el.focus(); try{ if(el.type==='text'||el.type==='search'){ const L=el.value.length, p=(CARET===null||CARET>L)?L:CARET; el.setSelectionRange(p,p); } }catch(e){} CARET=null; }
 
@@ -1250,7 +1271,7 @@ function reportCaso(){
    '<table class="rep"><thead><tr><th>Período</th><th>Empresa / função</th><th>Agente</th><th>Base legal</th><th>Nota do especialista</th><th>INSS (IN 128/2022)</th></tr></thead><tbody>'+rows+'</tbody></table>'+
    '<table class="tot"><tr><th>Tempo especial — nota do especialista</th><td>'+fmtDias(t.perito.dias)+' ('+t.perito.dias.toLocaleString('pt-BR')+' dias)</td></tr><tr><th>Tempo especial — INSS</th><td>'+fmtDias(t.inss.dias)+' ('+t.inss.dias.toLocaleString('pt-BR')+' dias)</td></tr><tr><th>Acréscimo por conversão até 13/11/2019 (nota do especialista / INSS)</th><td>'+fmtDias(t.perito.conv)+' / '+fmtDias(t.inss.conv)+'</td></tr><tr><th>Trechos divergentes</th><td>'+t.diverg+'</td></tr></table>'+
    (()=>{ const sit=situacaoTempo(t); return (sit&&!sit.misto?'<p class="meta"><b>Tempo exigido: '+sit.T+' anos</b> · nota do especialista: '+sit.perito+' · INSS: '+sit.inss+' (sem considerar carência, idade mínima e regras de transição).</p>':'')+(t.perito.sobrep||t.inss.sobrep?'<p class="meta">'+fmtDias(Math.max(t.perito.sobrep,t.inss.sobrep))+' em períodos sobrepostos foram contados uma vez.</p>':''); })()+
-   '<p class="nota">Nota do especialista: ruído pela NR-15 (q = 5), Lavg até 18/11/2003 e NEN a partir de 19/11/2003; calor pelo código 2.0.4 do Decreto 3.048/99; agentes biológicos pelo rol do código 3.0.1. Contagem em dias corridos; anos, meses e dias aproximados por 365/30. Conversão pelo art. 70 do Decreto 3.048/99, só até 13/11/2019 (EC 103/2019).</p>'+memoriaCalculo(c);
+   '<p class="nota">Nota do especialista: ruído pela NR-15 (q = 5), Lavg até 18/11/2003 e NEN a partir de 19/11/2003; calor pelo código 2.0.4 do Decreto 3.048/99; agentes biológicos pelo rol do código 3.0.1. Contagem em dias corridos; anos, meses e dias aproximados por 365/30. Conversão pelo art. 70 do Decreto 3.048/99, só até 13/11/2019 (EC 103/2019).</p>'+pontosAtencao(c,true)+memoriaCalculo(c);
 }
 /* memória de cálculo da folha de consulta: dados informados por período e derivações usadas */
 const MEM_ROT={mr:'Modo do ruído', lavg:'Lavg (q = 5), dB(A)', ne3:'NE (q = 3), dB(A)', te:'Jornada Te (min)', dose5:'Dose q = 5 (%)', dose3:'Dose q = 3 (%)', tm:'Tempo de medição (min)', epiu:'Protetor auditivo informado', nrr:'NRRsf (dB)', ca:'CA', tef:'TE (°C)', ibutg:'IBUTG (°C)', fonte:'Fonte de calor', regime:'Regime (Anexo 3 original)', ativ:'Atividade (Anexo 3 original)', mk:'M (kcal/h)', m:'M (W)', av:'Ajuste de vestimenta (°C)', caldeira:'Caldeira a carvão ou lenha', ltbs:'tbs (°C)', ltbu:'tbu (°C)', lv:'Velocidade do ar (m/s)', ltg:'tg (°C)', ltbn:'tbn (°C)', lsolar:'Carga solar', tipo:'Tipo de vibração', aren:'aren (m/s²)', vdv:'VDVR (m/s¹·⁷⁵)', iso:'Referência ISO', martelete:'Martelete ou perfuratriz', gpm:'Golpes por minuto', tfrio:'Temperatura do local (°C)', cond:'Condição descrita', conc:'Concentração', lt:'LT', modo:'Modo de avaliação', alinea:'Alínea do 3.0.1', saude97:'Estabelecimento de saúde (até 1997)', t383:'Situação do Tema 383 da TNU', cod:'Código da categoria'};
