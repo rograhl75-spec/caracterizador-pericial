@@ -266,6 +266,11 @@ const TESES = {
    tese:'O TST vai decidir se quem trabalha em hospital em função não ligada diretamente à saúde tem direito ao adicional de insalubridade e em que condições (questão reformulada pelo relator em 31/07/2025). Afetado em 2025; suspensos os recursos de revista e embargos sobre o tema no TST; sem julgamento até 21/11/2026.'},
  irr17:{trib:'TST',num:'IRR Tema 17',ref:'IRR 239-55.2011.5.02.0319 (SBDI-1)',ano:2019,area:'trab',titulo:'Cumulação de adicionais',tese:'O art. 193, §2º, da CLT foi recepcionado pela Constituição e veda a cumulação dos adicionais de insalubridade e periculosidade, ainda que os fatos geradores sejam distintos e autônomos.'}
 };
+/* Data da última conferência da situação de cada tese com a fonte oficial ou secundária confiável.
+   A revisão semanal deve atualizar a data da tese conferida. Teses cuja situação recente não foi confirmada ficam com a data anterior. */
+const TESE_CONF_PADRAO='2026-12-01';
+const TESE_CONF={stf1209:'2026-11-21', stf6309:'2026-11-21', stj1307:'2026-11-21', adpf1337:'2026-11-21', tnu397:'2026-11-21', tnu337:'2026-11-21', tst82:'2026-11-21'};
+Object.keys(TESES).forEach(k=>{ TESES[k].conf = TESE_CONF[k] || TESE_CONF_PADRAO; });
 /* situação de cada tese: firmada (padrão), embargos (pendentes), julgamento (tema afetado, sem tese), revisao (tese sob reexame) */
 const SITUACAO_TESE = {stf1209:'embargos', stf6309:'embargos', tst101:'embargos', stj1307:'embargos',
   stj1475:'julgamento', stf1470:'julgamento', tnu397:'julgamento', tnu399:'julgamento', adpf1337:'julgamento', tst209:'julgamento',
