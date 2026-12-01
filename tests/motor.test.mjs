@@ -255,3 +255,24 @@ test('Anexo 11, ficha rápida: CAS de todas as entradas, com dígito verificador
   for (const x of X.A11) { const c = A11_CAS[x.n]; assert.ok(c && /^\d{2,7}-\d\d-\d$/.test(c) && ok(c), x.n + ': ' + c); }
   for (const [c, v] of Object.entries(A11_IV)) { assert.ok(Object.values(A11_CAS).includes(c), c); assert.match(v[2], /^0[1-4]\.\d\d\.\d{3}$/); }
 });
+
+test('CNIS: leitura dos vínculos a partir do texto colado do extrato', async () => {
+  const { createRequire } = await import('node:module'); const { cnisLer } = createRequire(import.meta.url)('../js/cnis.js');
+  const txt = `INSS Instituto Nacional do Seguro Social
+Extrato Previdenciário
+Identificação do Filiado
+NIT: 123.45678.90-1 CPF: 000.000.000-00 Nome: FULANO DE TAL
+Relações Previdenciárias
+Seq. NIT Código Emp. Origem do Vínculo Data Início Data Fim Tipo Filiado no Vínculo Últ. Remun. Indicadores
+1 123.45678.90-1 12.345.678/0001-90 METALURGICA ALFA
+LTDA 01/02/1991 31/12/1996 Empregado ou Agente Público 12/1996 IEAN
+2 123.45678.90-1 98.765.432/0001-10 FUNDICAO BETA S/A 02/01/1997 Empregado ou Agente Público 06/2004
+3 123.45678.90-1 12.345.00012/34 OBRA CONSTRUTORA GAMA 10/07/2004 15/03/2006 Empregado ou Agente Público 03/2006
+Página 1 de 3`;
+  const v = cnisLer(txt);
+  assert.equal(v.length, 3);
+  assert.deepEqual([v[0].empresa, v[0].ini, v[0].fim, v[0].iean], ['METALURGICA ALFA LTDA', '1991-02-01', '1996-12-31', true]);
+  assert.deepEqual([v[1].empresa, v[1].ini, v[1].fim, v[1].estimado], ['FUNDICAO BETA S/A', '1997-01-02', '2004-06-30', true]);
+  assert.deepEqual([v[2].doc, v[2].ini, v[2].fim], ['12.345.00012/34', '2004-07-10', '2006-03-15']);
+  assert.equal(cnisLer('texto qualquer sem vínculos').length, 0);
+});

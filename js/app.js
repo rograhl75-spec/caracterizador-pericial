@@ -1,6 +1,6 @@
 /* ===== Interface ===== */
 /* versão do app: mude junto com VERSAO em sw.js a cada publicação (o teste confere) */
-const APP_VERSAO = {n:34, data:'2026-12-01'};
+const APP_VERSAO = {n:35, data:'2026-12-01'};
 const versaoTxt = () => 'versão '+APP_VERSAO.n+' de '+APP_VERSAO.data.split('-').reverse().join('/');
 const $ = (s,el=document)=>el.querySelector(s);
 const esc = s => String(s??'').replace(/[&<>"]/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -258,6 +258,23 @@ function pontosAtencao(c, soLista){
   const lista=['O PPP cobre todo o período e se baseia em LTCAT ou laudo do período, ou a empresa declara que o ambiente não mudou (IN 128, art. 279).','Há responsável pelos registros ambientais em cada período (campo 16 do PPP em papel).','Para cada período: agente, intensidade ou concentração e técnica utilizada (campos 15.3, 15.4 e 15.5).','EPI eficaz e número do CA (campos 15.7 e 15.8): para ruído, o EPI não afasta o tempo especial (STF, Tema 555).','A profissiografia (campo 14) descreve exposição habitual e permanente, não ocasional nem intermitente.','Data de emissão e assinatura do representante legal (campos 19 e 20).','No PPP eletrônico (eSocial, desde 2023), confira o evento S-2240 e o código da Tabela 24 do agente.'];
   return '<details class="pontos"'+(P.length?' open':'')+'><summary><b>Pontos de atenção</b> '+(P.length?'('+P.length+')':'')+' e conferência do PPP</summary>'+(P.length?'<ul>'+P.join('')+'</ul>':'<p class="small">Nenhum ponto de atenção pelas regras do app para os períodos informados.</p>')+'<p class="small"><b>Conferência do PPP</b> (numeração do modelo em papel):</p><ul class="chk">'+lista.map(x=>'<li>'+x+'</li>').join('')+'</ul><p class="fine">Regras fixas aplicadas aos dados digitados; não examinam o documento. São pontos a conferir, não conclusão.</p></details>';
 }
+/* Importar vínculos do CNIS (js/cnis.js): texto colado, lido só no navegador */
+function cnisHtml(){
+  if(!S.cnisAberto) return '';
+  const c=S.cnis||{txt:'',lista:null,ag:'ruido'};
+  let h='<section class="panel cnisbox" aria-label="Importar vínculos do CNIS"><div class="fhead"><h3>Importar vínculos do CNIS</h3><button class="ghost sm" data-cnisx="1">Fechar</button></div>'+
+   '<p class="small">Abra o PDF do CNIS (Extrato Previdenciário, no Meu INSS), selecione todo o texto (Ctrl+A), copie e cole abaixo. A leitura é feita só neste navegador: nada é enviado.</p>'+
+   '<label class="f" for="cnis-txt"><span>Texto do CNIS</span><textarea id="cnis-txt" rows="6" data-cnis="1" placeholder="Cole aqui o texto do Extrato Previdenciário">'+esc(c.txt)+'</textarea></label>'+
+   '<div class="btns"><button data-cnisler="1">Ler vínculos</button></div>';
+  if(c.lista){
+    if(!c.lista.length) h+='<p class="warn">Nenhum vínculo reconhecido. Confira se o texto colado contém a seção "Relações Previdenciárias", com CNPJ ou CEI e as datas.</p>';
+    else h+='<div class="scrollx"><table class="pt"><thead><tr><th>Incluir</th><th>Seq.</th><th>Empregador</th><th>Início</th><th>Fim</th><th>Observação</th></tr></thead><tbody>'+c.lista.map((v,i)=>'<tr><td><input type="checkbox" aria-label="Incluir vínculo '+(i+1)+'" data-cnisinc="'+i+'"'+(v.inc?' checked':'')+'></td><td>'+esc(v.seq)+'</td><td>'+esc(v.empresa)+'<br><small class="mono">'+esc(v.doc)+'</small></td><td class="mono">'+fmtBR(v.ini)+'</td><td class="mono">'+(v.fim?fmtBR(v.fim):'—')+'</td><td class="small">'+[v.estimado?'fim estimado pela última remuneração':'', !v.fim?'vínculo sem data de fim':'', v.iean?'IEAN: a empresa informou exposição a agente nocivo':''].filter(Boolean).join('; ')+'</td></tr>').join('')+'</tbody></table></div>'+
+      '<div class="fields"><label class="f" for="cnis-ag"><span>Agente para os períodos incluídos (ajuste depois em cada período)</span><select id="cnis-ag" data-cnisag="1">'+agentSelect(c.ag||'ruido')+'</select></label></div>'+
+      '<div class="btns"><button data-cnisadd="1">Adicionar '+plural(c.lista.filter(v=>v.inc).length,'período','períodos')+' ao caso</button></div>'+
+      '<p class="fine">O CNIS mostra vínculos e remunerações; não prova atividade especial. O indicador IEAN é declaração da empresa e não dispensa o PPP e o LTCAT. Confira as datas com a carteira de trabalho e o PPP.</p>';
+  }
+  return h+'</section>';
+}
 function renderCaso(){
   const c=S.caso;
   return '<section class="intro"><div><p class="eyebrow">Simulação de enquadramento</p><h2>Aposentadoria especial por período</h2><p class="muted">Informe os períodos e os dados de exposição para ver como cada regra os trataria. Cada período é dividido nos marcos legais do agente e comparado com dois critérios: a nota do especialista (leitura técnica das normas, com a fundamentação de cada ponto; cabe ao profissional adotá-la ou não) e o critério do INSS (IN 128/2022).</p></div></section>'+
@@ -270,7 +287,7 @@ function renderCaso(){
    '<li>Confira os trechos de cada período e o total em <a href="#aposentadoria/resultado">Resultado da simulação</a>. Valores fora do usual aparecem com aviso em vermelho embaixo do campo.</li></ol></details>'+
   casebar()+'<div class="casehead"><label class="f wide" for="c-nome"><span>Identificação do caso</span><input id="c-nome" type="text" data-c="nome" value="'+esc(c.nome)+'"></label>'+
   '<label class="f" for="c-sexo"><span>Segurado</span><select id="c-sexo" data-c="sexo"><option value="H"'+(c.sexo!=='M'?' selected':'')+'>Homem</option><option value="M"'+(c.sexo==='M'?' selected':'')+'>Mulher</option></select></label>'+
-  '<div class="btns"><button data-act="add">Adicionar período</button><button class="ghost" data-act="clr">Limpar períodos</button><button class="ghost" data-act="copy">Copiar quadro-resumo</button><button class="printbtn" data-print="caso">Imprimir / PDF</button></div></div>'+
+  '<div class="btns"><button data-act="add">Adicionar período</button><button class="ghost" data-act="clr">Limpar períodos</button><button class="ghost" data-act="copy">Copiar quadro-resumo</button><button class="ghost" data-cnisabrir="1">Importar do CNIS</button><button class="printbtn" data-print="caso">Imprimir / PDF</button></div></div>'+cnisHtml()+
   '<div id="totbar" aria-live="polite">'+totBar()+'</div><div id="pontos">'+pontosAtencao(c)+'</div><div class="rows">'+c.rows.map(rowCard).join('')+'</div>'+
   (c.rows.length?'':'<p class="empty">Nenhum período. Use <b>Adicionar período</b> ou crie um caso a partir do <button class="linkbtn" data-act="ex">exemplo</button>.</p>')+
   '<p class="fine">Os dois critérios aplicam a informação de EPI eficaz a partir de 03/12/1998, conforme o STJ (Tema 1090), salvo ruído e cancerígenos LINACH. Contagem em dias corridos; a conversão em anos, meses e dias usa 365/30 dias.</p>';
@@ -1235,6 +1252,10 @@ document.addEventListener('click', ev=>{
   if(b.dataset.del!==undefined){ const i=+b.dataset.del, rem=S.caso.rows.splice(i,1)[0]; save(); render(); DESFAZER={i,row:rem};
     avisar('Período '+String(i+1).padStart(2,'0')+' removido.', {acao:'Desfazer', fn:()=>{ if(!DESFAZER) return; S.caso.rows.splice(Math.min(DESFAZER.i,S.caso.rows.length),0,DESFAZER.row); const k=DESFAZER.i; DESFAZER=null; save(); render(); const el=document.getElementById('r'+k+'-empresa'); if(el) el.focus(); }});
     const tb=document.querySelector('#toast .toastbtn'); if(tb) tb.focus(); else { const prox=document.getElementById('r'+Math.min(i,S.caso.rows.length-1)+'-empresa')||document.querySelector('[data-act="add"]'); if(prox) prox.focus(); } return; }
+  if(b.dataset.cnisabrir){ S.cnisAberto=!S.cnisAberto; render(); const t=document.getElementById('cnis-txt'); if(t) t.focus(); return; }
+  if(b.dataset.cnisx){ S.cnisAberto=false; render(); return; }
+  if(b.dataset.cnisler){ const c=S.cnis=S.cnis||{txt:'',lista:null,ag:'ruido'}; const t=document.getElementById('cnis-txt'); if(t) c.txt=t.value; c.lista=cnisLer(c.txt).map(v=>Object.assign(v,{inc:true})); render(); avisar(c.lista.length?plural(c.lista.length,'vínculo reconhecido','vínculos reconhecidos')+'.':'Nenhum vínculo reconhecido.'); return; }
+  if(b.dataset.cnisadd){ const c=S.cnis; if(!c||!c.lista) return; const ag=agById(c.ag||'ruido')||agById('ruido'); const sel=c.lista.filter(v=>v.inc&&v.ini); sel.forEach(v=>S.caso.rows.push({empresa:v.empresa.slice(0,200), funcao:'', ini:v.ini, fim:v.fim||'', agente:ag.id, tempo:ag.tempo, epi:false, d:ag.engine==='ruido'?{te:480}:{}})); save(); S.cnis=null; S.cnisAberto=false; render(); avisar(plural(sel.length,'período adicionado','períodos adicionados')+' a partir do CNIS. Confira agente e dados de exposição em cada um.'); return; }
   if(b.dataset.act==='add'){ const last=S.caso.rows[S.caso.rows.length-1]; S.caso.rows.push({empresa:'',funcao:'',ini:last&&last.fim?addDays(last.fim,1):'', fim:'', agente:'ruido', tempo:25, epi:false, d:{te:480}}); save(); render(); const k=S.caso.rows.length-1, r=document.querySelectorAll('.row'); if(r.length) r[r.length-1].scrollIntoView({behavior:'smooth',block:'start'}); const f=document.getElementById('r'+k+'-empresa'); if(f) f.focus({preventScroll:true}); return; }
   if(b.dataset.act==='ex'){ novoCaso(JSON.parse(JSON.stringify(EXEMPLO))); return; }
   if(b.dataset.act==='clr'){ if(b.dataset.armed){ S.caso.rows=[]; save(); render(); } else { b.dataset.armed='1'; b.textContent='Toque de novo para limpar'; setTimeout(()=>{ if(b.isConnected){ delete b.dataset.armed; b.textContent='Limpar períodos'; } },3000); } return; }
@@ -2004,3 +2025,8 @@ document.addEventListener('click', ev=>{ const b=ev.target.closest('[data-cs="in
 document.getElementById('logo').src=BRAND.logo;
 document.getElementById('tabs').innerHTML = TABS.map(([k,t])=>'<a href="#'+k+'">'+t+'</a>').join('');
 route();window.__appOk=true; /* js/compat.js mostra aviso se o app não chegou até aqui */
+/* campos do painel do CNIS: o texto fica só na memória desta tela (não é gravado no navegador) */
+document.addEventListener('input', ev=>{ const t=ev.target; if(!t||!t.dataset) return;
+  if(t.dataset.cnis){ S.cnis=S.cnis||{txt:'',lista:null,ag:'ruido'}; S.cnis.txt=t.value; return; }
+  if(t.dataset.cnisag&&S.cnis){ S.cnis.ag=t.value; return; }
+  if(t.dataset.cnisinc!==undefined&&S.cnis&&S.cnis.lista){ S.cnis.lista[+t.dataset.cnisinc].inc=t.checked; const id=t.getAttribute('aria-label'); render(); const el=document.querySelector('[aria-label="'+id+'"]'); if(el) el.focus(); } });
