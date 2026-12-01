@@ -303,3 +303,17 @@ Data de emissão 01/12/2026`);
   assert.equal(v[0].fim, '1991-03-31'); assert.ok(v[0].estimado);
   assert.ok(v[1].pf); assert.equal(v[1].fim, ''); assert.ok(v[1].invalida);
 });
+
+test('service worker: ARQUIVOS cobre todos os scripts, estilos e ícones das páginas', async () => {
+  const fs = await import('node:fs');
+  const ler = f => fs.readFileSync(new URL('../' + f, import.meta.url), 'utf8');
+  const sw = ler('sw.js'), lista = new Set([...sw.matchAll(/'([^']+\.(?:js|css|html|png|jpg|webmanifest))'/g)].map(m => m[1]));
+  const usados = new Set();
+  for (const pg of ['index.html', 'casos-teste.html', 'termos.html', 'privacidade.html']) {
+    const h = ler(pg); usados.add(pg);
+    for (const m of h.matchAll(/(?:src|href)="([^"#?:]+\.(?:js|css|png|jpg|webmanifest))"/g)) usados.add(m[1]);
+  }
+  for (const m of ler('manifest.webmanifest').matchAll(/"src"\s*:\s*"([^"]+)"/g)) usados.add(m[1]);
+  const faltam = [...usados].filter(u => !lista.has(u) && u !== 'sw.js');
+  assert.deepEqual(faltam, []);
+});

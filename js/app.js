@@ -1,6 +1,6 @@
 /* ===== Interface ===== */
 /* versão do app: mude junto com VERSAO em sw.js a cada publicação (o teste confere) */
-const APP_VERSAO = {n:40, data:'2026-12-01'};
+const APP_VERSAO = {n:41, data:'2026-12-01'};
 const versaoTxt = () => 'versão '+APP_VERSAO.n+' de '+APP_VERSAO.data.split('-').reverse().join('/');
 const $ = (s,el=document)=>el.querySelector(s);
 const esc = s => String(s??'').replace(/[&<>"]/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -267,7 +267,7 @@ function cnisHtml(){
   const c=S.cnis||{txt:'',lista:null,ag:'ruido'};
   let h='<section class="panel cnisbox" aria-label="Importar vínculos do CNIS"><div class="fhead"><h3>Importar vínculos do CNIS</h3><button class="ghost sm" data-cnisx="1">Fechar</button></div>'+
    '<p class="small">Abra o PDF do CNIS (Extrato Previdenciário, no Meu INSS), selecione todo o texto (Ctrl+A), copie e cole abaixo. A leitura é feita só neste navegador: nada é enviado.</p>'+
-   '<label class="f" for="cnis-txt"><span>Texto do CNIS</span><textarea id="cnis-txt" rows="6" data-cnis="1" placeholder="Cole aqui o texto do Extrato Previdenciário">'+esc(c.txt)+'</textarea></label>'+
+   '<label class="f" for="cnis-txt"><span>Texto do CNIS</span><textarea id="cnis-txt" rows="6" data-cnis="1" spellcheck="false" autocomplete="off" autocorrect="off" autocapitalize="off" placeholder="Cole aqui o texto do Extrato Previdenciário">'+esc(c.txt)+'</textarea></label>'+
    '<div class="btns"><button data-cnisler="1">Ler vínculos</button></div>';
   if(c.lista){
     if(!c.lista.length) h+='<p class="warn">Nenhum vínculo reconhecido. Confira se o texto colado contém a seção "Relações Previdenciárias", com CNPJ ou CEI e as datas.</p>';
@@ -1123,7 +1123,9 @@ function zonaTopo(z,c){ const t=z.titulo===false?'':'<p class="zt" id="zt-'+(++Z
 let ZT_N=0;
 
 /* instruções no topo de cada zona (etapa 2); o usuário pode ocultá-las (vale para todas as telas) */
-const instrOff=()=>{ try{ return localStorage.getItem('cp-instr')==='0'; }catch(e){ return false; } };
+const INSTR_KEY='caracterizador:instrucoes';
+try{ const v=localStorage.getItem('cp-instr'); if(v!==null){ localStorage.setItem(INSTR_KEY,v); localStorage.removeItem('cp-instr'); } }catch(e){}
+const instrOff=()=>{ try{ return localStorage.getItem(INSTR_KEY)==='0'; }catch(e){ return false; } };
 const INSTR_SIM={
  ruido:'Escolha o período, quando a medição foi feita e o que você tem em mãos: leituras do medidor, dose do dosímetro ou Lavg já calculado. A jornada vem do LTCAT ou do PPP.',
  calor:'Informe o período e o índice da época: temperatura efetiva (TE) até 05/03/1997 e IBUTG depois. Sem esses valores prontos, use a calculadora com as leituras do laudo (tbs, tbu, tbn, tg).',
@@ -1261,7 +1263,7 @@ document.addEventListener('click', ev=>{
   if(b.dataset.rstep){ S.rstep=b.dataset.rstep; render(); const r=$('.rs'); if(r) r.scrollIntoView({block:'start'}); return; }
   if(b.dataset.rckclr){ S.rck={}; render(); return; }
   if(b.dataset.copyq){ const L=quesitosLista(b.dataset.copyq); copiar(L.map((q,i)=>(i+1)+'. '+q).join('\n'),'Quesitos copiados.'); return; }
-  if(b.dataset.instr!==undefined){ try{ localStorage.setItem('cp-instr', b.dataset.instr); }catch(e){} render(); { const o=document.querySelector('[data-instr]'); if(o) o.focus(); } avisar(b.dataset.instr==='0'?'Instruções ocultadas. Para ver de novo, use "Mostrar instruções".':'Instruções visíveis.'); return; }
+  if(b.dataset.instr!==undefined){ try{ localStorage.setItem(INSTR_KEY, b.dataset.instr); }catch(e){} render(); { const o=document.querySelector('[data-instr]'); if(o) o.focus(); } avisar(b.dataset.instr==='0'?'Instruções ocultadas. Para ver de novo, use "Mostrar instruções".':'Instruções visíveis.'); return; }
   if(b.dataset.insset){ S.ins[b.dataset.insset]=String(b.dataset.v); render(); const el=document.getElementById('i-'+b.dataset.insset); if(el) el.focus(); avisar('IBUTG '+String(b.dataset.v).replace('.',',')+' °C aplicado.'); return; }
   if(b.dataset.insclr){ S.ins[b.dataset.insclr]=''; render(); const f=document.querySelector('#pinsal input[type=radio]'); if(f) f.focus(); return; }
   if(b.dataset.usarcalor){ const box=b.closest('[id^="calcalor-"]'), k=box.id.slice(9), row=k==='s'?simRow():S.caso.rows[+k]; row.d=row.d||{}; row.d[b.dataset.usarcalor]=String(b.dataset.v); if(k!=='s') save(); render(); const el=document.getElementById('r'+k+'-d-'+b.dataset.usarcalor); if(el){ el.focus(); } avisar((b.dataset.usarcalor==='tef'?'TE':'IBUTG')+' '+String(b.dataset.v).replace('.',',')+' °C aplicado ao período.'); return; }
@@ -1276,7 +1278,7 @@ document.addEventListener('click', ev=>{
     const tb=document.querySelector('#toast .toastbtn'); if(tb) tb.focus(); else { const prox=document.getElementById('r'+Math.min(i,S.caso.rows.length-1)+'-empresa')||document.querySelector('[data-act="add"]'); if(prox) prox.focus(); } return; }
   if(b.dataset.cnisabrir){ S.cnisAberto=!S.cnisAberto; render(); const t=document.getElementById('cnis-txt'); if(t) t.focus(); return; }
   if(b.dataset.cnisx){ S.cnisAberto=false; if(S.cnis) S.cnis.txt=''; render(); const f=document.querySelector('[data-cnisabrir]'); if(f) f.focus(); return; }
-  if(b.dataset.cnisler){ const c=S.cnis=S.cnis||{txt:'',lista:null,ag:'ruido'}; const t=document.getElementById('cnis-txt'); if(t) c.txt=t.value; c.lista=cnisLer(c.txt).map(v=>Object.assign(v,{inc:true})); render(); { const f=document.querySelector('[data-cnisinc="0"]')||document.getElementById('cnis-txt'); if(f) f.focus(); } avisar(c.lista.length?plural(c.lista.length,'vínculo reconhecido','vínculos reconhecidos')+'.':'Nenhum vínculo reconhecido.'); return; }
+  if(b.dataset.cnisler){ const c=S.cnis=S.cnis||{txt:'',lista:null,ag:'ruido'}; const t=document.getElementById('cnis-txt'); if(t) c.txt=t.value; c.lista=cnisLer(c.txt).slice(0,200).map(v=>Object.assign(v,{inc:true, empresa:String(v.empresa).slice(0,200)})); render(); { const f=document.querySelector('[data-cnisinc="0"]')||document.getElementById('cnis-txt'); if(f) f.focus(); } avisar(c.lista.length?plural(c.lista.length,'vínculo reconhecido','vínculos reconhecidos')+'.':'Nenhum vínculo reconhecido.'); return; }
   if(b.dataset.cnisadd){ const c=S.cnis; if(!c||!c.lista) return; const ag=agById(c.ag||'ruido')||agById('ruido'); const sel=c.lista.filter(v=>v.inc&&v.ini); sel.forEach(v=>S.caso.rows.push({empresa:v.empresa.slice(0,200), funcao:'', ini:v.ini, fim:v.fim||'', agente:ag.id, tempo:ag.tempo, epi:false, d:ag.engine==='ruido'?{te:480}:{}})); save(); S.cnis=null; S.cnisAberto=false; render(); avisar(plural(sel.length,'período adicionado','períodos adicionados')+' a partir do CNIS. Confira agente e dados de exposição em cada um.'); return; }
   if(b.dataset.act==='add'){ const last=S.caso.rows[S.caso.rows.length-1]; S.caso.rows.push({empresa:'',funcao:'',ini:last&&last.fim?addDays(last.fim,1):'', fim:'', agente:'ruido', tempo:25, epi:false, d:{te:480}}); save(); render(); const k=S.caso.rows.length-1, r=document.querySelectorAll('.row'); if(r.length) r[r.length-1].scrollIntoView({behavior:'smooth',block:'start'}); const f=document.getElementById('r'+k+'-empresa'); if(f) f.focus({preventScroll:true}); return; }
   if(b.dataset.act==='ex'){ novoCaso(JSON.parse(JSON.stringify(EXEMPLO))); return; }
@@ -1426,7 +1428,7 @@ function importarArquivo(file){
       let primeiro=null;
       let repetidos=0; lista.forEach(c=>{ if(!c||typeof c!=='object') return; if(!idOk(c.id)) c.id=''; if(c.id&&DB.casos[c.id]&&(DB.casos[c.id].alterado||'')===(c.alterado||'')){ repetidos++; primeiro=primeiro||c.id; return; } const id=(c.id&&!DB.casos[c.id])?c.id:novoId(); DB.casos[id]=Object.assign(limpaCaso(JSON.parse(JSON.stringify(c))),{id,alterado:c.alterado||agora()}); primeiro=primeiro||id; });
       if(o.tipo==='backup'&&o.favoritos&&typeof o.favoritos==='object'){ FAV=Object.assign({},FAV,favLimpo(o.favoritos)); salvarFav(); }
-      if(o.tipo==='backup'&&o.perfil&&typeof o.perfil==='object'&&(!PERFIL.nome||PERFIL.nome===o.perfil.nome||confirm('O backup tem o perfil de '+(o.perfil.nome||'outra pessoa')+'. Substituir o perfil atual ('+PERFIL.nome+')?'))){ const p=perfil(), np={}; ['nome','prof','registro','contato','cidade'].forEach(k=>{ np[k]=txtOk(o.perfil[k],200); }); np.timbrado=['grahl','proprio','simples'].includes(o.perfil.timbrado)?o.perfil.timbrado:(p.timbrado||'simples'); PERFIL=Object.assign({},p,np); salvarPerfil(); } /* aceite dos termos e imagens não vêm do arquivo */
+      if(o.tipo==='backup'&&o.perfil&&typeof o.perfil==='object'&&(!PERFIL.nome||PERFIL.nome===o.perfil.nome||confirm('O backup tem o perfil de '+(String(o.perfil.nome||'outra pessoa').replace(/[\u0000-\u001f\u202a-\u202e\u2066-\u2069]/g,' ').slice(0,80))+'. Substituir o perfil atual ('+PERFIL.nome+')?'))){ const p=perfil(), np={}; ['nome','prof','registro','contato','cidade'].forEach(k=>{ np[k]=txtOk(o.perfil[k],200); }); np.timbrado=['grahl','proprio','simples'].includes(o.perfil.timbrado)?o.perfil.timbrado:(p.timbrado||'simples'); PERFIL=Object.assign({},p,np); salvarPerfil(); } /* aceite dos termos e imagens não vêm do arquivo */
       if(!primeiro) throw new Error('sem casos válidos');
       DB.ativo=primeiro; S.caso=DB.casos[primeiro]; persist(); render();
       const novos=lista.length-repetidos; avisar((novos?novos+(novos>1?' casos importados':' caso importado'):'Nenhum caso novo')+(repetidos?'; '+repetidos+' já estava'+(repetidos>1?'m':'')+' aqui e não foi duplicado':'')+'.');
@@ -1511,7 +1513,7 @@ document.addEventListener('click', ev=>{
   else if(k==='del'||k==='wipe'){
     if(!b.dataset.armed){ b.dataset.armed='1'; const orig=b.textContent; b.textContent= k==='del'?'Toque de novo para excluir':'Toque de novo para apagar tudo'; setTimeout(()=>{ if(b.isConnected){ delete b.dataset.armed; b.textContent=orig; } },3500); return; }
     if(k==='del') excluirCaso();
-    else { try{ [STORE,STORE_PERFIL,'caracterizador:v1','caracterizador:favoritos','caracterizador:novidades-vistas','caracterizador:recentes'].forEach(x=>localStorage.removeItem(x)); }catch(e){} location.reload(); }
+    else { try{ [STORE,STORE_PERFIL,'caracterizador:v1','caracterizador:favoritos','caracterizador:novidades-vistas','caracterizador:recentes','caracterizador:instrucoes'].forEach(x=>localStorage.removeItem(x)); }catch(e){} location.reload(); }
   }
 });
 
@@ -1817,6 +1819,8 @@ document.addEventListener('click', ev=>{
 document.addEventListener('keydown', ev=>{ if(ev.key==='Escape'&&document.getElementById('glpop')) fecharGl(true); });
 document.addEventListener('focusout', ev=>{ const p=document.getElementById('glpop'); if(p&&ev.target.closest&&ev.target.closest('#glpop')&&!(ev.relatedTarget&&p.contains(ev.relatedTarget))) setTimeout(()=>{ const q=document.getElementById('glpop'); if(q&&!q.contains(document.activeElement)) fecharGl(); },0); });
 window.addEventListener('hashchange', fecharGl);
+/* texto do CNIS colado não sobrevive à troca de tela */
+window.addEventListener('hashchange', ()=>{ if(!/aposentadoria\/caso/.test(location.hash)){ S.cnis=null; S.cnisAberto=false; } });
 
 /* ---------- Histórico das NRs (portarias de alteração) ---------- */
 function anexoGo(nr,txt){
@@ -2006,7 +2010,7 @@ function renderAlertas(){
   const el=document.getElementById('alertas'); if(!el) return;
   if(!ALERTAS_PEND.length){ el.hidden=true; return; }
   el.hidden=false;
-  const item=a=>{ const f=FONTES.find(x=>x.id===a.fonte), u=safeUrl(a.url)||safeUrl(f&&f.url||''), t=String(a.titulo||'').replace(/[\u0000-\u001f‪-‮⁦-⁩]/g,' ').slice(0,160); return '<li><span class="small">'+brData(a.data)+' · '+esc(fonteNome(a.fonte))+'</span><br>'+(u?'<a href="'+esc(u)+'" target="_blank" rel="noopener">'+esc(t)+' ↗</a>':esc(t))+(a.nota?'<br><span class="small">'+esc(a.nota)+'</span>':'')+'</li>'; };
+  const item=a=>{ const f=FONTES.find(x=>x.id===a.fonte), u=safeUrl(a.url)||safeUrl(f&&f.url||''), t=String(a.titulo||'').replace(/[\u0000-\u001f‪-‮⁦-⁩]/g,' ').slice(0,160); return '<li><span class="small">'+esc(brData(a.data))+' · '+esc(fonteNome(a.fonte))+'</span><br>'+(u?'<a href="'+esc(u)+'" target="_blank" rel="noopener">'+esc(t)+' ↗</a>':esc(t))+(a.nota?'<br><span class="small">'+esc(a.nota)+'</span>':'')+'</li>'; };
   /* fonte fora do ar não é alteração de norma: aviso informativo, sem dizer que os dados estão desatualizados */
   const alt=ALERTAS_PEND.filter(a=>a.tipo!=='fonte-inacessivel'), sem=ALERTAS_PEND.filter(a=>a.tipo==='fonte-inacessivel');
   let h='';
@@ -2052,4 +2056,4 @@ route();window.__appOk=true; /* js/compat.js mostra aviso se o app não chegou a
 document.addEventListener('input', ev=>{ const t=ev.target; if(!t||!t.dataset) return;
   if(t.dataset.cnis){ S.cnis=S.cnis||{txt:'',lista:null,ag:'ruido'}; S.cnis.txt=t.value; return; }
   if(t.dataset.cnisag&&S.cnis){ S.cnis.ag=t.value; return; }
-  if(t.dataset.cnisinc!==undefined&&S.cnis&&S.cnis.lista){ S.cnis.lista[+t.dataset.cnisinc].inc=t.checked; const id=t.getAttribute('aria-label'); render(); const el=document.querySelector('[aria-label="'+id+'"]'); if(el) el.focus(); } });
+  if(t.dataset.cnisinc!==undefined&&S.cnis&&S.cnis.lista){ S.cnis.lista[+t.dataset.cnisinc].inc=t.checked; const bt=document.querySelector('[data-cnisadd]'); if(bt) bt.textContent='Adicionar '+plural(S.cnis.lista.filter(v=>v.inc).length,'período','períodos')+' ao caso'; } });
