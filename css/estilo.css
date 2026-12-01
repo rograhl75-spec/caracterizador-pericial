@@ -873,3 +873,4 @@ input[type=date]{min-height:2.6em}
 .quesitos summary{cursor:pointer; font-weight:700}
 .quesitos ol{margin:8px 0; padding-left:22px; display:flex; flex-direction:column; gap:4px; font-size:.9rem}
 .a11ficha{margin:12px 0; padding:12px 14px; border:1px solid var(--line); border-radius:8px; background:var(--surface)} .a11ficha h4{margin:0 0 8px}
+.cnisbox{margin:14px 0} .cnisbox label.f{max-width:none} .cnisbox textarea{width:100%; min-height:8em; font:.85rem/1.4 var(--f-mono)} .cnisbox .fields{margin-top:10px}
