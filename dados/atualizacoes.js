@@ -127,4 +127,27 @@ const A1_QUADRO = [[85,480],[86,420],[87,360],[88,300],[89,270],[90,240],[91,210
   };
   AGENTS.forEach(a=>{ const h=HIST[a.id]; if(!h) return; a.perito=(Array.isArray(a.perito)?a.perito:[a.perito||PERITO_PADRAO]).concat([h]); });
 })();
+/* eSocial, Tabela 24 (Agentes Nocivos e Atividades - Aposentadoria Especial), leiaute S-1.3 consolidado até a NT 08/2026,
+   conferida em 01/12/2026 em gov.br/esocial (documentação técnica, tabelas). Usada no evento S-2240. */
+const ESOCIAL24_FONTE = {rot:'Tabela 24 do eSocial (leiaute S-1.3, NT 08/2026)', url:'https://www.gov.br/esocial/pt-br/documentacao-tecnica/leiautes-esocial-versao-s-1-3-nt-08-2026/tabelas.html', conf:'2026-12-01'};
+const ESOCIAL24 = {
+ arsenio:[['01.01.001','Arsênio e seus compostos']], asbestos:[['01.02.001','Asbestos (ou amianto)']],
+ benzeno:[['01.03.001','Benzeno e seus compostos tóxicos (exceto os especificados no Anexo IV)'],['01.03.002','Estireno (vinilbenzeno)']],
+ berilio:[['01.04.001','Berílio e seus compostos tóxicos']], bromo:[['01.05.001','Bromo e seus compostos tóxicos']], cadmio:[['01.06.001','Cádmio e seus compostos tóxicos']],
+ carvao:[['01.07.001','Carvão mineral e seus derivados']], chumbo:[['01.08.001','Chumbo e seus compostos tóxicos']],
+ cloro:[['01.09.001','Cloro e seus compostos tóxicos (exceto os especificados no Anexo IV)'],['01.09.002','Metileno-ortocloroanilina (MOCA, MBOCA)'],['01.09.003','Bis (cloro metil) éter'],['01.09.004','Biscloroetileter (éter dicloroetílico)'],['01.09.005','Clorambucil'],['01.09.006','Cloropreno']],
+ cromo:[['01.10.001','Cromo e seus compostos tóxicos']], dissulfeto:[['01.11.001','Dissulfeto de carbono']], fosforo:[['01.12.001','Fósforo e seus compostos tóxicos']],
+ iodo:[['01.13.001','Iodo']], manganes:[['01.14.001','Manganês e seus compostos']], mercurio:[['01.15.001','Mercúrio e seus compostos']], niquel:[['01.16.001','Níquel e seus compostos tóxicos']],
+ petroleo:[['01.17.001','Petróleo, xisto betuminoso, gás natural e seus derivados']], silica:[['01.18.001','Sílica livre']],
+ outras:[['01.19.001 a 01.19.041','Outras substâncias químicas do código 1.0.19, uma por código (ex.: 01.19.002 acrilonitrila, 01.19.005 n-hexano, 01.19.006 TDI, 01.19.034 óxido de etileno, 01.19.036 creosoto, 01.19.038 benzidina)']],
+ ruido:[['02.01.001','Ruído']],
+ vibracao:[['02.01.002','Vibrações localizadas (mão-braço)'],['02.01.003','Vibração de corpo inteiro (aren)'],['02.01.004','Vibração de corpo inteiro (VDVR)'],['02.01.005','Trabalhos com perfuratrizes e marteletes pneumáticos']],
+ rad_ion:[['02.01.006','Radiações ionizantes'],['02.01.007 a 02.01.013','Atividades específicas: minerais radioativos, radônio, reatores e fontes, raios alfa, beta, gama e X, produtos radioativos, pesquisa']],
+ calor:[['02.01.014','Trabalhos com exposição ao calor nos termos da NR-15']],
+ pressao:[['02.01.015','Pressão atmosférica anormal'],['02.01.016','Caixões ou câmaras hiperbáricas'],['02.01.017','Tubulões ou túneis sob ar comprimido'],['02.01.018','Mergulho com escafandros ou outros equipamentos']],
+ biologico:[['03.01.001','Estabelecimentos de saúde: pacientes com doenças infectocontagiosas ou materiais contaminados'],['03.01.002','Animais infectados (tratamento, soro, vacinas)'],['03.01.003','Laboratórios de autópsia, anatomia e anátomo-histologia'],['03.01.004','Exumação e resíduos de animais deteriorados'],['03.01.005','Galerias, fossas e tanques de esgoto'],['03.01.006','Esvaziamento de biodigestores'],['03.01.007','Coleta e industrialização do lixo']],
+ mineracao:[['04.01.001','Mineração subterrânea, afastada das frentes de produção'],['04.01.002','Subsolo de mineração subterrânea, em frente de produção']]
+};
+/* agentes fora do Anexo IV: sem código próprio; 05.01.001 só quando incluído por decisão judicial ou administrativa */
+const ESOCIAL24_FORA = [['05.01.001','Agentes nocivos não constantes no Anexo IV, incluídos por decisão judicial ou administrativa'],['09.01.001','Ausência de agente nocivo ou de atividades previstas no Anexo IV']];
 MARCOS.sort((x,y)=>x.d<y.d?-1:1);

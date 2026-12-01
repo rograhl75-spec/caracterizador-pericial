@@ -1,6 +1,6 @@
 /* ===== Interface ===== */
 /* versão do app: mude junto com VERSAO em sw.js a cada publicação (o teste confere) */
-const APP_VERSAO = {n:26, data:'2026-12-01'};
+const APP_VERSAO = {n:27, data:'2026-12-01'};
 const versaoTxt = () => 'versão '+APP_VERSAO.n+' de '+APP_VERSAO.data.split('-').reverse().join('/');
 const $ = (s,el=document)=>el.querySelector(s);
 const esc = s => String(s??'').replace(/[&<>"]/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -588,7 +588,14 @@ function rsDocumentar(){
     ['A partir de 19/11/2003','Ruído contínuo ou intermitente','NEN 87,3 dB(A)','NHO-01 Fundacentro - NEN']].map(r=>r.map(esc)))+
    '<ul><li><b>13.7 Ocorrência GFIP/eSocial:</b> 04 quando houver enquadramento (25 anos).</li><li><b>15.7 EPI eficaz:</b> informar a partir de 03/12/1998, com o CA (15.8); para ruído não afasta o enquadramento.</li><li>Nunca escrever só \"dosímetro\", \"dosimetria\" ou \"decibelímetro\" no 15.5.</li><li>Qualquer mudança nos campos 15.2 a 15.8 abre nova linha de período.</li></ul>'+
    '<p class="note"><b>Em aberto:</b> o INSS exige o NEN da NHO-01 (q = 3) a partir de 2004; a nota do especialista usa q = 5. Opções: NHO-01 no PPP e q = 5 no laudo; NEN q = 5 no PPP; ou os dois valores, identificados.</p>'+
-   '<h3>O laudo deve trazer</h3><ul>'+['Norma e versão seguidas, com fator q, critério e limiar do dosímetro','Tempo de medição, jornada (Te) e por que a amostra representa a jornada','Resultado na grandeza do período (Lavg até 18/11/2003; NEN depois), a 0,1 dB','Calibração antes e depois, com o desvio','Maior nível observado e sua frequência','EPI informado e a observação de que não altera a conclusão para ruído','Períodos por similaridade, com o critério de semelhança'].map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul>';
+   '<h3>O laudo deve trazer</h3><ul>'+['Norma e versão seguidas, com fator q, critério e limiar do dosímetro','Tempo de medição, jornada (Te) e por que a amostra representa a jornada','Resultado na grandeza do período (Lavg até 18/11/2003; NEN depois), a 0,1 dB','Calibração antes e depois, com o desvio','Maior nível observado e sua frequência','EPI informado e a observação de que não altera a conclusão para ruído','Períodos por similaridade, com o critério de semelhança'].map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul>'+esocialHtml(agById('ruido'));
+}
+/* eSocial, Tabela 24: código do agente no S-2240 (sugestão do benchmarking) */
+function esocialHtml(a){
+  if(typeof ESOCIAL24==='undefined') return '';
+  const L=ESOCIAL24[a.id], F=ESOCIAL24_FONTE, fonte='<p class="fine">Fonte: <a href="'+esc(F.url)+'" target="_blank" rel="noopener">'+esc(F.rot)+' ↗</a>, conferida em '+brData(F.conf)+'.</p>';
+  if(!L) return '<h3>eSocial (S-2240): Tabela 24</h3><p>Agente fora do Anexo IV do Decreto 3.048/99: não tem código próprio na Tabela 24. Use <b>05.01.001</b> só se o agente foi incluído por decisão judicial ou administrativa; sem isso, o código é <b>09.01.001</b> (ausência de agente nocivo do Anexo IV).</p>'+fonte;
+  return '<h3>eSocial (S-2240): Tabela 24</h3><div class="scrollx"><table class="pt"><thead><tr><th>Código</th><th>Descrição</th></tr></thead><tbody>'+L.map(([c,d])=>'<tr><td class="mono">'+esc(c)+'</td><td>'+esc(d)+'</td></tr>').join('')+'</tbody></table></div><p class="fine">Use o código que corresponde ao agente e à atividade descritos no LTCAT, não só pela semelhança do nome. O código no S-2240 informa a exposição; não comprova, sozinho, o direito à aposentadoria especial.</p>'+fonte;
 }
 function rsHtml(a){
   const cur=rsStep(), i=RS_STEPS.findIndex(s=>s[0]===cur);
@@ -610,6 +617,7 @@ function renderAgentes(){
   const mxTxt=k=>(a.mx[k]==='X'&&MXX[a.id]?esc(MXX[a.id].rot):MX[a.mx[k]][0]);
   f+='<p class="mxtit">Como se comprova a exposição em cada período <span class="fine">(qualitativo: basta a atividade descrita · limite: exige medição acima do LT)</span></p><div class="mxrow">'+a.periodos.map(p=>{ const k=eraDe(p); return '<div><span>'+esc(p[0])+'</span><b class="mxc mx-'+MX[a.mx[k]][1]+'">'+mxTxt(k)+'</b><small>'+esc(p[1])+'</small></div>'; }).join('')+'</div>'+(a.mx.includes('X')&&MXX[a.id]?'<p class="mxnote"><b>Por que "'+esc(MXX[a.id].rot)+'"?</b> '+esc(MXX[a.id].nota)+'</p>':'');
   f+='<h3>Enquadramento por período</h3><div class="scrollx"><table class="pt"><thead><tr><th>Período</th><th>Norma</th><th>Critério</th></tr></thead><tbody>'+a.periodos.map(p=>'<tr><td class="mono">'+esc(p[0])+'</td><td>'+esc(p[1])+'</td><td>'+esc(p[2])+'</td></tr>').join('')+'</tbody></table></div>';
+  f+=esocialHtml(a);
   f+=simHtml(a);
   if(a.id==='ruido') f+=liHtml()+cmpHtml();
   const jur=(a.juris||[]).map(j=>TESES[j.slice(2)]).filter(Boolean);
