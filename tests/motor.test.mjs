@@ -206,7 +206,7 @@ test('até 05/03/1997: TE no calor, frio < 12 °C e vibração > 120 golpes/min'
   assert.equal(calorTE[0].perito.st, 'E'); assert.match(calorTE[0].perito.txt, /^TE 28,4/);
   const calorIb = X.periodo('calor', '1990-01-01', '1996-12-31', { ibutg: 29, fonte: 'artificial' });
   assert.equal(calorIb[0].perito.st, 'E'); assert.match(calorIb[0].perito.txt, /IBUTG foi usado como referência/);
-  assert.equal(X.periodo('frio', '1990-01-01', '1996-12-31', { tfrio: 8 })[0].perito.st, 'E');
+  assert.equal(X.periodo('frio', '1990-01-01', '1996-12-31', { tfrio: 8, fart: true })[0].perito.st, 'E'); assert.equal(X.periodo('frio', '1990-01-01', '1996-12-31', { tfrio: 8 })[0].perito.st, 'N');
   assert.equal(X.periodo('frio', '1990-01-01', '1996-12-31', { tfrio: 15 })[0].perito.st, 'N');
   assert.equal(X.periodo('vibracao', '1990-01-01', '1996-12-31', { gpm: 1500 })[0].perito.st, 'E');
   assert.equal(X.periodo('vibracao', '1990-01-01', '1996-12-31', { gpm: 100 })[0].perito.st, 'N');
@@ -281,4 +281,25 @@ test('vibração por equipamento: aren combinado = √(Σ a²·T / 8 h)', () => 
   const aren = (L) => Math.sqrt(L.reduce((s, [a, t]) => s + a * a * t, 0) / 8);
   assert.equal(Math.round(aren([[8, 1], [4, 2]]) * 100) / 100, 3.46);
   assert.equal(Math.round(aren([[5, 8]]) * 100) / 100, 5);
+});
+
+test('auditoria 5: golpes/min só até 1997; calor INSS pela medição mais favorável até 1997', () => {
+  const v = X.periodo('vibracao', '1990-01-01', '2016-12-31', { gpm: 150 });
+  assert.equal(v[0].perito.st, 'E'); assert.ok(v.slice(1).every(s => s.perito.st !== 'E'), v.map(s => s.perito.st).join());
+  const c = X.periodo('calor', '1990-01-01', '1996-12-31', { tef: 27.5, ibutg: 29, fonte: 'artificial' });
+  assert.equal(c[0].perito.st, 'N'); assert.equal(c[0].inss.st, 'E');
+});
+
+test('CNIS (auditoria 5): fim não vem de outro bloco; empregador com CPF; data inválida; última remuneração', async () => {
+  const { createRequire } = await import('node:module'); const { cnisLer } = createRequire(import.meta.url)('../js/cnis.js');
+  const v = cnisLer(`Seq. NIT Código Emp. Origem do Vínculo Data Início Data Fim
+1 123.45678.90-1 12.345.678/0001-90 ALFA LTDA 01/02/1991 Empregado 03/1991
+Remunerações
+Competência Remuneração Competência Remuneração
+02/1991 1.000,00 03/1991 1.100,00
+2 123.45678.90-1 123.456.789-09 JOSE DA SILVA 01/04/1991 31/02/1992 Empregado doméstico
+Data de emissão 01/12/2026`);
+  assert.equal(v.length, 2);
+  assert.equal(v[0].fim, '1991-03-31'); assert.ok(v[0].estimado);
+  assert.ok(v[1].pf); assert.equal(v[1].fim, ''); assert.ok(v[1].invalida);
 });
