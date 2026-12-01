@@ -240,3 +240,10 @@ test('casos de teste públicos (casos-teste.html): todos com o resultado esperad
   for (const c of r.enq) assert.equal(c.obtido, c.esperado, c.desc);
   for (const c of r.form) assert.ok(c.ok, c.desc + ': ' + c.obtido);
 });
+
+test('roteiros de quesitos: gerais, por agente, insalubridade e periculosidade', async () => {
+  const { createRequire } = await import('node:module'); const { QUESITOS } = createRequire(import.meta.url)('../dados/quesitos.js');
+  assert.ok(QUESITOS.ap_geral.length >= 5 && QUESITOS.ins.length >= 5 && QUESITOS.per.length >= 5);
+  for (const e of ['ruido','calor','vibracao','quimico','biologico','eletricidade','radion','outro']) assert.ok(QUESITOS.ap[e] && QUESITOS.ap[e].length, e);
+  for (const q of [...QUESITOS.ap_geral, ...QUESITOS.ins, ...QUESITOS.per, ...Object.values(QUESITOS.ap).flat()]) assert.match(q, /\?|\)$/, q);
+});
