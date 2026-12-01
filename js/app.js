@@ -1,6 +1,6 @@
 /* ===== Interface ===== */
 /* versão do app: mude junto com VERSAO em sw.js a cada publicação (o teste confere) */
-const APP_VERSAO = {n:18, data:'2026-12-01'};
+const APP_VERSAO = {n:19, data:'2026-12-01'};
 const versaoTxt = () => 'versão '+APP_VERSAO.n+' de '+APP_VERSAO.data.split('-').reverse().join('/');
 const $ = (s,el=document)=>el.querySelector(s);
 const esc = s => String(s??'').replace(/[&<>"]/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -730,14 +730,14 @@ function quim11(){
   if(s) h+=isel('un','Unidade','ppm',[...(s.ppm!==null?[['ppm','ppm (LT '+brn(s.ppm)+')']]:[]),...(s.mg!==null?[['mg','mg/m³ (LT '+brn(s.mg)+')']]:[])])+(s?'<button class="ghost sm" data-a11clr="1">Limpar escolha</button>':'');
   else h+=iin('lt','LT do Quadro 1','')+isel('gq','Grau','médio',[['mínimo','Mínimo'],['médio','Médio'],['máximo','Máximo']])+icb('teto','Agente com valor teto');
   h+=iin('hs','Jornada semanal (h) · opcional','','step="0.5"')+iin('md','Média das amostras ('+(s?(un==='ppm'?'ppm':'mg/m³'):'mesma unidade')+')','')+iin('mx','Maior amostra','');
-  if(lt===null||lt===undefined||(md===null&&mx===null)) return h+resultado(null,g,'Informe os resultados das amostras (mínimo de 10 amostragens instantâneas por ponto, intervalo de 20 min — item 6).')+'</div>';
+  if(lt===null||lt===undefined||(md===null&&mx===null)) return h+'</div>'+resultado(null,g,'Informe os resultados das amostras (mínimo de 10 amostragens instantâneas por ponto, intervalo de 20 min — item 6).');
   let bs='';
   if(hs!==null && hs>48 && hs<168 && !teto){ const fr=(48/hs)*((168-hs)/120); bs=' Jornada de '+brn(hs)+' h/semana (acima das 48 h do item 10): LT corrigido por Brief & Scala, FR = (48/h)·((168 − h)/120) = '+fr.toFixed(3).replace('.',',')+' → LT '+brn(+(lt*fr).toFixed(3))+'. Pressuposto da ferramenta: base semanal de 48 h e recuperação de 120 h, como no modelo semanal de Brief & Scala; a NR-15 não traz a fórmula.'; lt=+(lt*fr).toFixed(4); }
   const fd= lt<=1?3: lt<=10?2: lt<=100?1.5: lt<=1000?1.25:1.1, vmax=lt*fd; let ok, txt;
   if(teto){ ok=(mx??md)>lt; txt='Valor teto (item 9): nenhuma amostra pode superar o LT de '+brn(lt)+'.'; }
   else { ok=md===null?null:md>lt; txt=(md===null?'Informe a média das amostras para aplicar o item 8. ':'')+'Item 8: média '+(md===null?'—':brn(md))+(ok?' > ':' ≤ ')+'LT '+brn(lt)+'. FD = '+brn(fd)+'; valor máximo = '+brn(+vmax.toFixed(3))+(mx!==null&&mx>vmax?' — amostra acima do valor máximo: risco grave e iminente (item 7).':'.'); }
   const grave = !teto && mx!==null && mx>vmax;
-  return h+resultado(ok,g,txt+bs)+(grave?'<div class="verdict v-c"><b>Risco grave e iminente (item 7)</b><p>Amostra de '+brn(mx)+' acima do valor máximo '+brn(+vmax.toFixed(3))+' (LT × FD). A situação exige ação imediata, independentemente da média.</p></div>':'')+'</div>';
+  return h+'</div>'+resultado(ok,g,txt+bs)+(grave?'<div class="verdict v-c"><b>Risco grave e iminente (item 7)</b><p>Amostra de '+brn(mx)+' acima do valor máximo '+brn(+vmax.toFixed(3))+' (LT × FD). A situação exige ação imediata, independentemente da média.</p></div>':'');
 }
 function a13Lista(){
   const q=insv('q13',''), gf=insv('g13','todos'), sel=insv('a13sel','');
@@ -1007,7 +1007,46 @@ function go(dest){
 const TITULOS={inicio:'Início', funcao:'Por função', aposentadoria:'Aposentadoria especial', insalubridade:'Insalubridade (NR-15)', periculosidade:'Periculosidade (NR-16)', teses:'Teses', biblioteca:'Biblioteca', perfil:'Perfil e dados', busca:'Pesquisa'};
 /* assinatura do controle com foco, para devolvê-lo depois que a tela é redesenhada (o innerHTML recria os botões) */
 function assinaturaFoco(){ const ae=document.activeElement, m=document.getElementById('main'); if(!ae||ae===document.body||!m||!m.contains(ae)) return null; if(ae.id) return '#'+CSS.escape(ae.id); for(const at of ae.getAttributeNames()){ if(/^data-(a15|a16|ag|tf|tsit|lib|cs|act|rdcmp|useg|gf|fsel|tlset|tlinfo|go|v)$/.test(at)) return ae.tagName.toLowerCase()+'['+at+'="'+CSS.escape(ae.getAttribute(at))+'"]'+(ae.dataset.v&&at!=='data-v'?'[data-v="'+CSS.escape(ae.dataset.v)+'"]':''); } return null; }
-function render(){ const sig=assinaturaFoco(); try{ renderInterno(); }catch(e){ console.error(e); const m=document.getElementById('main'); if(m) m.innerHTML='<section class="panel"><h2>Não foi possível mostrar esta tela</h2><p>Algum dado salvo neste navegador parece inválido (por exemplo, um caso importado). Abra outro caso ou volte ao Início.</p><p><a href="#inicio">Ir ao Início</a> · <button class="ghost sm" data-cs="novo">Criar um caso novo</button></p></section>'; }
+
+/* ---------- Zonas de entrada: "Seus dados" (onde o usuário digita) separado do "Resultado" ----------
+   Aplicado depois de cada render, sobre as áreas de preenchimento. Em cada contêiner, os filhos do
+   primeiro ao último que tem campo formam a zona de entrada; o que vem depois forma o resultado.
+   self: o próprio elemento vira a zona (sem divisão). titulo:false: a tela já tem título próprio. */
+const ZONAS=[
+ {sel:'.simbox', pula:'.fhead', k:'sim'},
+ {sel:'article.row', pula:'header', k:'caso'},
+ {sel:'#calcbox', k:'ins'},
+ {sel:'#pperic', pula:'.ph', k:'per'},
+ {sel:'.casehead', self:true, k:'casohead'},
+ {sel:'.rdbar', self:true, titulo:false, k:'rd'},
+ {sel:'#main .perfilp .fields, #main .perfilp fieldset.fr', self:true, titulo:false, k:'perfil'}
+];
+/* campos principais: marcados como obrigatórios e tracejados enquanto vazios */
+const OBRIG=/^(Início|Fim|Lavg dB\(A\)|Dose medida|Dose \(q = 5\)|IBUTG médio|Taxa metabólica|aren \(m\/s²\)|Concentração|Média das amostras|Nível de pico|Quantidade armazenada|Distância)/;
+const temCampo=e=>!!(e.matches&&(e.matches('input,select,textarea')||e.querySelector('input:not([type=hidden]),select,textarea')));
+function marcaObrig(raiz){ raiz.querySelectorAll('label.f').forEach(l=>{ const sp=l.querySelector(':scope > span'), inp=l.querySelector('input:not([type=checkbox]):not([type=radio]):not([type=search]),select'); if(!sp||!inp||l.dataset.obrv) return;
+  if(!OBRIG.test(sp.textContent.trim())) return; l.dataset.obrv='1'; inp.dataset.obr='1'; sp.insertAdjacentHTML('beforeend',' <em class="obr">obrigatório</em>'); inp.classList.toggle('vazio', !String(inp.value||'').trim()); }); }
+function zonaTopo(z){ return z.titulo===false?'':'<p class="zt">Seus dados</p>'; }
+function zonear(){
+  const main=document.getElementById('main'); if(!main) return;
+  for(const z of ZONAS) main.querySelectorAll(z.sel).forEach(c=>{
+    if(c.dataset.zon) return; c.dataset.zon='1';
+    if(z.self){ c.classList.add('zona','zself'); if(z.titulo!==false) c.insertAdjacentHTML('afterbegin',zonaTopo(z)); marcaObrig(c); return; }
+    const kids=[...c.children].filter(e=>!(z.pula&&e.matches(z.pula)));
+    let i0=kids.findIndex(temCampo); if(i0<0) return;
+    let i1=kids.length-1; while(i1>i0&&!temCampo(kids[i1])) i1--;
+    while(i1+1<kids.length&&kids[i1+1].matches('.btns')&&kids[i1+1].querySelector('[data-nps-add],[data-li-add],[data-add]')) i1++;
+    /* texto introdutório logo antes dos campos entra na zona */
+    while(i0>0&&kids[i0-1].matches('p.muted,p.small')) i0--;
+    const zona=document.createElement('div'); zona.className='zona'; zona.dataset.zk=z.k; zona.innerHTML=zonaTopo(z);
+    kids[i0].before(zona); kids.slice(i0,i1+1).forEach(e=>zona.appendChild(e));
+    const resto=kids.slice(i1+1);
+    if(resto.length){ const r=document.createElement('div'); r.className='zres'; r.innerHTML='<p class="zt">Resultado</p>'; zona.after(r); resto.forEach(e=>r.appendChild(e)); }
+    marcaObrig(zona);
+  });
+}
+document.addEventListener('input', ev=>{ const t=ev.target; if(t&&t.dataset&&t.dataset.obr) t.classList.toggle('vazio', !String(t.value||'').trim()); }, true);
+function render(){ const sig=assinaturaFoco(); try{ renderInterno(); zonear(); }catch(e){ console.error(e); const m=document.getElementById('main'); if(m) m.innerHTML='<section class="panel"><h2>Não foi possível mostrar esta tela</h2><p>Algum dado salvo neste navegador parece inválido (por exemplo, um caso importado). Abra outro caso ou volte ao Início.</p><p><a href="#inicio">Ir ao Início</a> · <button class="ghost sm" data-cs="novo">Criar um caso novo</button></p></section>'; }
   document.title=(TITULOS[S.tab]?TITULOS[S.tab]+' — ':'')+'Caracterizador Pericial';
   if(sig&&(document.activeElement===document.body||!document.activeElement)){ try{ const el=document.querySelector(sig); if(el) el.focus({preventScroll:true}); }catch(e){} } }
 function renderInterno(){
@@ -1240,7 +1279,7 @@ function renderPerfil(){
   const p=PERFIL, tb=p.timbrado||'simples', nCasos=Object.keys(DB.casos).length;
   const img=(k,rot,dica)=>'<div class="tbimg"><span class="small"><b>'+rot+'</b> · '+dica+'</span>'+(p[k]?'<img alt="Prévia do timbrado" src="'+p[k]+'"><button class="ghost sm" data-pfdel="'+k+'">Remover</button>':'<label class="ghost sm filebtn" for="pf-'+k+'">Escolher imagem<input id="pf-'+k+'" type="file" accept="image/png,image/jpeg" data-pfimg="'+k+'"></label>')+'</div>';
   return '<section class="intro"><div><p class="eyebrow">Configuração</p><h2>Perfil e dados</h2><p class="muted">Seus dados aparecem no cabeçalho e na assinatura dos relatórios impressos. Tudo fica salvo só neste navegador, a cada alteração. <span id="perfil-salvo" class="salvo" role="status"></span></p></div></section>'+
-  '<div class="grid2"><section class="panel"><div class="ph"><h3>Seus dados (para identificar as impressões)</h3></div><div class="fields">'+
+  '<div class="grid2"><section class="panel perfilp"><div class="ph"><h3>Seus dados (para identificar as impressões)</h3></div><div class="fields">'+
    pf('nome','Nome completo','Ex.: Maria da Silva')+
    '<label class="f" for="pf-prof"><span>Profissão</span><select id="pf-prof" data-pf="prof"><option value="">Escolha</option>'+PROFISSOES.map(x=>'<option'+(p.prof===x?' selected':'')+'>'+x+'</option>').join('')+'</select></label>'+
    pf('registro','Registro profissional','Ex.: CREA-PR 123456/D, CRM-SP 12345, OAB/PR 12.345')+
