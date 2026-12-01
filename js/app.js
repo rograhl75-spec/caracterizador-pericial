@@ -1,7 +1,7 @@
 /* ===== Interface ===== */
 /* versão do app: mude junto com VERSAO em sw.js a cada publicação (o teste confere) */
-const APP_VERSAO = {n:43, data:'2026-12-01'};
-const versaoTxt = () => 'versão '+APP_VERSAO.n+' de '+APP_VERSAO.data.split('-').reverse().join('/');
+const APP_VERSAO = {n:44, data:'2026-12-01', hora:'18:38'}; /* hora de Brasília da publicação */
+const versaoTxt = () => 'versão '+APP_VERSAO.n+' de '+APP_VERSAO.data.split('-').reverse().join('/')+(APP_VERSAO.hora?', '+APP_VERSAO.hora:'');
 const $ = (s,el=document)=>el.querySelector(s);
 const esc = s => String(s??'').replace(/[&<>"]/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const ST = {E:'Enquadra', N:'Não enquadra', C:'Controverso', I:'Dados insuficientes'}; /* sempre "pelos dados informados" */
@@ -1509,7 +1509,7 @@ document.addEventListener('click', ev=>{
   else if(k==='exp') exportarCaso();
   else if(k==='imp'){ let f=document.getElementById('c-file'); if(!f){ f=document.createElement('input'); f.type='file'; f.id='c-file'; f.accept='.json,application/json'; f.hidden=true; document.body.appendChild(f); } f.click(); }
   else if(k==='backup') exportarTudo();
-  else if(k==='aceito'){ PERFIL.aceite={versao:TERMOS_VERSAO, data:agora()}; salvarPerfil(); const d=document.getElementById('termos'); if(d) d.remove(); talvezTutorial(); }
+  else if(k==='aceito'){ PERFIL.aceite={versao:TERMOS_VERSAO, data:agora()}; salvarPerfil(); carregarFontes(); const d=document.getElementById('termos'); if(d) d.remove(); talvezTutorial(); }
   else if(k==='del'||k==='wipe'){
     if(!b.dataset.armed){ b.dataset.armed='1'; const orig=b.textContent; b.textContent= k==='del'?'Toque de novo para excluir':'Toque de novo para apagar tudo'; setTimeout(()=>{ if(b.isConnected){ delete b.dataset.armed; b.textContent=orig; } },3500); return; }
     if(k==='del') excluirCaso();
@@ -2018,7 +2018,7 @@ function renderAlertas(){
   if(sem.length) h+='<details class="alerta info"><summary><b>Verificação automática interrompida em '+(sem.length>1?sem.length+' fontes':'1 fonte')+'.</b> Nenhuma alteração foi encontrada; o site do governo está recusando o acesso do monitoramento automático.</summary><ul>'+sem.map(item).join('')+'</ul><p class="small">Os dados do app não mudam por isso. Enquanto o acesso automático não volta, essa fonte é conferida na revisão semanal da legislação. O aviso some sozinho quando o site voltar a responder.</p></details>';
   el.innerHTML=h;
 }
-(function(){ const v=document.getElementById('versao'); if(v) v.textContent='Caracterizador Pericial, '+versaoTxt()+'.'; })();
+(function(){ const v=document.getElementById('verhead'); if(v){ v.textContent='Versão '+APP_VERSAO.n+' · '+APP_VERSAO.data.split('-').reverse().join('/')+(APP_VERSAO.hora?' às '+APP_VERSAO.hora:''); v.title='Versão do app em uso neste dispositivo'; } })();
 (function(){
   const c=document.getElementById('conferencia'); if(!c||!FONTES_OK.length) return;
   const ds=FONTES_OK.map(f=>f.conferido).filter(Boolean).sort();
@@ -2073,3 +2073,7 @@ document.addEventListener('input', ev=>{ const t=ev.target; if(!t||!t.dataset) r
   if(t.dataset.cnis){ S.cnis=S.cnis||{txt:'',lista:null,ag:'ruido'}; S.cnis.txt=t.value; return; }
   if(t.dataset.cnisag&&S.cnis){ S.cnis.ag=t.value; return; }
   if(t.dataset.cnisinc!==undefined&&S.cnis&&S.cnis.lista){ S.cnis.lista[+t.dataset.cnisinc].inc=t.checked; const bt=document.querySelector('[data-cnisadd]'); if(bt) bt.textContent='Adicionar '+plural(S.cnis.lista.filter(v=>v.inc).length,'período','períodos')+' ao caso'; } });
+
+/* Google Fonts só depois do aceite dos termos (LGPD: o Google recebe o IP); antes, as fontes do sistema */
+function carregarFontes(){ if(document.getElementById('gfonts')) return; const l=document.createElement('link'); l.id='gfonts'; l.rel='stylesheet'; l.href='https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@87.5,600;87.5,700;87.5,800&family=JetBrains+Mono:wght@400;600&family=Source+Sans+3:ital,wght@0,400;0,600;0,700;1,400&display=swap'; document.head.appendChild(l); }
+if(PERFIL&&PERFIL.aceite) carregarFontes();

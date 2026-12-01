@@ -896,3 +896,9 @@ table.calc input[data-vib][data-col="0"]{min-width:12ch}
 .novaversao .ghost{color:var(--band-ink); border-color:rgba(255,255,255,.4); background:transparent}
 @media print{ .novaversao{display:none!important} }
 .novaversao button:not(.ghost){background:var(--gold-line); color:#14110A; border-color:var(--gold-line)}
+/* versão no cabeçalho */
+.band .brand .verhead{margin:2px 0 0; font-size:.74rem; color:var(--band-muted); font-variant-numeric:tabular-nums}
+@media print{ .verhead{display:none} }
+.band .brand p.verhead{display:block; align-self:flex-end; margin:0 0 4px 4px; white-space:nowrap}
+@media (max-width:600px){ .band .brand p.verhead{font-size:.68rem; margin-bottom:3px} }
+@media print{ .band .brand p.verhead{display:none} }
