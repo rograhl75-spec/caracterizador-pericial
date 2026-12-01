@@ -196,9 +196,11 @@ async function analisar(alertas) {
 async function abrirIssue(alertas) {
   const token = process.env.GITHUB_TOKEN, repo = process.env.GITHUB_REPOSITORY;
   const corpo = ['O robô de monitoramento encontrou mudanças nas fontes oficiais. Nada foi alterado no conteúdo do app.', '',
-    ...alertas.map(a => `### ${a.nomeFonte}\n- **${a.titulo}**\n- ${a.url}\n- Tipo: ${a.tipo} · alerta \`${a.id}\`` + (a.analise ? `\n\n> ${a.analise.replace(/\n/g, '\n> ')}` : '')),
+    ...alertas.map(a => `### ${a.nomeFonte}\n- **${a.titulo}**\n- ${a.url}\n- Tipo: ${a.tipo} · alerta \`${a.id}\`` + (a.analise ? `\n\n> ${a.analise.replace(/@(?=\w)/g, '@\u200b').replace(/\n/g, '\n> ')}` : '')),
     '', '**Para concluir a revisão:** corrija os arquivos de `dados/` se for o caso, atualize `versao` e `conferido` em `dados/fontes.js` e troque o `status` do alerta para `revisado` em `dados/alertas.js`.'].join('\n');
   const titulo = (TESTE ? '[TESTE — pode fechar] ' : '') + `Legislação: ${alertas.length} alteração(ões) para revisar (${HOJE.split('-').reverse().join('/')})`;
+  /* Sem token: grava a Issue em arquivo para a etapa de publicação do workflow abri-la (o token não chega a este processo) */
+  if (process.env.ISSUE_ARQUIVO && !DRY) { fs.writeFileSync(process.env.ISSUE_ARQUIVO, JSON.stringify({ title: titulo, body: corpo, labels: ['legislacao'] })); return 'PENDENTE_ISSUE'; }
   if (!token || !repo || DRY) { console.log('\n--- Issue (não aberta) ---\n' + titulo + '\n\n' + corpo); return null; }
   const r = await fetch(`https://api.github.com/repos/${repo}/issues`, {
     method: 'POST',
