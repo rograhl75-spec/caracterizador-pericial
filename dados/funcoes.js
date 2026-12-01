@@ -70,7 +70,7 @@ const FUNCOES = [
  {f:'Agente de trânsito', sin:['fiscal de trânsito','agente da autoridade de trânsito'], ag:[], nr15:[], nr16:['a6'], teses:[],
   obs:'Periculosidade pelo Anexo 6 da NR-16 (Portaria MTE 1.411/2025).'},
  {f:'Agente comunitário de saúde ou de endemias', sin:['ACS','ACE','agente de endemias','agente comunitário'], ag:['biologico'], nr15:['14'], nr16:[], teses:['stf1470'],
-  obs:'A aposentadoria especial prevista no art. 198, §10, da Constituição está em julgamento no STF (Tema 1470). A TNU (Tema 347) exige comprovar a exposição.'},
+  obs:'A aposentadoria especial prevista no art. 198, §10, da Constituição está em julgamento no STF (Tema 1470). A TNU (Tema 347) exige comprovar a exposição até a lei complementar. A EC 140/2026 (DOU de 16/10/2026) criou requisitos diferenciados de aposentadoria para ACS e ACE: confira o texto oficial para os critérios de idade, tempo e transição.'},
  {f:'Gráfico ou tipógrafo', sin:['gráfica','linotipista','tipógrafo','impressor','off-set','rotogravura'], ag:['chumbo','benzeno','outras','ruido','categoria'], nr15:['11','13','1'], nr16:[], teses:[],
   obs:'Até os anos 1990, a linotipia e a fundição de tipos expunham a fumos de chumbo (Anexo IV, 1.0.8, b e g). Tintas, solventes e produtos de limpeza de máquinas com benzeno e tolueno (1.0.3, d, cita produtos gráficos). Até 28/04/1995, categoria profissional: trabalhadores permanentes nas indústrias poligráficas (Decreto 53.831/64, 2.5.5).'},
  {f:'Trabalhador de fábrica ou reforma de baterias', sin:['acumuladores','baterias automotivas','reforma de baterias'], ag:['chumbo','outras'], nr15:['13','11'], nr16:[], teses:[],
