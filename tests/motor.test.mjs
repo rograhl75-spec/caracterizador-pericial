@@ -276,3 +276,9 @@ Página 1 de 3`;
   assert.deepEqual([v[2].doc, v[2].ini, v[2].fim], ['12.345.00012/34', '2004-07-10', '2006-03-15']);
   assert.equal(cnisLer('texto qualquer sem vínculos').length, 0);
 });
+
+test('vibração por equipamento: aren combinado = √(Σ a²·T / 8 h)', () => {
+  const aren = (L) => Math.sqrt(L.reduce((s, [a, t]) => s + a * a * t, 0) / 8);
+  assert.equal(Math.round(aren([[8, 1], [4, 2]]) * 100) / 100, 3.46);
+  assert.equal(Math.round(aren([[5, 8]]) * 100) / 100, 5);
+});

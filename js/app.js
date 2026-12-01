@@ -1,6 +1,6 @@
 /* ===== Interface ===== */
 /* versão do app: mude junto com VERSAO em sw.js a cada publicação (o teste confere) */
-const APP_VERSAO = {n:35, data:'2026-12-01'};
+const APP_VERSAO = {n:36, data:'2026-12-01'};
 const versaoTxt = () => 'versão '+APP_VERSAO.n+' de '+APP_VERSAO.data.split('-').reverse().join('/');
 const $ = (s,el=document)=>el.querySelector(s);
 const esc = s => String(s??'').replace(/[&<>"]/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -360,7 +360,7 @@ function liCalc(c){
 }
 /* peso de cada situação na dose: fração de Ci/Ti sobre a soma (inspirado nas calculadoras do HSE) */
 function pesoCel(fr, D){ if(!(D>0)||!isFinite(fr)||fr<=0) return '<td class="peso">0%</td>'; const p=fr/D*100, t=p>=99.95?'100':p<0.1?'< 0,1':p.toFixed(1).replace('.',','); return '<td class="peso"><span class="pbar" aria-hidden="true"><i style="width:'+Math.min(100,p).toFixed(1)+'%"></i></span>'+t+'%</td>'; }
-function pesoNota(lista, D){ /* lista: [nome, fração] */ if(!(D>0)) return ''; const v=lista.filter(([,f])=>isFinite(f)&&f>0); if(v.length<2) return ''; const [n,f]=v.reduce((a,b)=>b[1]>a[1]?b:a); return '<p class="pesonota"><b>'+esc(n)+'</b> responde por '+(f/D*100).toFixed(0)+'% da dose: é a situação que mais pesa; reduzir o tempo ou o nível nela tem o maior efeito.</p>'; }
+function pesoNota(lista, D, oq, item){ /* lista: [nome, fração] */ if(!(D>0)) return ''; const v=lista.filter(([,f])=>isFinite(f)&&f>0); if(v.length<2) return ''; const [n,f]=v.reduce((a,b)=>b[1]>a[1]?b:a); return '<p class="pesonota"><b>'+esc(n)+'</b> responde por '+(f/D*100).toFixed(0)+'% '+(oq||'da dose')+': é '+(item||'a situação')+' que mais pesa; reduzir o tempo ou o nível '+((item||'a situação').startsWith('o ')?'nele':'nela')+' tem o maior efeito.</p>'; }
 function liRes(){
   const c=liState(), r=liCalc(c);
   if(r.err) return '<p class="note">'+esc(r.err)+'</p>';
@@ -764,7 +764,18 @@ function calcIns(an){
         if(vmb) return body+resultado(null,'médio','Redação original: a insalubridade era caracterizada por perícia no local, com base na ISO 5349, que não fixa limite de tolerância (traz relação dose-resposta). A conclusão depende da análise do perito.');
         const aA=ar!==null&&ar>ref.v, aV=vd!==null&&ref.vdv!==null&&vd>ref.vdv;
         return body+'<p class="fine">'+esc(ref.nota)+'</p>'+resultado(ar===null&&vd===null?null:(aA||aV),'médio','Redação original: perícia no local com base na ISO 2631; o anexo não fixava valor numérico. Referência: '+esc(ref.rot)+' — aren '+brn(ref.v)+' m/s²'+(ref.vdv!==null?' ou VDV '+brn(ref.vdv)+' m/s¹·⁷⁵':'')+'.'); }
-      const body=verSel+isel('vt','Tipo','vci',[['vci','Corpo inteiro (VCI)'],['vmb','Mãos e braços (VMB)']])+iin('ar','aren (m/s²)',1.2)+(tp==='vci'?iin('vd','VDVR (m/s¹·⁷⁵)',''):'')+dicas('aren', tp==='vci'?'vdv':'');
+      const vf=insv('vf','um');
+      const fonteSel=isel('vf','Como a exposição foi informada','um',[['um','aren já calculado (laudo)'],['varios','Por equipamento: aceleração e tempo de cada um']]);
+      if(vf==='varios'){
+        const NA= tp==='vci'?0.5:2.5, LT= tp==='vci'?1.1:5; /* nível de ação (NR-09, Anexo 1) e limite (NR-15, Anexo 8) em aren */
+        const rows=insv('vib', tp==='vci'?[['Pá carregadeira','0,7','5'],['Caminhão','0,5','2']]:[['Martelete','8','1'],['Esmerilhadeira','4','2']]);
+        let S2=0; const lin=rows.map((r,k)=>{ const a=num(r[1]), t=num(r[2]); const c=a!==null&&t!==null&&a>=0&&t>=0?a*a*t:0; S2+=c; return {r,k,a,t,c}; });
+        const aren=Math.sqrt(S2/8), pts=S2/8/(NA*NA)*100, ptsLT=Math.round(LT*LT/(NA*NA)*100);
+        const tab='<div class="scrollx"><table class="pt calc"><thead><tr><th>Equipamento</th><th>Aceleração (m/s²)</th><th>Tempo na jornada (h)</th><th>Pontos</th><th>Peso na exposição</th></tr></thead><tbody>'+lin.map(x=>'<tr><td><input type="text" aria-label="Equipamento '+(x.k+1)+'" data-vib="'+x.k+'" data-col="0" value="'+esc(x.r[0])+'"></td><td><input type="text" inputmode="decimal" aria-label="Aceleração do equipamento '+(x.k+1)+'" data-vib="'+x.k+'" data-col="1" value="'+esc(x.r[1])+'"></td><td><input type="text" inputmode="decimal" aria-label="Tempo do equipamento '+(x.k+1)+'" data-vib="'+x.k+'" data-col="2" value="'+esc(x.r[2])+'"></td><td class="mono">'+Math.round(x.c/8/(NA*NA)*100)+'</td>'+pesoCel(x.c,S2)+'</tr>').join('')+'</tbody></table></div><div class="btns"><button class="ghost sm" data-vib-add="1">Adicionar equipamento</button><button class="ghost sm" data-vib-del="1">Remover último</button></div>';
+        const body=verSel+isel('vt','Tipo','vci',[['vci','Corpo inteiro (VCI)'],['vmb','Mãos e braços (VMB)']])+fonteSel+'<p class="fine">Informe a aceleração ponderada de cada equipamento (do laudo ou do fabricante, no eixo dominante ou o valor total) e as horas de uso na jornada.</p>'+tab;
+        return body+'<div class="kv"><div><span>aren combinado (8 h)</span><b>'+(S2>0?aren.toFixed(2).replace('.',','):'—')+' m/s²</b></div><div><span>Pontos (100 = nível de ação)</span><b>'+(S2>0?Math.round(pts):'—')+'</b><small>limite = '+ptsLT+' pontos</small></div></div>'+pesoNota(lin.map(x=>[x.r[0]||('Equipamento '+(x.k+1)), x.c]), S2, 'da exposição', 'o equipamento')+
+          resultado(S2>0?r1(aren)>LT:null,'médio','aren = √(Σ aᵢ² · Tᵢ / 8 h) (NHO-09 e NHO-10). Limite do Anexo 8: '+(tp==='vci'?'aren 1,1 m/s² (o VDVR de 21,0 também é critério e precisa ser avaliado à parte)':'aren 5 m/s²')+'. Pontos: convenção do HSE (Reino Unido) adaptada, com 100 pontos no nível de ação da NR-09, Anexo 1 (aren '+String(NA).replace('.',',')+' m/s²); servem só para comparar equipamentos e tempos: o critério legal é o aren.'); }
+      const body=verSel+isel('vt','Tipo','vci',[['vci','Corpo inteiro (VCI)'],['vmb','Mãos e braços (VMB)']])+fonteSel+iin('ar','aren (m/s²)',1.2)+(tp==='vci'?iin('vd','VDVR (m/s¹·⁷⁵)',''):'')+dicas('aren', tp==='vci'?'vdv':'');
       const ok= tp==='vci' ? ((ar!==null&&ar>1.1)||(vd!==null&&vd>21)) : (ar!==null&&ar>5);
       return body+resultado(ar===null&&vd===null?null:ok,'médio',tp==='vci'?'LT: aren 1,1 m/s² ou VDVR 21,0 m/s¹·⁷⁵ (item 2.2). O empregador deve comprovar a avaliação dos dois parâmetros (item 2.2.1).':'LT: aren 5 m/s² (item 2.1).'); }
     case 'quim11': return quim11();
@@ -1160,7 +1171,7 @@ function zonear(){
     const kids=[...c.children].filter(e=>!(z.pula&&e.matches(z.pula)));
     let i0=kids.findIndex(temCampo); if(i0<0) return;
     let i1=kids.length-1; while(i1>i0&&!temCampo(kids[i1])) i1--;
-    while(i1+1<kids.length&&kids[i1+1].matches('.btns')&&kids[i1+1].querySelector('[data-nps-add],[data-li-add],[data-add]')) i1++;
+    while(i1+1<kids.length&&kids[i1+1].matches('.btns')&&kids[i1+1].querySelector('[data-nps-add],[data-li-add],[data-add],[data-vib-add]')) i1++;
     /* texto introdutório logo antes dos campos entra na zona */
     while(i0>0&&kids[i0-1].matches('p.muted,p.small')) i0--;
     const zona=document.createElement('div'); zona.className='zona'; zona.dataset.zk=z.k; zona.innerHTML=zonaTopo(z,c);
@@ -1217,6 +1228,7 @@ document.addEventListener('input', ev=>{
     if(k==='un'){ /* troca de unidade mantém a substância */ }
     if(k==='m'&&t.type==='text') S.ins.q2sel=''; /* M digitado à mão: o select do Quadro 2 volta a "Escolher" */
     const id=t.id; render(); refocus(id); return; }
+  if(t.dataset.vib!==undefined){ const tp=insv('vt','vci'); const rows=insv('vib', tp==='vci'?[['Pá carregadeira','0,7','5'],['Caminhão','0,5','2']]:[['Martelete','8','1'],['Esmerilhadeira','4','2']]).map(r=>r.slice()); rows[+t.dataset.vib][+t.dataset.col]=t.value; S.ins.vib=rows; const id=t.getAttribute('aria-label'), cp=CARET; render(); const el=document.querySelector('[aria-label="'+id+'"]'); if(el){ el.focus(); try{ const L=el.value.length, p=(cp===null||cp>L)?L:cp; el.setSelectionRange(p,p); }catch(e){} } return; }
   if(t.dataset.nps!==undefined){ const rows=insv('nps',[[88,240],[92,120],[80,120]]).map(r=>r.slice()); rows[+t.dataset.nps][+t.dataset.col]=t.value; S.ins.nps=rows; const id=t.getAttribute('aria-label'), cp=CARET; render(); const el=document.querySelector('[aria-label="'+id+'"]'); if(el){ el.focus(); try{ const L=el.value.length, p=(cp===null||cp>L)?L:cp; el.setSelectionRange(p,p); }catch(e){} } return; }
   if(t.dataset.per!==undefined){ S.per[t.dataset.per]= t.type==='checkbox'?t.checked:t.value; const id=t.id; render(); refocus(id); return; }
   if(t.dataset.st){ S[t.dataset.st]=t.value; const id=t.id; render(); refocus(id); return; }
@@ -1268,6 +1280,7 @@ document.addEventListener('click', ev=>{
   if(b.dataset.tsit){ S.tsit=b.dataset.tsit; render(); return; }
   if(b.dataset.cite){ copiar(citacao(b.dataset.cite),'Citação copiada.'); return; }
   if(b.dataset.tlink){ copiar(location.href.split('#')[0]+'#teses/'+b.dataset.tlink,'Link da tese copiado.'); return; }
+  if(b.dataset.vibAdd||b.dataset.vibDel){ const tp=insv('vt','vci'); const rows=insv('vib', tp==='vci'?[['Pá carregadeira','0,7','5'],['Caminhão','0,5','2']]:[['Martelete','8','1'],['Esmerilhadeira','4','2']]).map(r=>r.slice()); if(b.dataset.vibAdd) rows.push(['','','']); else if(rows.length>1) rows.pop(); S.ins.vib=rows; render(); return; }
   if(b.dataset.npsAdd){ const rows=insv('nps',[[88,240],[92,120],[80,120]]).map(r=>r.slice()); rows.push([85,60]); S.ins.nps=rows; render(); return; }
   if(b.dataset.npsDel){ const rows=insv('nps',[[88,240],[92,120],[80,120]]).map(r=>r.slice()); if(rows.length>1) rows.pop(); S.ins.nps=rows; render(); return; }
 });
