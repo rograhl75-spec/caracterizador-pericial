@@ -4,17 +4,17 @@
   --band:#1E3A5F; --band-ink:#F1F4F9; --band-muted:#A9B7CC; --gold:#86650F; --gold-line:#C9A227; --gold-soft:#F4EAD0;
   --e:#1C7247; --e-bg:#DFF1E6; --n:#8B3A3A; --n-bg:#F5E3E3; --c:#8F5D00; --c-bg:#FAEDCF; --i:#5A6577; --i-bg:#E6EAF0;
   --focus:#2F6FD6; --sel:#1E3A5F; --sel-ink:#F1F4F9;
-  --in-bg:#EAF1FA; --in-line:#9FB6D3; --in-acc:#1E3A5F; --in-field:#FFFFFF; --in-fline:#7F97B8; --in-onde:#3D5A80;
+  --in-bg:#EAF1FA; --in-line:#9FB6D3; --in-acc:#1E3A5F; --in-field:#FFFFFF; --in-fline:#5F7799; --in-onde:#3D5A80;
   --f-disp:"Archivo","Arial Narrow",Arial,sans-serif; --f-body:"Source Sans 3","Segoe UI",Arial,sans-serif; --f-mono:"JetBrains Mono",Consolas,monospace;
 }
 @media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){
   --bg:#0A1422; --surface:#0F1D31; --surface-2:#16263D; --ink:#E4EAF3; --muted:#9AA9BF; --line:#24364F;
   --band:#06101E; --band-ink:#EEF2F8; --band-muted:#8EA0BA; --gold:#D9B24A; --gold-line:#C9A227; --gold-soft:#33290F;
-  --e:#63C893; --e-bg:#123423; --n:#E59393; --n-bg:#3A1A1D; --c:#E8B653; --c-bg:#382A0D; --i:#A3B0C3; --i-bg:#1B2A40; --focus:#7FA8F0; --sel:#2A4F80; --sel-ink:#F1F4F9; --in-bg:#13243B; --in-line:#2F4A6E; --in-acc:#8FB4E8; --in-field:#0B1828; --in-fline:#4E6A92; --in-onde:#9CC0EE; color-scheme:dark } }
+  --e:#63C893; --e-bg:#123423; --n:#E59393; --n-bg:#3A1A1D; --c:#E8B653; --c-bg:#382A0D; --i:#A3B0C3; --i-bg:#1B2A40; --focus:#7FA8F0; --sel:#2A4F80; --sel-ink:#F1F4F9; --in-bg:#13243B; --in-line:#2F4A6E; --in-acc:#8FB4E8; --in-field:#0B1828; --in-fline:#7591B8; --in-onde:#9CC0EE; color-scheme:dark } }
 :root[data-theme="dark"]{
   --bg:#0A1422; --surface:#0F1D31; --surface-2:#16263D; --ink:#E4EAF3; --muted:#9AA9BF; --line:#24364F;
   --band:#06101E; --band-ink:#EEF2F8; --band-muted:#8EA0BA; --gold:#D9B24A; --gold-line:#C9A227; --gold-soft:#33290F;
-  --e:#63C893; --e-bg:#123423; --n:#E59393; --n-bg:#3A1A1D; --c:#E8B653; --c-bg:#382A0D; --i:#A3B0C3; --i-bg:#1B2A40; --focus:#7FA8F0; --sel:#2A4F80; --sel-ink:#F1F4F9; --in-bg:#13243B; --in-line:#2F4A6E; --in-acc:#8FB4E8; --in-field:#0B1828; --in-fline:#4E6A92; --in-onde:#9CC0EE; color-scheme:dark }
+  --e:#63C893; --e-bg:#123423; --n:#E59393; --n-bg:#3A1A1D; --c:#E8B653; --c-bg:#382A0D; --i:#A3B0C3; --i-bg:#1B2A40; --focus:#7FA8F0; --sel:#2A4F80; --sel-ink:#F1F4F9; --in-bg:#13243B; --in-line:#2F4A6E; --in-acc:#8FB4E8; --in-field:#0B1828; --in-fline:#7591B8; --in-onde:#9CC0EE; color-scheme:dark }
 
 *{box-sizing:border-box}
 body{background:var(--bg); color:var(--ink); font:16px/1.5 var(--f-body); margin:0}
@@ -778,7 +778,11 @@ input[type=date]{min-height:2.6em}
 /* ===== Visual (auditoria 5) ===== */
 /* V1 impressão: nada mais largo que a folha A4 (antes o navegador encolhia a página inteira) */
 .pbody table,.pbody .pt,.pbody .mx,.pbody table.rt,.pbody table.cmpag,.pbody .pt.manual,.pbody .pt.a11,.pbody .pt.cmp{min-width:0!important; width:100%; table-layout:auto}
-.pbody td,.pbody th{min-width:0!important; overflow-wrap:anywhere}
+.pbody td,.pbody th{min-width:0!important; overflow-wrap:break-word}
+.pbody table.rt th,.pbody .pt th{color:#fff}
+.pbody td.mono{white-space:nowrap}
+.pbody .instr,.pbody .zt,.pbody .onde,.pbody .obr{display:none!important}
+@media print{ tr:has(> td > h2),tr:has(> td > h3){break-after:avoid-page} }
 .pbody svg.tl,.pbody svg.tlv{min-width:0!important; width:100%}
 .pbody .mono{white-space:normal}
 .sheet{overflow:hidden}
@@ -829,17 +833,19 @@ input[type=date]{min-height:2.6em}
 /* ===== Zonas de entrada ("Seus dados") e de resultado ===== */
 .zona{background:var(--in-bg); border:1px solid var(--in-line); border-left:5px solid var(--in-acc); border-radius:8px; padding:12px 14px 14px; display:flex; flex-direction:column; gap:10px; min-width:0}
 .zona.zself{display:block}
-.zona.zself.fields{display:grid}
+.zona.zself.fields,.zona.zself.casehead{display:grid}
+.zona.zself.fr{display:flex; flex-direction:column; gap:10px}
+.zona.zself.fr label.cb{min-height:28px; align-items:center}
 .zona.rdbar{display:flex}
 .zt{display:flex; align-items:center; gap:8px; margin:0; font:700 .78rem var(--f-disp); letter-spacing:.06em; text-transform:uppercase; color:var(--in-acc)}
-.zona > .zt::before{content:"✎"; font-size:1rem; letter-spacing:0}
+.zona > .zt::before{content:"✎" / ""; font-size:1rem; letter-spacing:0}
 .zona.zself > .zt{grid-column:1 / -1; margin-bottom:8px}
 .zona input:not([type=checkbox]):not([type=radio]):not([type=file]), .zona select, .zona textarea{background:var(--in-field); border:1.5px solid var(--in-fline)}
-.zona input.vazio{border-style:dashed}
+.zona input.vazio{border-style:dashed!important}
 .obr{font-style:normal; font-weight:700; font-size:.72rem; color:var(--n); margin-left:4px; white-space:nowrap}
 .zres{border:1px solid var(--line); border-radius:8px; padding:12px 14px; background:var(--surface); display:flex; flex-direction:column; gap:10px; min-width:0}
 .zres > .zt{color:var(--ink)}
-.zres > .zt::before{content:"="; font-size:1rem}
+.zres > .zt::before{content:"=" / ""; font-size:1rem}
 .row .zona, .row .zres, .simbox .zona, .simbox .zres{margin-top:10px}
 #pperic .zona, #pperic .zres{margin-top:12px}
 .zona .sec16{border-top-color:var(--in-line)}
@@ -861,16 +867,25 @@ input[type=date]{min-height:2.6em}
 .tese .conf{font-size:.74rem; color:var(--muted); white-space:nowrap}
 .peso{white-space:nowrap; font-variant-numeric:tabular-nums}
 .pbar{display:inline-block; width:56px; height:8px; margin-right:6px; vertical-align:middle; background:var(--surface-2); border-radius:4px; overflow:hidden}
-.pbar i{display:block; height:100%; background:var(--band)}
+.pbar i{display:block; height:100%; background:var(--in-acc)}
 .pesonota{margin:6px 0 0; font-size:.88rem}
 @media print{ .pbar{border:1px solid #999} .pbar i{background:#555!important; -webkit-print-color-adjust:exact; print-color-adjust:exact} }
 .mem{margin:6px 0 10px; padding-left:18px; font-size:.86rem; line-height:1.45} .mem li{margin:3px 0}
 .pontos{margin:12px 0; border:1px solid var(--c); border-left:4px solid var(--c); background:var(--c-bg); border-radius:8px; padding:10px 14px}
 .pontos summary{cursor:pointer}
 .pontos ul{margin:8px 0; padding-left:20px; display:flex; flex-direction:column; gap:4px; font-size:.9rem}
-.pontos ul.chk{list-style:"☐  "}
+.pontos ul.chk{list-style:disc}
 .quesitos{margin:12px 0; border:1px solid var(--line); border-radius:8px; padding:10px 14px; background:var(--surface)}
 .quesitos summary{cursor:pointer; font-weight:700}
 .quesitos ol{margin:8px 0; padding-left:22px; display:flex; flex-direction:column; gap:4px; font-size:.9rem}
 .a11ficha{margin:12px 0; padding:12px 14px; border:1px solid var(--line); border-radius:8px; background:var(--surface)} .a11ficha h4{margin:0 0 8px}
 .cnisbox{margin:14px 0} .cnisbox label.f{max-width:none} .cnisbox textarea{width:100%; min-height:8em; font:.85rem/1.4 var(--f-mono)} .cnisbox .fields{margin-top:10px}
+
+@media (max-width:600px){ .instr span{flex:1 1 calc(100% - 32px)} }
+.instr .oc{min-height:24px; padding:2px 4px}
+.zt .ver{min-height:24px; padding:2px 4px}
+table.calc input[data-vib][data-col="0"]{min-width:12ch}
+/* auditoria 5 (C10): cartões da navegação em telas médias e largas: selo abaixo do título e descrição oculta */
+.subnav .sn-b{font:600 .78rem var(--f-body)!important; font-variant-numeric:tabular-nums}
+@media (min-width:1100px){ .subnav a{flex-wrap:wrap; align-items:flex-start} .subnav .sn-b{order:3; margin-left:42px} }
+@media (min-width:1100px) and (max-width:1500px){ .subnav .sn-t small{display:none} }
