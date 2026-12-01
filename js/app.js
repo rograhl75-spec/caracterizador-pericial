@@ -1,6 +1,6 @@
 /* ===== Interface ===== */
 /* versão do app: mude junto com VERSAO em sw.js a cada publicação (o teste confere) */
-const APP_VERSAO = {n:28, data:'2026-12-01'};
+const APP_VERSAO = {n:29, data:'2026-12-01'};
 const versaoTxt = () => 'versão '+APP_VERSAO.n+' de '+APP_VERSAO.data.split('-').reverse().join('/');
 const $ = (s,el=document)=>el.querySelector(s);
 const esc = s => String(s??'').replace(/[&<>"]/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -1254,7 +1254,7 @@ function memoriaCalculo(c){
     return '<li><b>'+String(i+1).padStart(2,'0')+' · '+esc(a.nome)+'</b> ('+fmtBR(row.ini)+' a '+fmtBR(row.fim)+(row.epi?', EPI eficaz informado':'')+'): '+(dados.length?esc(dados.join('; ')):'sem dados de medição')+(der?'. <i>Derivado:</i> '+esc(der):'')+'.</li>'; }).join('');
   return '<h2>Memória de cálculo</h2><ul class="mem">'+linhas+'</ul><p class="nota">Fórmulas: Lavg = 85 + 16,61 · log(D · 480 / T) (q = 5); NEN = Lavg + 16,61 · log(Te / 480); NE (q = 3) = 85 + 10 · log(D · 480 / T); IBUTG = 0,7 tbn + 0,3 tg (sem carga solar) ou 0,7 tbn + 0,1 tbs + 0,2 tg (com carga solar); TE pela fórmula de Missenard modificada. Valores arredondados a 0,1 antes da comparação com o limite. Casos de teste dos cálculos: casos-teste.html, no endereço do app.</p>';
 }
-function baseNormativa(){ const ds=(FONTES_OK||[]).map(f=>f.conferido).filter(Boolean).sort(); return ds.length?brData(ds[ds.length-1]):''; }
+function baseNormativa(){ const ds=(FONTES_OK||[]).map(f=>f.conferido).filter(Boolean).sort(); if(!ds.length) return ''; const a=ds[0], b=ds[ds.length-1]; return a===b?'conferida em '+brData(b):'com fontes conferidas de '+brData(a)+' a '+brData(b); }
 /* uma linha da tabela externa por bloco: o cabeçalho e o rodapé do timbrado se repetem sem sobrepor o conteúdo */
 function splitRows(html){
   const tmp=document.createElement('div'); tmp.innerHTML=html; const out=[];
@@ -1274,7 +1274,7 @@ function printOut(kind){
   else if(kind==='peric'){ html='<h1>Periculosidade — NR-16</h1><p class="meta">Consulta gerada em '+hoje()+'</p>'+freeze($('#pperic')); }
   const root=$('#printroot');
   const TB=timbradoPara(ori);
-  root.innerHTML=(TB.img?'<img class="lh" alt="" src="'+TB.img+'">':'')+'<table class="pwrap'+(TB.simples?' simples':'')+'"><thead><tr><td><div class="sp-top">'+(TB.simples?cabecalhoSimples():'')+'</div></td></tr></thead><tbody>'+splitRows(html)+(kind==='caso'?'<tr><td class="pbody">'+blocoAssinatura()+'</td></tr>':'')+'<tr><td class="pbody"><p class="disc">Folha de consulta gerada pelo Caracterizador Pericial, '+versaoTxt()+(baseNormativa()?', base normativa conferida em '+baseNormativa():'')+' (Grahl Consultoria e Treinamentos). Não é laudo, parecer nem documento técnico e não substitui a análise do caso concreto nem a redação oficial das normas. Qualquer conclusão é do profissional que a adotar em seu próprio documento.</p></td></tr></tbody><tfoot><tr><td><div class="sp-bot"></div></td></tr></tfoot></table>';
+  root.innerHTML=(TB.img?'<img class="lh" alt="" src="'+TB.img+'">':'')+'<table class="pwrap'+(TB.simples?' simples':'')+'"><thead><tr><td><div class="sp-top">'+(TB.simples?cabecalhoSimples():'')+'</div></td></tr></thead><tbody>'+splitRows(html)+(kind==='caso'?'<tr><td class="pbody">'+blocoAssinatura()+'</td></tr>':'')+'<tr><td class="pbody"><p class="disc">Folha de consulta gerada pelo Caracterizador Pericial, '+versaoTxt()+(baseNormativa()?', base normativa '+baseNormativa():'')+' (Grahl Consultoria e Treinamentos). Não é laudo, parecer nem documento técnico e não substitui a análise do caso concreto nem a redação oficial das normas. Qualquer conclusão é do profissional que a adotar em seu próprio documento.</p></td></tr></tbody><tfoot><tr><td><div class="sp-bot"></div></td></tr></tfoot></table>';
   root.dataset.ori=ori;
   $('#pagestyle').textContent='@page{size:A4 '+ori+';margin:0}';
   const emFrame = (()=>{ try{ return window.self!==window.top; }catch(e){ return true; } })();
