@@ -859,3 +859,8 @@ input[type=date]{min-height:2.6em}
 .fields .wide2{grid-column:1 / -1}
 .tese header{flex-wrap:wrap}
 .tese .conf{font-size:.74rem; color:var(--muted); white-space:nowrap}
+.peso{white-space:nowrap; font-variant-numeric:tabular-nums}
+.pbar{display:inline-block; width:56px; height:8px; margin-right:6px; vertical-align:middle; background:var(--surface-2); border-radius:4px; overflow:hidden}
+.pbar i{display:block; height:100%; background:var(--band)}
+.pesonota{margin:6px 0 0; font-size:.88rem}
+@media print{ .pbar{border:1px solid #999} .pbar i{background:#555!important; -webkit-print-color-adjust:exact; print-color-adjust:exact} }
