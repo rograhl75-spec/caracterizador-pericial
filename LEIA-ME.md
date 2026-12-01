@@ -41,6 +41,16 @@ A ordem de carregamento dos scripts no `index.html` importa: dados primeiro, dep
 
 Para atualizar, edite o arquivo no próprio GitHub (ícone de lápis) ou envie a nova versão por cima. O site atualiza em um ou dois minutos.
 
+### Domínio próprio: `caracterizador.grahlconsultoria.com.br`
+
+O app usa só endereços relativos e funciona em qualquer domínio. A troca segue esta ordem (fora dela, o site sai do ar, porque o endereço `github.io` passa a redirecionar para o domínio assim que ele é ativado):
+
+1. **DNS (Registro.br):** em registro.br → domínio `grahlconsultoria.com.br` → DNS → Editar zona → Nova entrada: tipo **CNAME**, nome **caracterizador**, dados **rograhl75-spec.github.io.** → Salvar. A propagação leva de minutos a algumas horas.
+2. **Proteção do domínio (recomendado):** em github.com → Settings (da conta) → Pages → Add a domain → `grahlconsultoria.com.br`; o GitHub mostra um registro **TXT** para criar na mesma zona do Registro.br. Isso impede que outra conta do GitHub use subdomínios da Grahl.
+3. **Backup:** os dados salvos (casos, perfil, favoritos) ficam presos ao endereço. Antes da troca, no endereço atual: Perfil e dados → Baixar backup completo. Depois, no endereço novo: Restaurar backup (as imagens do timbrado precisam ser escolhidas de novo).
+4. **Ativar:** com o DNS respondendo, o arquivo `CNAME` (com `caracterizador.grahlconsultoria.com.br`) entra na branch `main`, ou o domínio é informado em Settings → Pages → Custom domain. Depois que o certificado sair (minutos), marque **Enforce HTTPS**.
+5. **Conferir:** `https://caracterizador.grahlconsultoria.com.br` abre o app, o endereço antigo redireciona para ele e o modo sem internet volta a funcionar após a primeira visita.
+
 ## Recursos de consulta
 
 - **Regra na data** (Aposentadoria especial): escolha uma data e veja, agente por agente, a norma e o critério do período, com os marcos gerais (categoria profissional, EPI, formulário, conversão, cancerígenos).
