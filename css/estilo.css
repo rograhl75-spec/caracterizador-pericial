@@ -4,16 +4,17 @@
   --band:#1E3A5F; --band-ink:#F1F4F9; --band-muted:#A9B7CC; --gold:#86650F; --gold-line:#C9A227; --gold-soft:#F4EAD0;
   --e:#1C7247; --e-bg:#DFF1E6; --n:#8B3A3A; --n-bg:#F5E3E3; --c:#8F5D00; --c-bg:#FAEDCF; --i:#5A6577; --i-bg:#E6EAF0;
   --focus:#2F6FD6; --sel:#1E3A5F; --sel-ink:#F1F4F9;
+  --in-bg:#EAF1FA; --in-line:#9FB6D3; --in-acc:#1E3A5F; --in-field:#FFFFFF; --in-fline:#7F97B8; --in-onde:#3D5A80;
   --f-disp:"Archivo","Arial Narrow",Arial,sans-serif; --f-body:"Source Sans 3","Segoe UI",Arial,sans-serif; --f-mono:"JetBrains Mono",Consolas,monospace;
 }
 @media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){
   --bg:#0A1422; --surface:#0F1D31; --surface-2:#16263D; --ink:#E4EAF3; --muted:#9AA9BF; --line:#24364F;
   --band:#06101E; --band-ink:#EEF2F8; --band-muted:#8EA0BA; --gold:#D9B24A; --gold-line:#C9A227; --gold-soft:#33290F;
-  --e:#63C893; --e-bg:#123423; --n:#E59393; --n-bg:#3A1A1D; --c:#E8B653; --c-bg:#382A0D; --i:#A3B0C3; --i-bg:#1B2A40; --focus:#7FA8F0; --sel:#2A4F80; --sel-ink:#F1F4F9; color-scheme:dark } }
+  --e:#63C893; --e-bg:#123423; --n:#E59393; --n-bg:#3A1A1D; --c:#E8B653; --c-bg:#382A0D; --i:#A3B0C3; --i-bg:#1B2A40; --focus:#7FA8F0; --sel:#2A4F80; --sel-ink:#F1F4F9; --in-bg:#13243B; --in-line:#2F4A6E; --in-acc:#8FB4E8; --in-field:#0B1828; --in-fline:#4E6A92; --in-onde:#9CC0EE; color-scheme:dark } }
 :root[data-theme="dark"]{
   --bg:#0A1422; --surface:#0F1D31; --surface-2:#16263D; --ink:#E4EAF3; --muted:#9AA9BF; --line:#24364F;
   --band:#06101E; --band-ink:#EEF2F8; --band-muted:#8EA0BA; --gold:#D9B24A; --gold-line:#C9A227; --gold-soft:#33290F;
-  --e:#63C893; --e-bg:#123423; --n:#E59393; --n-bg:#3A1A1D; --c:#E8B653; --c-bg:#382A0D; --i:#A3B0C3; --i-bg:#1B2A40; --focus:#7FA8F0; --sel:#2A4F80; --sel-ink:#F1F4F9; color-scheme:dark }
+  --e:#63C893; --e-bg:#123423; --n:#E59393; --n-bg:#3A1A1D; --c:#E8B653; --c-bg:#382A0D; --i:#A3B0C3; --i-bg:#1B2A40; --focus:#7FA8F0; --sel:#2A4F80; --sel-ink:#F1F4F9; --in-bg:#13243B; --in-line:#2F4A6E; --in-acc:#8FB4E8; --in-field:#0B1828; --in-fline:#4E6A92; --in-onde:#9CC0EE; color-scheme:dark }
 
 *{box-sizing:border-box}
 body{background:var(--bg); color:var(--ink); font:16px/1.5 var(--f-body); margin:0}
@@ -169,7 +170,7 @@ details summary{cursor:pointer; padding:10px 0; font-weight:700; font-family:var
 
 /* anexos */
 .calcbox{display:flex; flex-direction:column; gap:12px}
-.calcbox > .f, .calcbox > .cb{max-width:340px}
+.calcbox > .f, .calcbox > .cb, .calcbox > .zona > .f, .calcbox > .zona > .cb{max-width:340px}
 .calc input{padding:6px 8px; max-width:110px}
 .kv{display:flex; flex-wrap:wrap; gap:8px}
 .kv > div{background:var(--surface-2); border-radius:6px; padding:8px 12px; display:flex; flex-direction:column}
@@ -448,7 +449,7 @@ h4.sub{font-size:.95rem; margin-top:4px}
 .anx button.on{background:var(--sel); border-color:var(--sel); color:var(--sel-ink); box-shadow:inset 0 -4px 0 var(--gold-line)}
 .anx button.on b{color:var(--gold-line)}
 .anx button.off{color:var(--muted); text-decoration:line-through; text-decoration-color:var(--muted)}
-.calcbox > .f{max-width:520px}
+.calcbox > .f, .calcbox > .zona > .f{max-width:520px}
 @media (min-width:1001px){ .band .wrap{display:grid; grid-template-columns:auto minmax(260px,1fr); grid-template-areas:"brand search" "tabs tabs"; column-gap:24px; align-items:center} .brand{grid-area:brand} .gsearch{grid-area:search; justify-self:end; width:100%; max-width:560px} .tabs{grid-area:tabs} .brand p{display:none} }
 @media (max-width:1000px){ .brand p{display:none} }
 .tabs a{border-radius:6px 6px 0 0}
@@ -824,3 +825,26 @@ input[type=date]{min-height:2.6em}
 @media (max-width:700px){ .anxsel{display:flex} .anx{display:none} }
 .vauto{font-weight:700; white-space:nowrap} .vauto.ok{color:var(--e)} .vauto.falha{color:var(--n)}
 .fontes td small{display:block; color:var(--muted)}
+
+/* ===== Zonas de entrada ("Seus dados") e de resultado ===== */
+.zona{background:var(--in-bg); border:1px solid var(--in-line); border-left:5px solid var(--in-acc); border-radius:8px; padding:12px 14px 14px; display:flex; flex-direction:column; gap:10px; min-width:0}
+.zona.zself{display:block}
+.zona.zself.fields{display:grid}
+.zona.rdbar{display:flex}
+.zt{display:flex; align-items:center; gap:8px; margin:0; font:700 .78rem var(--f-disp); letter-spacing:.06em; text-transform:uppercase; color:var(--in-acc)}
+.zona > .zt::before{content:"✎"; font-size:1rem; letter-spacing:0}
+.zona.zself > .zt{grid-column:1 / -1; margin-bottom:8px}
+.zona input:not([type=checkbox]):not([type=radio]):not([type=file]), .zona select, .zona textarea{background:var(--in-field); border:1.5px solid var(--in-fline)}
+.zona input.vazio{border-style:dashed}
+.obr{font-style:normal; font-weight:700; font-size:.72rem; color:var(--n); margin-left:4px; white-space:nowrap}
+.zres{border:1px solid var(--line); border-radius:8px; padding:12px 14px; background:var(--surface); display:flex; flex-direction:column; gap:10px; min-width:0}
+.zres > .zt{color:var(--ink)}
+.zres > .zt::before{content:"="; font-size:1rem}
+.row .zona, .row .zres, .simbox .zona, .simbox .zres{margin-top:10px}
+#pperic .zona, #pperic .zres{margin-top:12px}
+.zona .sec16{border-top-color:var(--in-line)}
+@media print{ .zona,.zres{background:none!important; border:0!important; padding:0!important} .zt,.obr,.instr,.onde{display:none!important} }
+.pbody .zona,.pbody .zres{background:none; border:0; padding:0} .pbody .zt,.pbody .obr,.pbody .instr,.pbody .onde{display:none}
+.zona .fields.ag{background:transparent; padding:10px 0 0; border-top:1px dashed var(--in-line); border-radius:0}
+.zona .subcalc{border-top-color:var(--in-line)}
+.zona.rdbar{flex-direction:row; justify-content:flex-start; align-items:flex-end; gap:12px 20px; flex-wrap:wrap}
