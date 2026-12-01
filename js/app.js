@@ -1,6 +1,6 @@
 /* ===== Interface ===== */
 /* versão do app: mude junto com VERSAO em sw.js a cada publicação (o teste confere) */
-const APP_VERSAO = {n:44, data:'2026-12-01', hora:'18:38'}; /* hora de Brasília da publicação */
+const APP_VERSAO = {n:45, data:'2026-12-01', hora:'18:50'}; /* hora de Brasília da publicação */
 const versaoTxt = () => 'versão '+APP_VERSAO.n+' de '+APP_VERSAO.data.split('-').reverse().join('/')+(APP_VERSAO.hora?', '+APP_VERSAO.hora:'');
 const $ = (s,el=document)=>el.querySelector(s);
 const esc = s => String(s??'').replace(/[&<>"]/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -2035,22 +2035,32 @@ const PODE_OFFLINE = 'serviceWorker' in navigator && /^https?:$/.test(location.p
 if(PODE_OFFLINE){
   window.addEventListener('load', ()=>{ navigator.serviceWorker.register('sw.js').then(r=>{ (r.active?Promise.resolve():new Promise(ok=>{ const w=r.installing||r.waiting; if(!w) return ok(); w.addEventListener('statechange',()=>{ if(w.state==='activated') ok(); }); })).then(()=>{ OFFLINE_PRONTO=true; statusRede(); }); }).catch(()=>{}); });
 }
-/* Aviso de nova versão: o service worker novo assume sozinho (skipWaiting + claim), mas esta aba continua com o código antigo.
-   Mostra uma faixa para recarregar. A verificação roda ao voltar para a aba e a cada hora. */
+/* Atualização automática: o service worker novo assume sozinho (skipWaiting + claim) e a aba recarrega para usar o código novo.
+   Recarrega na hora se a aba estiver em segundo plano ou se ninguém estiver digitando; se houver um campo em uso,
+   mostra a faixa e recarrega assim que a aba sair de foco ou depois de 1 minuto sem digitação. Os dados já ficam salvos a cada alteração. */
+const ATU_KEY='caracterizador:atualizado';
+function emUso(){ const a=document.activeElement; return !!(a&&a.matches&&a.matches('input,textarea,select,[contenteditable]')&&Date.now()-ULTIMA_DIGITACAO<60000); }
+let ULTIMA_DIGITACAO=0; document.addEventListener('input', ()=>{ ULTIMA_DIGITACAO=Date.now(); }, true);
+function recarregarAtualizado(){ try{ sessionStorage.setItem(ATU_KEY, String(APP_VERSAO.n)); }catch(e){} location.reload(); }
 function avisoNovaVersao(){
+  if(document.hidden||!emUso()){ recarregarAtualizado(); return; }
   if(document.getElementById('novaversao')) return;
   const d=document.createElement('div'); d.id='novaversao'; d.className='novaversao'; d.setAttribute('role','status');
-  d.innerHTML='<div class="wrap"><p><b>Nova versão do Caracterizador Pericial disponível.</b> Recarregue para usar a atualização; os casos e o perfil salvos neste navegador são mantidos.</p><div class="btns"><button data-recarregar="1">Recarregar agora</button><button class="ghost" data-novaversaox="1">Depois</button></div></div>';
+  d.innerHTML='<div class="wrap"><p><b>Nova versão do Caracterizador Pericial disponível.</b> A página será atualizada assim que você parar de digitar; os casos e o perfil salvos são mantidos.</p><div class="btns"><button data-recarregar="1">Atualizar agora</button></div></div>';
   document.body.appendChild(d);
+  const tenta=setInterval(()=>{ if(document.hidden||!emUso()){ clearInterval(tenta); recarregarAtualizado(); } }, 5000);
 }
 if(PODE_OFFLINE){
   const tinhaControlador=!!navigator.serviceWorker.controller;
   navigator.serviceWorker.addEventListener('controllerchange', ()=>{ if(tinhaControlador) avisoNovaVersao(); });
   const checarVersao=()=>{ navigator.serviceWorker.getRegistration().then(r=>{ if(r) return r.update(); }).catch(()=>{}); };
   document.addEventListener('visibilitychange', ()=>{ if(document.visibilityState==='visible') checarVersao(); });
-  setInterval(checarVersao, 60*60*1000);
+  window.addEventListener('focus', checarVersao);
+  setInterval(checarVersao, 15*60*1000);
 }
-document.addEventListener('click', ev=>{ const b=ev.target.closest('[data-recarregar],[data-novaversaox]'); if(!b) return; if(b.dataset.recarregar) location.reload(); else { const d=document.getElementById('novaversao'); if(d) d.remove(); } });
+/* depois da recarga automática, avisa que a versão mudou */
+(function(){ try{ const v=sessionStorage.getItem(ATU_KEY); if(v){ sessionStorage.removeItem(ATU_KEY); setTimeout(()=>avisar('App atualizado: versão '+APP_VERSAO.n+' de '+APP_VERSAO.data.split('-').reverse().join('/')+(APP_VERSAO.hora?' às '+APP_VERSAO.hora:'')+'.'),600); } }catch(e){} })();
+document.addEventListener('click', ev=>{ const b=ev.target.closest('[data-recarregar]'); if(b) recarregarAtualizado(); });
 let OFFLINE_PRONTO=false;
 function statusRede(){ const el=document.getElementById('offline'); if(!el) return; if(!navigator.onLine){ el.hidden=false; el.textContent='Sem conexão: usando a cópia salva no dispositivo.'; } else if(OFFLINE_PRONTO){ el.hidden=false; el.textContent='Disponível sem internet.'; } else el.hidden=true; }
 window.addEventListener('online', ()=>{ statusRede(); avisar('Conexão restabelecida.'); });

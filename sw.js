@@ -1,7 +1,7 @@
 /* Service worker do Caracterizador Pericial: permite abrir o app sem internet.
    Estratégia: rede primeiro (sempre a versão mais nova quando há conexão) e cópia local como reserva.
    Ao incluir um arquivo novo no site, acrescente-o em ARQUIVOS e mude VERSAO. */
-const VERSAO = 'v44';
+const VERSAO = 'v45';
 const CACHE = 'caracterizador-' + VERSAO;
 const ARQUIVOS = [
   './', 'index.html', 'termos.html', 'privacidade.html', 'manifest.webmanifest', 'css/estilo.css',
@@ -41,7 +41,10 @@ self.addEventListener('fetch', ev => {
   /* arquivos do próprio site: rede primeiro, cópia local se estiver sem conexão ou lento */
   /* a busca na rede continua mesmo depois do tempo-limite: em conexão lenta a página usa a cópia local
      agora, e a cópia é atualizada quando a resposta chegar (antes ela era descartada e o cache nunca se atualizava) */
-  const rede = fetch(req).then(async r => { if (r.ok) { const c = await caches.open(CACHE); await c.put(req, r.clone()); } return r; });
+  /* cache: 'no-cache' revalida no servidor (ETag, resposta 304 barata): sem isso o cache HTTP do GitHub Pages
+     (até 10 min) podia entregar arquivos antigos logo depois de uma publicação e misturar versões */
+  const busca = req.mode === 'navigate' ? fetch(req.url, { cache: 'no-cache', credentials: 'same-origin' }) : fetch(req, { cache: 'no-cache' });
+  const rede = busca.then(async r => { if (r.ok) { const c = await caches.open(CACHE); await c.put(req, r.clone()); } return r; });
   ev.waitUntil(rede.catch(() => {}));
   ev.respondWith((async () => {
     const c = await caches.open(CACHE);
