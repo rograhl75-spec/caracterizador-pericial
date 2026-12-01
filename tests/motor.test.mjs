@@ -220,3 +220,15 @@ test('versão do app igual à do service worker', async () => {
   assert.ok(a && s, 'APP_VERSAO ou VERSAO não encontrados');
   assert.equal(a[1], s[1], 'mude APP_VERSAO (js/app.js) junto com VERSAO (sw.js)');
 });
+
+test('eSocial, Tabela 24: todo agente do Anexo IV tem código, e os de fora não', async () => {
+  const fs = await import('node:fs'); const vm = await import('node:vm');
+  const ctx = {}; vm.createContext(ctx);
+  for (const f of ['dados/normas-base.js','dados/in128-artigos.js','dados/atualizacoes.js']) vm.runInContext(fs.readFileSync(new URL('../'+f, import.meta.url),'utf8').replace(/^const /gm,'var '), ctx);
+  const A = vm.runInContext('AGENTS', ctx), T = vm.runInContext('ESOCIAL24', ctx);
+  for (const a of A) {
+    if (a.cIV && a.engine !== 'categoria') assert.ok(T[a.id], 'sem código eSocial: '+a.id);
+    if (!a.cIV) assert.ok(!T[a.id], 'agente fora do Anexo IV com código: '+a.id);
+    for (const [c] of (T[a.id]||[])) assert.match(c, /^0[1-4]\.\d\d\.\d{3}/);
+  }
+});
