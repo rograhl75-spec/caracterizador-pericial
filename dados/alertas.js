@@ -1,7 +1,7 @@
 /* ===== Alertas de alteração em fontes oficiais =====
    Arquivo gravado pelo robô (scripts/monitor.mjs, GitHub Actions). Pode ser editado à mão:
    depois de revisar um alerta, troque status:'pendente' por status:'revisado'. */
-const MONITOR = {"ultima":"2026-11-30","fontes":{"nr09":{"ok":"2026-11-29","falhas":2},"nr01":{"ok":"2026-11-29","falhas":2},"nr10":{"ok":"2026-11-29","falhas":2},"nr15":{"ok":"2026-11-29","falhas":2},"nr16":{"ok":"2026-11-29","falhas":2},"nho":{"ok":"2026-11-29","falhas":2},"in128":{"ok":"2026-11-29","falhas":2},"sst":{"ok":"2026-11-29","falhas":2},"ec103":{"ok":"2026-11-30","falhas":0},"lei8213":{"ok":"2026-11-30","falhas":0},"d3048":{"ok":"2026-11-30","falhas":0},"dou":{"ok":"2026-11-26","falhas":10}}};
+const MONITOR = {"ultima":"2026-12-01","fontes":{"nr09":{"ok":"2026-12-01","falhas":0},"nr01":{"ok":"2026-12-01","falhas":0},"nr10":{"ok":"2026-12-01","falhas":0},"nr15":{"ok":"2026-12-01","falhas":0},"nr16":{"ok":"2026-12-01","falhas":0},"nho":{"ok":"2026-12-01","falhas":0},"in128":{"ok":"2026-12-01","falhas":0},"sst":{"ok":"2026-12-01","falhas":0},"ec103":{"ok":"2026-12-01","falhas":0},"lei8213":{"ok":"2026-12-01","falhas":0},"d3048":{"ok":"2026-12-01","falhas":0},"dou":{"ok":"2026-11-26","falhas":11}}};
 const ALERTAS = [
  {
   "id": "in215-2026",
