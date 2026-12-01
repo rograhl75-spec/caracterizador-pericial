@@ -889,3 +889,10 @@ table.calc input[data-vib][data-col="0"]{min-width:12ch}
 .subnav .sn-b{font:600 .78rem var(--f-body)!important; font-variant-numeric:tabular-nums}
 @media (min-width:1100px){ .subnav a{flex-wrap:wrap; align-items:flex-start} .subnav .sn-b{order:3; margin-left:42px} }
 @media (min-width:1100px) and (max-width:1500px){ .subnav .sn-t small{display:none} }
+/* faixa de nova versão */
+.novaversao{position:fixed; left:0; right:0; bottom:0; z-index:60; background:var(--band); color:var(--band-ink); border-top:3px solid var(--gold-line); padding:12px 0; box-shadow:0 -4px 16px rgba(0,0,0,.2)}
+.novaversao .wrap{display:flex; flex-wrap:wrap; gap:10px 16px; align-items:center; justify-content:space-between}
+.novaversao p{margin:0; flex:1 1 320px}
+.novaversao .ghost{color:var(--band-ink); border-color:rgba(255,255,255,.4); background:transparent}
+@media print{ .novaversao{display:none!important} }
+.novaversao button:not(.ghost){background:var(--gold-line); color:#14110A; border-color:var(--gold-line)}
