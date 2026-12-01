@@ -1,6 +1,6 @@
 /* ===== Interface ===== */
 /* versão do app: mude junto com VERSAO em sw.js a cada publicação (o teste confere) */
-const APP_VERSAO = {n:39, data:'2026-12-01'};
+const APP_VERSAO = {n:40, data:'2026-12-01'};
 const versaoTxt = () => 'versão '+APP_VERSAO.n+' de '+APP_VERSAO.data.split('-').reverse().join('/');
 const $ = (s,el=document)=>el.querySelector(s);
 const esc = s => String(s??'').replace(/[&<>"]/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -815,7 +815,7 @@ function quim11(){
   const list=A11.map((x,k)=>[x,k]).filter(([x])=>a11Match(x,q));
   if(q){ const nq=normTxt(q), rank=x=>{ const n=normTxt(x.n); return n.startsWith(nq)?0: new RegExp('(^|[^a-z0-9])'+nq.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')).test(n)?1: n.includes(nq)?2:3; }; list.sort((a,b)=>rank(a[0])-rank(b[0])); } /* nome principal antes dos sinônimos */
   let h='<label class="f grow" for="i-q11"><span>Pesquisar no Quadro 1 (nome, sinônimo, fórmula ou CAS)</span><input id="i-q11" type="search" data-ins="q11" value="'+esc(q)+'" placeholder="Ex.: tolueno, toluol, MEK, H2S, formol, 108-88-3"></label>';
-  h+='<div class="scrollx a11wrap"><table class="pt a11"><thead><tr><th>Agente químico</th><th>Outros nomes</th><th>ppm</th><th>mg/m³</th><th>Teto</th><th>Pele</th><th>Grau</th><th></th></tr></thead><tbody>'+
+  h+='<div class="scrollx a11wrap"><table class="pt a11"><thead><tr><th>Agente químico</th><th>Outros nomes</th><th>ppm</th><th>mg/m³</th><th>Teto</th><th>Pele</th><th>Grau</th><th><span class="sr">Ação</span></th></tr></thead><tbody>'+
    list.map(([x,k])=>'<tr class="'+(String(sel)===String(k)?'on':'')+'"><td><b>'+hl(x.n,q)+'</b>'+(x.obs?'<small>'+esc(x.obs)+'</small>':'')+'</td><td class="small">'+(a11Cas(x)?'<span class="mono">CAS '+hl(a11Cas(x),q)+'</span>'+((x.vide||[]).length||(x.al||[]).length?'; ':''):'')+[...(x.vide||[]),...(x.al||[])].map(a=>hl(a,q)).join('; ')+'</td><td class="mono">'+(x.ppm===null?'—':brn(x.ppm))+'</td><td class="mono">'+(x.mg===null?'—':brn(x.mg))+'</td><td>'+(x.teto?'<span class="tag t-teto">teto</span>':'')+'</td><td>'+(x.pele?'<span class="tag">pele</span>':'')+'</td><td>'+(x.g?'<em class="g-'+(x.g==='máximo'?'max':x.g==='médio'?'med':'min')+'">'+x.g+'</em>':'—')+'</td><td>'+'<button class="ghost sm" data-a11="'+k+'">'+((x.ppm!==null||x.mg!==null)?'Usar':'Ficha')+'</button>'+'</td></tr>').join('')+
    '</tbody></table></div><p class="fine a11n">'+list.length+' de '+A11.length+' entradas do Quadro 1. "Outros nomes": remissões "vide" do próprio quadro e nomes usuais ou fórmulas acrescentados para pesquisa. LT válidos para jornada de até 48 h semanais (item 10).</p>';
   if(s) h+=a11Ficha(s);
@@ -1118,8 +1118,9 @@ const ZONAS=[
 const OBRIG=/^(Início|Fim|Lavg dB\(A\)|Dose medida|Dose \(q = 5\)|IBUTG médio|Taxa metabólica|aren \(m\/s²\)|Concentração|Média das amostras|Nível de pico|Quantidade armazenada|Distância)/;
 const temCampo=e=>!!(e.matches&&(e.matches('input,select,textarea')||e.querySelector('input:not([type=hidden]),select,textarea')));
 function marcaObrig(raiz){ raiz.querySelectorAll('label.f').forEach(l=>{ const sp=l.querySelector(':scope > span'), inp=l.querySelector('input:not([type=checkbox]):not([type=radio]):not([type=search]),select'); if(!sp||!inp||l.dataset.obrv) return;
-  if(!OBRIG.test(sp.textContent.trim())) return; l.dataset.obrv='1'; inp.dataset.obr='1'; sp.insertAdjacentHTML('beforeend',' <em class="obr">obrigatório</em>'); inp.classList.toggle('vazio', !String(inp.value||'').trim()); }); }
-function zonaTopo(z,c){ const t=z.titulo===false?'':'<p class="zt">Seus dados'+(instrOff()&&instrPara(z,c)?' <button type="button" class="linkbtn ver" data-instr="1">Mostrar instruções</button>':'')+'</p>'; return t+instrHtml(instrPara(z,c)); }
+  if(!OBRIG.test(sp.textContent.trim())) return; l.dataset.obrv='1'; inp.dataset.obr='1'; inp.setAttribute('aria-required','true'); sp.insertAdjacentHTML('beforeend',' <em class="obr" aria-hidden="true">obrigatório</em>'); inp.classList.toggle('vazio', !String(inp.value||'').trim()); }); }
+function zonaTopo(z,c){ const t=z.titulo===false?'':'<p class="zt" id="zt-'+(++ZT_N)+'">Seus dados'+(instrOff()&&instrPara(z,c)?' <button type="button" class="linkbtn ver" data-instr="1">Mostrar instruções</button>':'')+'</p>'; return t+(z.k==='caso'&&c.dataset&&c.dataset.i&&c.dataset.i!=='0'?'':instrHtml(instrPara(z,c))); }
+let ZT_N=0;
 
 /* instruções no topo de cada zona (etapa 2); o usuário pode ocultá-las (vale para todas as telas) */
 const instrOff=()=>{ try{ return localStorage.getItem('cp-instr')==='0'; }catch(e){ return false; } };
@@ -1170,22 +1171,23 @@ const ONDE=[
  [/^Quantidade armazenada/,'licença ou inventário do depósito'],
  [/^Distância/,'medição no local ou planta baixa'],
  [/^(Salário-base|Base de cálculo)/,'contracheque ou norma coletiva']];
-function marcaOnde(raiz){ if(instrOff()) return; raiz.querySelectorAll('label.f').forEach(l=>{ const sp=l.querySelector(':scope > span'); if(!sp||l.dataset.ondev) return; const t=sp.textContent.trim(), o=ONDE.find(([re])=>re.test(t)); if(!o) return; l.dataset.ondev='1'; sp.insertAdjacentHTML('afterend','<small class="onde">Onde encontrar: '+esc(o[1])+'</small>'); }); }
+let ONDE_N=0;
+function marcaOnde(raiz){ if(instrOff()) return; raiz.querySelectorAll('label.f').forEach(l=>{ const sp=l.querySelector(':scope > span'); if(!sp||l.dataset.ondev) return; const t=sp.textContent.trim(), o=ONDE.find(([re])=>re.test(t)); if(!o) return; l.dataset.ondev='1'; const inp=l.querySelector('input,select,textarea'); const id='onde-'+(++ONDE_N); sp.insertAdjacentHTML('afterend','<small class="onde" id="'+id+'" aria-hidden="true">Onde encontrar: '+esc(o[1])+'</small>'); if(inp){ const db=inp.getAttribute('aria-describedby'); inp.setAttribute('aria-describedby',(db?db+' ':'')+id); } }); }
 function zonear(){
   const main=document.getElementById('main'); if(!main) return;
   for(const z of ZONAS) main.querySelectorAll(z.sel).forEach(c=>{
     if(c.dataset.zon) return; c.dataset.zon='1';
-    if(z.self){ c.classList.add('zona','zself'); if(z.titulo!==false) c.insertAdjacentHTML('afterbegin',zonaTopo(z,c)); marcaObrig(c); marcaOnde(c); return; }
+    if(z.self){ c.classList.add('zona','zself'); c.setAttribute('role','group'); if(z.titulo!==false){ c.insertAdjacentHTML('afterbegin',zonaTopo(z,c)); const zt=c.querySelector(':scope > .zt'); if(zt) c.setAttribute('aria-labelledby',zt.id); } else c.setAttribute('aria-label','Seus dados'); marcaObrig(c); marcaOnde(c); return; }
     const kids=[...c.children].filter(e=>!(z.pula&&e.matches(z.pula)));
     let i0=kids.findIndex(temCampo); if(i0<0) return;
     let i1=kids.length-1; while(i1>i0&&!temCampo(kids[i1])) i1--;
     while(i1+1<kids.length&&kids[i1+1].matches('.btns')&&kids[i1+1].querySelector('[data-nps-add],[data-li-add],[data-add],[data-vib-add]')) i1++;
     /* texto introdutório logo antes dos campos entra na zona */
     while(i0>0&&kids[i0-1].matches('p.muted,p.small')) i0--;
-    const zona=document.createElement('div'); zona.className='zona'; zona.dataset.zk=z.k; zona.innerHTML=zonaTopo(z,c);
+    const zona=document.createElement('div'); zona.className='zona'; zona.dataset.zk=z.k; zona.innerHTML=zonaTopo(z,c); zona.setAttribute('role','group'); const zt=zona.querySelector('.zt'); if(zt) zona.setAttribute('aria-labelledby',zt.id); else zona.setAttribute('aria-label','Seus dados');
     kids[i0].before(zona); kids.slice(i0,i1+1).forEach(e=>zona.appendChild(e));
     const resto=kids.slice(i1+1);
-    if(resto.length){ const r=document.createElement('div'); r.className='zres'; r.innerHTML='<p class="zt">Resultado</p>'; zona.after(r); resto.forEach(e=>r.appendChild(e)); }
+    if(resto.length){ const r=document.createElement('div'); r.className='zres'; r.setAttribute('role','group'); r.setAttribute('aria-label','Resultado'); r.innerHTML='<p class="zt" aria-hidden="true">Resultado</p>'; zona.after(r); resto.forEach(e=>r.appendChild(e)); }
     marcaObrig(zona); marcaOnde(zona);
   });
 }
@@ -1259,7 +1261,7 @@ document.addEventListener('click', ev=>{
   if(b.dataset.rstep){ S.rstep=b.dataset.rstep; render(); const r=$('.rs'); if(r) r.scrollIntoView({block:'start'}); return; }
   if(b.dataset.rckclr){ S.rck={}; render(); return; }
   if(b.dataset.copyq){ const L=quesitosLista(b.dataset.copyq); copiar(L.map((q,i)=>(i+1)+'. '+q).join('\n'),'Quesitos copiados.'); return; }
-  if(b.dataset.instr!==undefined){ try{ localStorage.setItem('cp-instr', b.dataset.instr); }catch(e){} render(); avisar(b.dataset.instr==='0'?'Instruções ocultadas. Para ver de novo, use "Mostrar instruções".':'Instruções visíveis.'); return; }
+  if(b.dataset.instr!==undefined){ try{ localStorage.setItem('cp-instr', b.dataset.instr); }catch(e){} render(); { const o=document.querySelector('[data-instr]'); if(o) o.focus(); } avisar(b.dataset.instr==='0'?'Instruções ocultadas. Para ver de novo, use "Mostrar instruções".':'Instruções visíveis.'); return; }
   if(b.dataset.insset){ S.ins[b.dataset.insset]=String(b.dataset.v); render(); const el=document.getElementById('i-'+b.dataset.insset); if(el) el.focus(); avisar('IBUTG '+String(b.dataset.v).replace('.',',')+' °C aplicado.'); return; }
   if(b.dataset.insclr){ S.ins[b.dataset.insclr]=''; render(); const f=document.querySelector('#pinsal input[type=radio]'); if(f) f.focus(); return; }
   if(b.dataset.usarcalor){ const box=b.closest('[id^="calcalor-"]'), k=box.id.slice(9), row=k==='s'?simRow():S.caso.rows[+k]; row.d=row.d||{}; row.d[b.dataset.usarcalor]=String(b.dataset.v); if(k!=='s') save(); render(); const el=document.getElementById('r'+k+'-d-'+b.dataset.usarcalor); if(el){ el.focus(); } avisar((b.dataset.usarcalor==='tef'?'TE':'IBUTG')+' '+String(b.dataset.v).replace('.',',')+' °C aplicado ao período.'); return; }
@@ -1273,8 +1275,8 @@ document.addEventListener('click', ev=>{
     avisar('Período '+String(i+1).padStart(2,'0')+' removido.', {acao:'Desfazer', fn:()=>{ if(!DESFAZER) return; S.caso.rows.splice(Math.min(DESFAZER.i,S.caso.rows.length),0,DESFAZER.row); const k=DESFAZER.i; DESFAZER=null; save(); render(); const el=document.getElementById('r'+k+'-empresa'); if(el) el.focus(); }});
     const tb=document.querySelector('#toast .toastbtn'); if(tb) tb.focus(); else { const prox=document.getElementById('r'+Math.min(i,S.caso.rows.length-1)+'-empresa')||document.querySelector('[data-act="add"]'); if(prox) prox.focus(); } return; }
   if(b.dataset.cnisabrir){ S.cnisAberto=!S.cnisAberto; render(); const t=document.getElementById('cnis-txt'); if(t) t.focus(); return; }
-  if(b.dataset.cnisx){ S.cnisAberto=false; render(); return; }
-  if(b.dataset.cnisler){ const c=S.cnis=S.cnis||{txt:'',lista:null,ag:'ruido'}; const t=document.getElementById('cnis-txt'); if(t) c.txt=t.value; c.lista=cnisLer(c.txt).map(v=>Object.assign(v,{inc:true})); render(); avisar(c.lista.length?plural(c.lista.length,'vínculo reconhecido','vínculos reconhecidos')+'.':'Nenhum vínculo reconhecido.'); return; }
+  if(b.dataset.cnisx){ S.cnisAberto=false; if(S.cnis) S.cnis.txt=''; render(); const f=document.querySelector('[data-cnisabrir]'); if(f) f.focus(); return; }
+  if(b.dataset.cnisler){ const c=S.cnis=S.cnis||{txt:'',lista:null,ag:'ruido'}; const t=document.getElementById('cnis-txt'); if(t) c.txt=t.value; c.lista=cnisLer(c.txt).map(v=>Object.assign(v,{inc:true})); render(); { const f=document.querySelector('[data-cnisinc="0"]')||document.getElementById('cnis-txt'); if(f) f.focus(); } avisar(c.lista.length?plural(c.lista.length,'vínculo reconhecido','vínculos reconhecidos')+'.':'Nenhum vínculo reconhecido.'); return; }
   if(b.dataset.cnisadd){ const c=S.cnis; if(!c||!c.lista) return; const ag=agById(c.ag||'ruido')||agById('ruido'); const sel=c.lista.filter(v=>v.inc&&v.ini); sel.forEach(v=>S.caso.rows.push({empresa:v.empresa.slice(0,200), funcao:'', ini:v.ini, fim:v.fim||'', agente:ag.id, tempo:ag.tempo, epi:false, d:ag.engine==='ruido'?{te:480}:{}})); save(); S.cnis=null; S.cnisAberto=false; render(); avisar(plural(sel.length,'período adicionado','períodos adicionados')+' a partir do CNIS. Confira agente e dados de exposição em cada um.'); return; }
   if(b.dataset.act==='add'){ const last=S.caso.rows[S.caso.rows.length-1]; S.caso.rows.push({empresa:'',funcao:'',ini:last&&last.fim?addDays(last.fim,1):'', fim:'', agente:'ruido', tempo:25, epi:false, d:{te:480}}); save(); render(); const k=S.caso.rows.length-1, r=document.querySelectorAll('.row'); if(r.length) r[r.length-1].scrollIntoView({behavior:'smooth',block:'start'}); const f=document.getElementById('r'+k+'-empresa'); if(f) f.focus({preventScroll:true}); return; }
   if(b.dataset.act==='ex'){ novoCaso(JSON.parse(JSON.stringify(EXEMPLO))); return; }
@@ -1288,8 +1290,8 @@ document.addEventListener('click', ev=>{
   if(b.dataset.tsit){ S.tsit=b.dataset.tsit; render(); return; }
   if(b.dataset.cite){ copiar(citacao(b.dataset.cite),'Citação copiada.'); return; }
   if(b.dataset.tlink){ copiar(location.href.split('#')[0]+'#teses/'+b.dataset.tlink,'Link da tese copiado.'); return; }
-  if(b.dataset.vibAdd||b.dataset.vibDel){ const tp=insv('vt','vci'); const rows=insv('vib', tp==='vci'?[['Pá carregadeira','0,7','5'],['Caminhão','0,5','2']]:[['Martelete','8','1'],['Esmerilhadeira','4','2']]).map(r=>r.slice()); if(b.dataset.vibAdd) rows.push(['','','']); else if(rows.length>1) rows.pop(); S.ins.vib=rows; render(); return; }
-  if(b.dataset.npsAdd){ const rows=insv('nps',[[88,240],[92,120],[80,120]]).map(r=>r.slice()); rows.push([85,60]); S.ins.nps=rows; render(); return; }
+  if(b.dataset.vibAdd||b.dataset.vibDel){ const tp=insv('vt','vci'); const rows=insv('vib', tp==='vci'?[['Pá carregadeira','0,7','5'],['Caminhão','0,5','2']]:[['Martelete','8','1'],['Esmerilhadeira','4','2']]).map(r=>r.slice()); if(b.dataset.vibAdd) rows.push(['','','']); else if(rows.length>1) rows.pop(); S.ins.vib=rows; render(); { const l=document.querySelectorAll('[data-vib][data-col="0"]'); if(l.length) (b.dataset.vibAdd?l[l.length-1]:document.querySelector('[data-vib-del]')).focus(); } return; }
+  if(b.dataset.npsAdd){ const rows=insv('nps',[[88,240],[92,120],[80,120]]).map(r=>r.slice()); rows.push([85,60]); S.ins.nps=rows; render(); { const l=document.querySelectorAll('[data-nps][data-col="0"]'); if(l.length) l[l.length-1].focus(); } return; }
   if(b.dataset.npsDel){ const rows=insv('nps',[[88,240],[92,120],[80,120]]).map(r=>r.slice()); if(rows.length>1) rows.pop(); S.ins.nps=rows; render(); return; }
 });
 document.addEventListener('keydown', ev=>{ if(ev.key==='/' && !/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)){ ev.preventDefault(); $('#gq').focus(); } });
@@ -1348,7 +1350,7 @@ function baseNormativa(){ const ds=(FONTES_OK||[]).map(f=>f.conferido).filter(Bo
 function splitRows(html){
   const tmp=document.createElement('div'); tmp.innerHTML=html; const out=[];
   const keep=el=>/^(TABLE|P|H1|H2|H3|H4|UL|OL|DL|IMG|LABEL)$/.test(el.tagName)||el.matches('.verdict,.kv,.f,.cb,.opt,.lt,.iso,.tri,.mxrow,.codes,header:has(> .trib)');
-  const walk=node=>{ for(const ch of Array.from(node.childNodes)){ if(ch.nodeType===3){ if(ch.textContent.trim()) out.push(ch.textContent); continue; } if(ch.nodeType!==1) continue; if(!keep(ch) && ch.children.length>1) walk(ch); else out.push(ch.outerHTML); } };
+  const walk=node=>{ for(const ch of Array.from(node.childNodes)){ if(ch.nodeType===3){ if(ch.textContent.trim()) out.push(ch.textContent); continue; } if(ch.nodeType!==1) continue; if(ch.matches('.instr,.zt,.onde,.obr,[data-instr]')) continue; if(!keep(ch) && ch.children.length>1) walk(ch); else out.push(ch.outerHTML); } };
   walk(tmp);
   return out.map(x=>'<tr><td class="pbody">'+x+'</td></tr>').join('');
 }
@@ -1708,7 +1710,7 @@ function renderComparar(){
    ['NR-15 (insalubridade)', a=>{ const m=String(a.nr15||'').match(/Anexos? (\d+[A-Z-]*)/); return esc(a.nr15||'—')+(m?' <button class="linkbtn" data-go="a15:'+m[1]+'">abrir</button>':''); }],
    ['Ficha completa', a=>'<button class="ghost sm" data-ag="'+a.id+'">Abrir ficha</button> '+favBtn('ag:'+a.id,a.nome+' — ficha do agente')]
   ];
-  h+='<div class="tscroll"><table class="rt cmpag"><thead><tr><th></th>'+ags.map(a=>'<th>'+esc(a.nome)+'</th>').join('')+'</tr></thead><tbody>'+
+  h+='<div class="tscroll"><table class="rt cmpag"><thead><tr><th><span class="sr">Item</span></th>'+ags.map(a=>'<th>'+esc(a.nome)+'</th>').join('')+'</tr></thead><tbody>'+
    linhas.map(([rot,f])=>'<tr><th scope="row">'+rot+'</th>'+ags.map(a=>'<td>'+f(a)+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>';
   return h+'<p class="fine">Comparação de normas e critérios, para consulta. Cada agente segue sua própria regra; a presença de mais de um agente não soma tempos nem muda o critério de cada um.</p>';
 }
