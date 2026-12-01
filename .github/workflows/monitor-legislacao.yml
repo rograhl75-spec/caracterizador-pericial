@@ -14,8 +14,8 @@ on:
         default: false
 
 permissions:
-  contents: write   # gravar dados/alertas.js e scripts/estado.json
-  issues: write     # abrir a Issue com as alterações
+  contents: write   # só a etapa "Publicar" usa o token: gravar dados/alertas.js e scripts/estado.json
+  issues: write     # e abrir a Issue com as alterações (a etapa de verificação roda sem token)
 
 concurrency:
   group: monitor-legislacao
@@ -41,23 +41,41 @@ jobs:
         if: env.TEM_CLAUDE == 'true'
         run: npm ci --prefix scripts --ignore-scripts --no-audit --no-fund   # versões travadas no package-lock.json, sem scripts de instalação
 
-      - name: Verificar fontes oficiais
+      # Etapa 1: acessa os sites e (opcionalmente) o SDK do Claude SEM nenhum token do GitHub.
+      # Grava só arquivos locais: dados/alertas.js, scripts/estado.json e, se houver novidade, o texto da Issue.
+      - name: Verificar fontes oficiais (sem token do GitHub)
         env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          ISSUE_ARQUIVO: ${{ runner.temp }}/issue.json
         run: node scripts/monitor.mjs ${{ inputs.teste && '--teste' || '' }}
 
-      - name: Gravar alertas e estado
-        if: ${{ !inputs.teste }}
+      # Etapa 2: única etapa com o token. Não executa código do repositório nem do SDK:
+      # só comandos escritos aqui (gh e git, com os hooks do git desligados).
+      - name: Publicar Issue e gravar alertas
         env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TESTE: ${{ inputs.teste && 'true' || 'false' }}
+          ISSUE_ARQUIVO: ${{ runner.temp }}/issue.json
         run: |
+          set -euo pipefail
+          URL=""
+          if [ -f "$ISSUE_ARQUIVO" ]; then
+            URL=$(gh api "repos/${GITHUB_REPOSITORY}/issues" -X POST --input "$ISSUE_ARQUIVO" --jq .html_url || true)
+            echo "Issue: ${URL:-não aberta}"
+          fi
+          if [ "$TESTE" = "true" ]; then echo "Execução de teste: nada é gravado."; exit 0; fi
+          if printf '%s' "$URL" | grep -Eq '^https://github\.com/[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+/issues/[0-9]+$'; then
+            sed -i "s#PENDENTE_ISSUE#${URL}#g" dados/alertas.js
+          else
+            sed -i 's#"issue": *"PENDENTE_ISSUE"#"issue": null#g' dados/alertas.js
+          fi
           git config user.name "monitor-legislacao[bot]"
           git config user.email "monitor-legislacao@users.noreply.github.com"
-          git add dados/alertas.js scripts/estado.json
-          if git diff --cached --quiet; then
+          git -c core.hooksPath=/dev/null add dados/alertas.js scripts/estado.json
+          if git -c core.hooksPath=/dev/null diff --cached --quiet; then
             echo "Sem mudanças para gravar."
           else
-            git commit -m "Monitor: verificação de $(date -u +%Y-%m-%d)"
-            git push "https://x-access-token:${GITHUB_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" HEAD:main
+            git -c core.hooksPath=/dev/null commit -m "Monitor: verificação de $(date -u +%Y-%m-%d)"
+            git -c core.hooksPath=/dev/null push "https://x-access-token:${GITHUB_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" HEAD:main
           fi
