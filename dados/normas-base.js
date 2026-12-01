@@ -12,11 +12,11 @@ const MARCOS = [
   {d:'2013-10-17', t:'Decreto 8.123/13', s:'Art. 68, §4º: cancerígenos (LINACH) — avaliação qualitativa.'},
   {d:'2012-09-10', t:'NHO-09 e NHO-10 (Fundacentro)', s:'Metodologia de vibração (VCI e VMB); facultada pelo INSS desde esta data.'},
   {d:'2014-08-13', t:'Anexo 8 NR-15 (Portaria 1.297/14)', s:'Vibração: limites aren e VDVR para enquadramento.'},
-  {d:'2014-10-08', t:'Portaria Interministerial 9/14 (LINACH)', s:'INSS: Grupo 1 com CAS — EPI/EPC não descaracterizam.'},
+  {d:'2014-10-08', t:'Portaria Interministerial 9/14 (LINACH)', s:'INSS: Grupo 1 com CAS e no Anexo IV — avaliação qualitativa; EPI/EPC não descaracterizam (até 30/06/2020).'},
   {d:'2019-11-13', t:'EC 103/2019', s:'Último dia para conversão de tempo especial em comum. A idade mínima do art. 19, §1º, I, foi declarada inconstitucional pelo STF (ADI 6309, 2026).'},
   {d:'2019-12-11', t:'Portaria SEPRT 1.359/19', s:'Novo Anexo 3 da NR-15 (calor), com LT em função de M (W).'},
   {d:'2020-07-01', t:'Decreto 10.410/20', s:'Art. 68, §4º: cancerígenos — medidas de controle que eliminem a nocividade descaracterizam a exposição.'},
-  {d:'2022-03-29', t:'IN PRES/INSS 128/2022', s:'Revoga a IN 77/2015; alterada por INs posteriores, até a 212/2026 (entre elas 133, 141, 170, 203, 208 e 212). As de 2026 não alteram agentes nocivos.'},
+  {d:'2022-03-29', t:'IN PRES/INSS 128/2022', s:'Revoga a IN 77/2015; alterada por INs posteriores, até a 216/2026 (entre elas 133, 141, 170, 203, 208 e 212). As de 2026 não alteram os arts. 286 a 302.'},
   {d:'2026-06-03', t:'STF, ADI 6309', s:'Inconstitucional a idade mínima da aposentadoria especial (EC 103/2019, art. 19, §1º, I, a, b e c). Mantidas a vedação de conversão após 13/11/2019 e a regra de cálculo.'}
 ];
 
@@ -28,7 +28,7 @@ const FATORES = {15:{M:2.00,H:2.33},20:{M:1.50,H:1.75},25:{M:1.20,H:1.40}};
 const GRUPOS = ['Físicos','Químicos','Biológicos','Associação e categoria'];
 
 const PERITO_PADRAO = 'Sem posição própria registrada para este agente: adota-se a leitura do Decreto (Anexo IV e art. 68 do RPS).';
-const QUIM_INSS = [ /* substituído em data2.js (patch) */
+const QUIM_INSS = [ /* substituído em atualizacoes.js */
   'IN 128/2022, art. 297: até 05/03/1997, enquadramento qualitativo por presunção (códigos 1.2.x dos Decretos 53.831/64 e 83.080/79).',
   'A partir de 06/03/1997: agentes do Anexo IV, com os Anexos 11, 12, 13 e 13-A da NR-15 (qualitativo ou quantitativo conforme o agente).',
   'A partir de 01/01/2004: metodologias das NHO-02, 03, 04 e 07 da Fundacentro.',
@@ -56,7 +56,7 @@ const AGENTS = [
  inss:[
   'IN 128/2022, art. 292 (red. IN 170/2024): até 05/03/1997, acima de 80 dB(A); de 06/03/1997 a 18/11/2003, acima de 90 dB(A); de 19/11 a 31/12/2003, acima de 85 dB(A) pelo valor medido (NEN facultativo); valor resultante da medição no formulário. Até 02/12/1998, valores múltiplos acima e abaixo do LT vão à Perícia Médica com histograma ou memória de cálculo (§2º).',
   'A partir de 01/01/2004: NEN acima de 85 dB(A), pela NHO-01 da Fundacentro (q = 3), facultada desde 19/11/2003.',
-  'Para períodos a partir de 19/11/2003, o PPP precisa informar a técnica (NHO-01/NEN). Citar só "dosímetro" ou "dosimetria" não basta, para o INSS (Manual 2018) e para a TNU (Temas 174 e 317, este rejulgado em 18/09/2025).',
+  'A partir de 01/01/2004, o PPP precisa informar o NEN ou a NHO-01, com medição referida a 8 h (art. 292, §1º). Citar só "dosímetro" ou "dosimetria" não basta, para o INSS (Manual 2018) e para a TNU, que exige a técnica desde 19/11/2003 (Temas 174 e 317, este rejulgado em 18/09/2025).',
   'A declaração de EPI eficaz não afasta o enquadramento por ruído.'],
  juris:['T:stj694','T:stj1083','T:tnu174','T:tnu317','T:stf555']},
 
@@ -269,7 +269,7 @@ const TESES = {
 /* Data da última conferência da situação de cada tese com a fonte oficial ou secundária confiável.
    A revisão semanal deve atualizar a data da tese conferida. Teses cuja situação recente não foi confirmada ficam com a data anterior. */
 const TESE_CONF_PADRAO='2026-12-01';
-const TESE_CONF={stf1209:'2026-11-21', stf6309:'2026-11-21', stj1307:'2026-11-21', adpf1337:'2026-11-21', tnu397:'2026-11-21', tnu337:'2026-11-21', tst82:'2026-11-21'};
+const TESE_CONF={stf1209:'2026-11-21', stf6309:'2026-11-21', stj1307:'2026-11-21', adpf1337:'2026-11-21', tnu397:'2026-11-21', tnu337:'2026-11-21', tst82:'2026-11-21', tst209:'2026-11-21'};
 Object.keys(TESES).forEach(k=>{ TESES[k].conf = TESE_CONF[k] || TESE_CONF_PADRAO; });
 /* situação de cada tese: firmada (padrão), embargos (pendentes), julgamento (tema afetado, sem tese), revisao (tese sob reexame) */
 const SITUACAO_TESE = {stf1209:'embargos', stf6309:'embargos', tst101:'embargos', stj1307:'embargos',
@@ -292,7 +292,7 @@ const NR15 = [
  {n:11, t:'Agentes químicos com limite de tolerância', g:'conforme Quadro 1', tipo:'calc', calc:'quim11', s:'Quadro 1 completo, pesquisável por nome, sinônimo ou fórmula. Caracteriza quando a média das amostras supera o LT; para agentes com valor teto, quando qualquer amostra supera o LT. O grau é o do Quadro 1.'},
  {n:12, t:'Poeiras minerais', g:'máximo', tipo:'calc', calc:'poeira', s:'Asbesto (2,0 f/cm³), manganês e sílica livre cristalizada (LT por % de quartzo). Na mineração, o Anexo V da NR-22 (Portarias MTE 105 e 261/2026) fixa 0,05 mg/m³ de sílica respirável para prevenção; para insalubridade continua valendo este anexo (NR-01, item 1.5.2).'},
  {n:13, t:'Agentes químicos (avaliação qualitativa)', g:'mínimo, médio ou máximo, por atividade', tipo:'lista', lista:'a13', s:'Lista integral do anexo: insalubridade pela atividade descrita, por inspeção no local, sem medição.'},
- {n:'13-A', t:'Benzeno', g:'ver Anexo 13', tipo:'quali', s:'Estabelece o VRT-MPT e medidas de prevenção. Não fixa grau de insalubridade: o grau é atribuído pelo perito (interpretação usual: por analogia com o Anexo 13).'},
+ {n:'13-A', t:'Benzeno', g:'ver Anexo 13', tipo:'quali', s:'Estabelece o VRT-MPT e medidas de prevenção. Não fixa grau de insalubridade: o grau é atribuído pelo profissional (interpretação usual: por analogia com o Anexo 13).'},
  {n:14, t:'Agentes biológicos', g:'médio ou máximo', tipo:'lista', lista:'a14', s:'Avaliação qualitativa, pelo contato permanente nas atividades listadas.'}
 ];
 const A14 = [

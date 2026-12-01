@@ -223,7 +223,7 @@ function avaliar(row, agent){
       const v=!!d.cond;
       if(ate97){ base='Dec. 53.831/64 (1.1.8) · > 250 V'; p=i=R(v?'E':'N', v?'Exposição acima de 250 V.':'Sem exposição acima de 250 V.'); }
       else { base='Não arrolado no Anexo IV';
-        p=R(v?'C':'N', v?'Só pela via judicial (STJ, Tema 534, em reexame no Tema 1475, com processos suspensos no país); ver STF, Tema 1209.':'Sem exposição acima de 250 V.'); i=R('N','A IN só admite até 05/03/1997.'); }
+        p=R(v?'C':'N', v?'Só pela via judicial. A questão está suspensa no STJ (Tema 1475, com o Tema 534 em reexame); ver também STF, Tema 1209.':'Sem exposição acima de 250 V.'); i=R('N','A IN só admite até 05/03/1997.'); }
     }
     else if(e==='ate97'){
       const tf0=agent.id==='frio'?num(d.tfrio):null, tf=tf0===null?null:r1(tf0), frioArt=!!d.fart;

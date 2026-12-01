@@ -102,13 +102,13 @@ const MXX = {
 /* Anexo 1 da NR-15 — Quadro (nível dB(A) → minutos) */
 const A1_QUADRO = [[85,480],[86,420],[87,360],[88,300],[89,270],[90,240],[91,210],[92,180],[93,160],[94,135],[95,120],[96,105],[98,75],[100,60],[102,45],[104,35],[105,30],[106,25],[108,20],[110,15],[112,10],[114,8],[115,7]];
 
-/* critério do perito: óleos minerais e diesel → só 1.0.17 */
+/* nota do especialista: óleos minerais e diesel → só 1.0.17 */
 (function(){
   const P=AGENTS.find(a=>a.id==='petroleo'), C=AGENTS.find(a=>a.id==='carvao'), I=AGENTS.find(a=>a.id==='iodo');
   const n='Óleos minerais (lubrificantes, de corte, graxas, óleo queimado), diesel e parafina são derivados de petróleo: enquadram-se só no código 1.0.17 do Anexo IV, não no 1.0.7 (carvão mineral).';
   if(P){ P.perito=(Array.isArray(P.perito)?P.perito:[P.perito||PERITO_PADRAO]).filter(x=>x!==PERITO_PADRAO).concat([n]); }
   if(C){ C.perito=(Array.isArray(C.perito)?C.perito:[C.perito||PERITO_PADRAO]).filter(x=>x!==PERITO_PADRAO).concat(['O código 1.0.7 cobre carvão mineral e seus derivados (alcatrão, breu, betume, piche, creosoto). Óleos minerais e diesel vão para o 1.0.17.']); }
-  if(I){ I.inss=(I.inss||[]).concat(['Iodo não consta dos Anexos 11 e 13 da NR-15: após 05/03/1997, o enquadramento depende de demonstrar exposição nociva (rol exemplificativo do Anexo IV para químicos, art. 287, §4º).']); }
+  if(I){ I.inss=(I.inss||[]).concat(['Iodo não consta dos Anexos 11 e 13 da NR-15: após 05/03/1997, o enquadramento depende de demonstrar exposição nociva (as atividades listadas para agentes químicos no Anexo IV são exemplificativas: IN 128/2022, art. 287, §4º).']); }
 })();
 /* Contexto histórico de exposição (auditoria de 01/12/2026): notas do especialista para períodos de 20 a 40 anos atrás */
 (function(){
@@ -123,6 +123,7 @@ const A1_QUADRO = [[85,480],[86,420],[87,360],[88,300],[89,270],[90,240],[91,210
    ruido:'Em períodos antigos, formulários e laudos costumam registrar medições pontuais com decibelímetro, sem dosimetria da jornada; a NHO-01 da Fundacentro é de 2001.',
    iodo:'O código 1.2.11 do Decreto 83.080/79 cita flúor, cloro e bromo, e não o iodo: até 05/03/1997, o enquadramento do iodo por esse código é feito por analogia.',
    cloro:'O cloro elementar não está no Grupo 1 da LINACH: a regra de cancerígenos vale só para compostos listados, como o cloreto de vinila e o PCB-126.',
+   niquel:'Os "compostos de níquel" constam do Grupo 1 da LINACH sem número CAS: o INSS não aplica a regra de cancerígenos (IN 128/2022, art. 298, I); a aplicação pelo art. 68, §4º, do Decreto 3.048/99 depende de interpretação.',
    fosforo:'O fósforo elementar não está no Grupo 1 da LINACH: a regra de cancerígenos vale só para o composto listado (fósforo-32, como fosfato).'
   };
   AGENTS.forEach(a=>{ const h=HIST[a.id]; if(!h) return; a.perito=(Array.isArray(a.perito)?a.perito:[a.perito||PERITO_PADRAO]).concat([h]); });
@@ -139,7 +140,7 @@ const ESOCIAL24 = {
  cromo:[['01.10.001','Cromo e seus compostos tóxicos']], dissulfeto:[['01.11.001','Dissulfeto de carbono']], fosforo:[['01.12.001','Fósforo e seus compostos tóxicos']],
  iodo:[['01.13.001','Iodo']], manganes:[['01.14.001','Manganês e seus compostos']], mercurio:[['01.15.001','Mercúrio e seus compostos']], niquel:[['01.16.001','Níquel e seus compostos tóxicos']],
  petroleo:[['01.17.001','Petróleo, xisto betuminoso, gás natural e seus derivados']], silica:[['01.18.001','Sílica livre']],
- outras:[['01.19.001 a 01.19.041','Outras substâncias químicas do código 1.0.19, uma por código (ex.: 01.19.002 acrilonitrila, 01.19.005 n-hexano, 01.19.006 TDI, 01.19.034 óxido de etileno, 01.19.036 creosoto, 01.19.038 benzidina)']],
+ outras:[['01.19.001 a 01.19.041','Outras substâncias químicas do código 1.0.19, uma por código (ex.: 01.19.001 butadieno-estireno, 01.19.002 acrilonitrila, 01.19.005 n-hexano, 01.19.006 TDI, 01.19.034 óxido de etileno, 01.19.036 creosoto, 01.19.038 benzidina)'],['01.03.002','Estireno (vinilbenzeno): embora listado no 1.0.19, a Tabela 24 o codifica junto do benzeno'],['01.09.002 a 01.09.006','MOCA, bis(clorometil) éter, éter dicloroetílico, clorambucil e cloropreno, também listados no 1.0.19: a Tabela 24 os codifica no grupo do cloro']],
  ruido:[['02.01.001','Ruído']],
  vibracao:[['02.01.002','Vibrações localizadas (mão-braço)'],['02.01.003','Vibração de corpo inteiro (aren)'],['02.01.004','Vibração de corpo inteiro (VDVR)'],['02.01.005','Trabalhos com perfuratrizes e marteletes pneumáticos']],
  rad_ion:[['02.01.006','Radiações ionizantes'],['02.01.007 a 02.01.013','Atividades específicas: minerais radioativos, radônio, reatores e fontes, raios alfa, beta, gama e X, produtos radioativos, pesquisa']],
