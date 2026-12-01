@@ -1,4 +1,7 @@
 /* ===== Interface ===== */
+/* versão do app: mude junto com VERSAO em sw.js a cada publicação (o teste confere) */
+const APP_VERSAO = {n:18, data:'2026-12-01'};
+const versaoTxt = () => 'versão '+APP_VERSAO.n+' de '+APP_VERSAO.data.split('-').reverse().join('/');
 const $ = (s,el=document)=>el.querySelector(s);
 const esc = s => String(s??'').replace(/[&<>"]/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const ST = {E:'Especial', N:'Não especial', C:'Controverso', I:'Dados insuficientes'};
@@ -1155,7 +1158,7 @@ function printOut(kind){
   else if(kind==='peric'){ html='<h1>Periculosidade — NR-16</h1><p class="meta">Consulta gerada em '+hoje()+'</p>'+freeze($('#pperic')); }
   const root=$('#printroot');
   const TB=timbradoPara(ori);
-  root.innerHTML=(TB.img?'<img class="lh" alt="" src="'+TB.img+'">':'')+'<table class="pwrap'+(TB.simples?' simples':'')+'"><thead><tr><td><div class="sp-top">'+(TB.simples?cabecalhoSimples():'')+'</div></td></tr></thead><tbody>'+splitRows(html)+(kind==='caso'?'<tr><td class="pbody">'+blocoAssinatura()+'</td></tr>':'')+'<tr><td class="pbody"><p class="disc">Folha de consulta gerada pelo Caracterizador Pericial (Grahl Consultoria e Treinamentos). Não é laudo, parecer nem documento técnico e não substitui a análise do caso concreto nem a redação oficial das normas. Qualquer conclusão é do profissional que a adotar em seu próprio documento.</p></td></tr></tbody><tfoot><tr><td><div class="sp-bot"></div></td></tr></tfoot></table>';
+  root.innerHTML=(TB.img?'<img class="lh" alt="" src="'+TB.img+'">':'')+'<table class="pwrap'+(TB.simples?' simples':'')+'"><thead><tr><td><div class="sp-top">'+(TB.simples?cabecalhoSimples():'')+'</div></td></tr></thead><tbody>'+splitRows(html)+(kind==='caso'?'<tr><td class="pbody">'+blocoAssinatura()+'</td></tr>':'')+'<tr><td class="pbody"><p class="disc">Folha de consulta gerada pelo Caracterizador Pericial, '+versaoTxt()+' (Grahl Consultoria e Treinamentos). Não é laudo, parecer nem documento técnico e não substitui a análise do caso concreto nem a redação oficial das normas. Qualquer conclusão é do profissional que a adotar em seu próprio documento.</p></td></tr></tbody><tfoot><tr><td><div class="sp-bot"></div></td></tr></tfoot></table>';
   root.dataset.ori=ori;
   $('#pagestyle').textContent='@page{size:A4 '+ori+';margin:0}';
   const emFrame = (()=>{ try{ return window.self!==window.top; }catch(e){ return true; } })();
@@ -1804,6 +1807,7 @@ function renderAlertas(){
   if(sem.length) h+='<details class="alerta info"><summary><b>Verificação automática interrompida em '+(sem.length>1?sem.length+' fontes':'1 fonte')+'.</b> Nenhuma alteração foi encontrada; o site do governo está recusando o acesso do robô.</summary><ul>'+sem.map(item).join('')+'</ul><p class="small">Os dados do app não mudam por isso. Enquanto o acesso automático não volta, essa fonte é conferida na revisão semanal da legislação. O aviso some sozinho quando o site voltar a responder.</p></details>';
   el.innerHTML=h;
 }
+(function(){ const v=document.getElementById('versao'); if(v) v.textContent='Caracterizador Pericial, '+versaoTxt()+'.'; })();
 (function(){
   const c=document.getElementById('conferencia'); if(!c||!FONTES_OK.length) return;
   const ds=FONTES_OK.map(f=>f.conferido).filter(Boolean).sort();
