@@ -150,6 +150,27 @@ const DICAS={
   vdv:'<b>VDVR</b>: valor da dose de vibração resultante, em m/s¹·⁷⁵ (só para corpo inteiro).',
   conc:'<b>Concentração</b> e <b>LT</b>: na mesma unidade do laudo (ppm ou mg/m³).'
 };
+DICAS.tef='<b>TE</b> (temperatura efetiva): índice do Decreto 53.831/64 (código 1.1.1) para períodos até 05/03/1997. Combina temperatura do ar, umidade e velocidade do ar; não é o IBUTG nem a temperatura de bulbo seco. Use a calculadora abaixo se tiver as leituras.';
+/* calculadora de TE e de IBUTG a partir das leituras (dentro dos campos de calor) */
+function calcCalorRes(d){
+  const r=temperaturaEfetiva(d.ltbs, d.ltbu, d.lv, d.ltg), ib=ibutgDe(d.ltbn, d.ltg, d.ltbs, !!d.lsolar);
+  const rTbn=(num(d.ltbu)===null&&num(d.ltbn)!==null)?temperaturaEfetiva(d.ltbs, d.ltbn, d.lv, d.ltg):null;
+  const f=v=>v==null?'—':(Math.round(v*10)/10).toFixed(1).replace('.',',');
+  let h='';
+  if(r) h+='<p><b>TE '+f(r.te)+' °C</b>'+(r.tec!=null?' · TE corrigida pelo globo (TEC) '+f(r.tec)+' °C':'')+' · UR '+Math.round(r.ur)+'%</p>';
+  else if(rTbn) h+='<p><b>TE aproximada '+f(rTbn.te)+' °C</b>'+(rTbn.tec!=null?' · TEC '+f(rTbn.tec)+' °C':'')+'</p><p class="note warn">Calculada com o bulbo úmido natural (tbn) do IBUTG no lugar do bulbo úmido do psicrômetro: o tbn costuma ser mais alto, o que eleva a TE. Use como aproximação e informe isso no laudo.</p>';
+  if(ib!=null) h+='<p><b>IBUTG '+f(ib)+' °C</b> '+(d.lsolar?'(com carga solar: 0,7 tbn + 0,1 tbs + 0,2 tg)':'(sem carga solar: 0,7 tbn + 0,3 tg)')+'</p>';
+  const te=r?r.te:(rTbn?rTbn.te:null);
+  if(te!=null||ib!=null) h+='<div class="btns">'+(te!=null?'<button type="button" class="ghost sm" data-usarcalor="tef" data-v="'+(Math.round(te*10)/10)+'">Usar TE '+f(te)+' °C</button>':'')+(ib!=null?'<button type="button" class="ghost sm" data-usarcalor="ibutg" data-v="'+(Math.round(ib*10)/10)+'">Usar IBUTG '+f(ib)+' °C</button>':'')+'</div>';
+  return h||'<p class="small muted">Preencha tbs e tbu (psicrômetro) para a TE; tbn e tg (e tbs, com carga solar) para o IBUTG.</p>';
+}
+function calcCalorHtml(i,d){ const o=Object.keys(d).some(k=>/^l(tbs|tbu|tbn|tg|v)$/.test(k)&&d[k]!=='');
+  return '<details class="calccalor wide2"'+(o?' open':'')+'><summary>Calcular TE ou IBUTG a partir das leituras (tbs, tbu, tbn, tg, velocidade do ar)</summary><div class="fields">'+
+   fld(i,'d.ltbs','Bulbo seco tbs (°C)',d.ltbs,'number','step="0.1"')+fld(i,'d.ltbu','Bulbo úmido do psicrômetro tbu (°C)',d.ltbu,'number','step="0.1"')+fld(i,'d.lv','Velocidade do ar (m/s)',d.lv,'number','step="0.1"')+
+   fld(i,'d.ltg','Globo tg (°C)',d.ltg,'number','step="0.1"')+fld(i,'d.ltbn','Bulbo úmido natural tbn (°C)',d.ltbn,'number','step="0.1"')+cb(i,'d.lsolar','Ambiente externo com carga solar',d.lsolar)+
+   '</div><div class="calcres" id="calcalor-'+i+'" aria-live="polite">'+calcCalorRes(d)+'</div>'+
+   '<p class="fine">TE pela aproximação analítica do nomograma de Houghten e Yaglou (escala normal; Missenard modificada), com umidade pelo psicrômetro aspirado. Diferença típica de até 1 °C em relação à leitura no nomograma: perto de 28 °C, confira na carta de temperatura efetiva. Sem velocidade do ar, considera 0,1 m/s (ar parado).</p></details>';
+}
 const dicas=(...k)=>'<p class="fine dicas">'+k.map(x=>DICAS[x]).filter(Boolean).join(' ')+'</p>';
 function campos(row,i){
   const a=agById(row.agente), d=row.d||{};
@@ -168,11 +189,11 @@ function campos(row,i){
       }
       h+='</div>';
       return h+dicas('te', mr==='lavg'?'lavg':mr==='dose'?'dose':'nps', mr==='lavg'?'ne3':'', d.epiu?'nrr':''); }
-    case 'calor': return fld(i,'d.ibutg','IBUTG ou TE (°C)',d.ibutg,'number','step="0.1"')+sel(i,'d.fonte','Fonte de calor',d.fonte||'artificial',[['artificial','Fonte artificial'],['fechado','Ambiente fechado sem fonte artificial'],['ceu','Céu aberto, só carga solar']])+sel(i,'d.ativ','Atividade (Anexo 3 original)',d.ativ||'moderada',[['leve','Leve'],['moderada','Moderada'],['pesada','Pesada']])+sel(i,'d.regime','Regime de trabalho (Anexo 3 original)',d.regime||'cont',Object.entries(Q1_ORIG).map(([k,v])=>[k,'Quadro 1 · '+v.rot]).concat([['q2','Quadro 2 · descanso em outro local (kcal/h)']]))+(d.regime==='q2'?fld(i,'d.mk','M média ponderada (kcal/h) · Quadro 2',d.mk,'number'):'')+fld(i,'d.m','M (W) · a partir de 11/12/2019',d.m,'number','step="1"')+fld(i,'d.av','Ajuste de vestimenta (°C, NHO-06) · a partir de 2004',d.av,'number')+cb(i,'d.caldeira','Alimentação de caldeira a carvão ou lenha (até 1997)',d.caldeira)+dicas('ibutg','m');
-    case 'vibracao': return sel(i,'d.tipo','Tipo',d.tipo||'vci',[['vci','Corpo inteiro (VCI)'],['vmb','Mãos e braços (VMB)']])+fld(i,'d.aren','aren (m/s²)',d.aren,'number','step="0.01"')+(d.tipo==='vmb'?'':fld(i,'d.vdv','VDVR (m/s¹·⁷⁵)',d.vdv,'number','step="0.1"'))+sel(i,'d.iso','Referência ISO (1997–2014)',d.tipo==='vmb'?'iso5349':(d.iso||'iso97'),ISO_VIB.filter(x=>d.tipo==='vmb'?x.tipo==='vmb':x.tipo!=='vmb').map(x=>[x.id,x.rot]))+cb(i,'d.martelete','Perfuratriz ou martelete pneumático',d.martelete)+dicas('aren', d.tipo==='vmb'?'':'vdv');
+    case 'calor': return fld(i,'d.tef','TE (°C) · até 05/03/1997',d.tef,'number','step="0.1"')+fld(i,'d.ibutg','IBUTG (°C) · a partir de 06/03/1997',d.ibutg,'number','step="0.1"')+sel(i,'d.fonte','Fonte de calor',d.fonte||'artificial',[['artificial','Fonte artificial'],['fechado','Ambiente fechado sem fonte artificial'],['ceu','Céu aberto, só carga solar']])+sel(i,'d.ativ','Atividade (Anexo 3 original)',d.ativ||'moderada',[['leve','Leve'],['moderada','Moderada'],['pesada','Pesada']])+sel(i,'d.regime','Regime de trabalho (Anexo 3 original)',d.regime||'cont',Object.entries(Q1_ORIG).map(([k,v])=>[k,'Quadro 1 · '+v.rot]).concat([['q2','Quadro 2 · descanso em outro local (kcal/h)']]))+(d.regime==='q2'?fld(i,'d.mk','M média ponderada (kcal/h) · Quadro 2',d.mk,'number'):'')+fld(i,'d.m','M (W) · a partir de 11/12/2019',d.m,'number','step="1"')+fld(i,'d.av','Ajuste de vestimenta (°C, NHO-06) · a partir de 2004',d.av,'number')+cb(i,'d.caldeira','Alimentação de caldeira a carvão ou lenha (até 1997)',d.caldeira)+calcCalorHtml(i,d)+dicas('tef','ibutg','m');
+    case 'vibracao': return sel(i,'d.tipo','Tipo',d.tipo||'vci',[['vci','Corpo inteiro (VCI)'],['vmb','Mãos e braços (VMB)']])+fld(i,'d.aren','aren (m/s²)',d.aren,'number','step="0.01"')+(d.tipo==='vmb'?'':fld(i,'d.vdv','VDVR (m/s¹·⁷⁵)',d.vdv,'number','step="0.1"'))+sel(i,'d.iso','Referência ISO (1997–2014)',d.tipo==='vmb'?'iso5349':(d.iso||'iso97'),ISO_VIB.filter(x=>d.tipo==='vmb'?x.tipo==='vmb':x.tipo!=='vmb').map(x=>[x.id,x.rot]))+cb(i,'d.martelete','Perfuratriz ou martelete pneumático',d.martelete)+fld(i,'d.gpm','Golpes por minuto (máquina a ar comprimido) · até 05/03/1997',d.gpm,'number','step="1"')+dicas('aren', d.tipo==='vmb'?'':'vdv');
     case 'radion': return cb(i,'d.cond','Atividade descrita (2.0.3 / 1.1.3)',d.cond)+sel(i,'d.lt','Acima do LT do Anexo 5?',d.lt||'',[['','Não informado'],['sim','Sim'],['nao','Não']]);
     case 'eletricidade': return cb(i,'d.cond','Exposição permanente acima de 250 V',d.cond);
-    case 'ate97': case 'quali': return cb(i,'d.cond','Condição ou atividade descrita no decreto',d.cond);
+    case 'ate97': case 'quali': return cb(i,'d.cond',a.id==='frio'?'Câmara frigorífica ou fabricação de gelo (Decreto 83.080/79)':'Condição ou atividade descrita no decreto',d.cond)+(a.id==='frio'?fld(i,'d.tfrio','Temperatura do local (°C) · Decreto 53.831/64: inferior a 12 °C',d.tfrio,'number','step="0.1"'):'');
     case 'categoria': return cb(i,'d.cond','Atividade ou grupo profissional listado',d.cond)+fld(i,'d.cod','Código (ex.: 2.4.4)',d.cod,'text');
     case 'quimico': { const modos=[['qual','Qualitativo (Anexo 13/13-A)'],['quant','Quantitativo (Anexos 11/12)']]; if(a.linach) modos.push(['linach','Cancerígeno LINACH Grupo 1']);
       return sel(i,'d.modo','Forma de avaliação',d.modo||a.modo,modos)+cb(i,'d.cond','Exposição nas operações/atividades descritas',d.cond)+(row.epi&&a.linach&&(d.modo||a.modo)!=='linach'?'<p class="note warn dicas">Agente com cancerígeno do Grupo 1 da LINACH: a partir de 08/10/2014 o EPI não afasta a especialidade (Decreto 8.123/2013; IN 128/2022). Para aplicar essa regra, escolha "Cancerígeno LINACH Grupo 1" em Forma de avaliação.</p>':'')+(((d.modo||a.modo)==='quant'||((d.modo||a.modo)==='linach'&&a.modo==='quant'))?fld(i,'d.conc','Concentração (ppm ou mg/m³)',d.conc,'number','step="any"')+fld(i,'d.lt','LT (mesma unidade)',d.lt,'number','step="any"')+dicas('conc'):''); }
@@ -972,7 +993,7 @@ window.addEventListener('hashchange', ()=>{ if(!route()) window.scrollTo(0,0); }
 (()=>{ let ult=0; window.addEventListener('scroll', ()=>{ const y=window.scrollY, hd=document.querySelector('header.band'); if(!hd) return; if(window.innerWidth>700){ hd.classList.remove('esconde'); ult=y; return; } if(y>ult+6&&y>160&&!hd.contains(document.activeElement)) hd.classList.add('esconde'); else if(y<ult-6||y<80) hd.classList.remove('esconde'); ult=y; }, {passive:true}); })();
 
 function setPath(obj, path, val){ const ps=path.split('.'); let o=obj; for(let k=0;k<ps.length-1;k++){ o[ps[k]]=o[ps[k]]||{}; o=o[ps[k]]; } o[ps[ps.length-1]]=val; }
-function refreshCaso(i){ if(i==='s'){ const el=$('#res-s'); if(el) el.innerHTML=resTable(simRow()); return; } const el=$('#res-'+i); if(el) el.innerHTML=resTable(S.caso.rows[i]); const tb=$('#totbar'); if(tb) tb.innerHTML=totBar(); const r=S.caso.rows[i], art=document.querySelector('.row[data-i="'+i+'"] .rtt'); if(art) art.innerHTML='<b>'+esc(r.funcao||'Função')+'</b><span>'+esc(r.empresa||'Empresa')+'</span>'; }
+function refreshCaso(i){ const rw=i==='s'?simRow():S.caso.rows[i], cc=document.getElementById('calcalor-'+i); if(cc&&rw) cc.innerHTML=calcCalorRes(rw.d||{}); if(i==='s'){ const el=$('#res-s'); if(el) el.innerHTML=resTable(simRow()); return; } const el=$('#res-'+i); if(el) el.innerHTML=resTable(S.caso.rows[i]); const tb=$('#totbar'); if(tb) tb.innerHTML=totBar(); const r=S.caso.rows[i], art=document.querySelector('.row[data-i="'+i+'"] .rtt'); if(art) art.innerHTML='<b>'+esc(r.funcao||'Função')+'</b><span>'+esc(r.empresa||'Empresa')+'</span>'; }
 let CARET=null;
 function refocus(id){ const el=document.getElementById(id); if(!el) return; el.focus(); try{ if(el.type==='text'||el.type==='search'){ const L=el.value.length, p=(CARET===null||CARET>L)?L:CARET; el.setSelectionRange(p,p); } }catch(e){} CARET=null; }
 
@@ -1021,6 +1042,7 @@ document.addEventListener('click', ev=>{
   if(b.dataset.rstep){ S.rstep=b.dataset.rstep; render(); const r=$('.rs'); if(r) r.scrollIntoView({block:'start'}); return; }
   if(b.dataset.rckclr){ S.rck={}; render(); return; }
   if(b.dataset.insclr){ S.ins[b.dataset.insclr]=''; render(); const f=document.querySelector('#pinsal input[type=radio]'); if(f) f.focus(); return; }
+  if(b.dataset.usarcalor){ const box=b.closest('[id^="calcalor-"]'), k=box.id.slice(9), row=k==='s'?simRow():S.caso.rows[+k]; row.d=row.d||{}; row.d[b.dataset.usarcalor]=String(b.dataset.v); if(k!=='s') save(); render(); const el=document.getElementById('r'+k+'-d-'+b.dataset.usarcalor); if(el){ el.focus(); } avisar((b.dataset.usarcalor==='tef'?'TE':'IBUTG')+' '+String(b.dataset.v).replace('.',',')+' °C aplicado ao período.'); return; }
   if(b.dataset.relink){ const row=simRow(); row.manual=false; uSync(uCalc()); render(); const f=document.getElementById('rs-d-lavg'); if(f) f.focus(); return; }
   if(b.dataset.useg){ uState()[b.dataset.useg]=b.dataset.v; render(); const f=document.querySelector('[data-useg="'+b.dataset.useg+'"][data-v="'+b.dataset.v+'"]'); if(f) f.focus(); return; }
   if(b.dataset.ursr){ S.u=null; S.li=null; render(); return; }
@@ -1587,6 +1609,10 @@ const REGRAS_CAMPO=[
   [/aren/i,0,30,'m/s²','Ex.: 0,9'],
   [/VDV/i,0,60,'m/s¹·⁷⁵','Ex.: 17,5'],
   [/R\$/,0,1e7,'R$','Ex.: 1518,00'],
+  [/Temperatura do local/i,-60,45,'°C','Ex.: 8'],
+  [/Golpes por minuto/i,1,10000,'golpes/min','Ex.: 1500'],
+  [/Velocidade do ar/i,0,30,'m/s','Ex.: 0,5'],
+  [/Bulbo|Globo/i,-20,120,'°C','Ex.: 31,2'],
   [/Dose/i,0,10000,'%','Ex.: 120'],
   [/NRR/i,0,45,'dB','Ex.: 15'],
   [/kcal\/h/i,80,800,'kcal/h','Ex.: 250'],

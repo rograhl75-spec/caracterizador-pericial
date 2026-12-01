@@ -7,7 +7,7 @@ const LIB = {
    "Trabalhos de tratamento térmico ou em ambientes excessivamente quentes - Forneiros, Foguistas, Fundidores, Forjadores, Calandristas, operadores de cabines cinematográficas e outros.",
    "Insalubre",
    "25 anos",
-   "Jornada normal em locais com TE acima de 28ºC (bulbo seco). Artigos 165, 187 e 234, da CLT. Portaria Ministerial 30 de 7-2-58 e 262, de 6-8-62."
+   "Jornada normal em locais com TE acima de 28º. Artigos 165, 187 e 234, da CLT. Port. Ministeriais 30 de 7.2.58 e 262 de 6.8.62."
   ],
   [
    "1.1.2",

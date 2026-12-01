@@ -185,3 +185,29 @@ test('totais: períodos sobrepostos contam uma vez', () => {
   const parcial = X.totais({ sexo: 'H', rows: [row('ruido', '1990-01-01', '1995-12-31', { lavg: 90, te: 480 }), row('ruido', '1994-01-01', '1996-12-31', { lavg: 90, te: 480 })] });
   assert.equal(parcial.perito.dias, X.totais({ sexo: 'H', rows: [row('ruido', '1990-01-01', '1996-12-31', { lavg: 90, te: 480 })] }).perito.dias);
 });
+
+test('calor: IBUTG a partir das leituras e temperatura efetiva', () => {
+  assert.equal(Math.round(X.ibutgDe(25, 40) * 10) / 10, 29.5);            /* 0,7·25 + 0,3·40 */
+  assert.equal(Math.round(X.ibutgDe(25, 40, 32, true) * 10) / 10, 28.7);  /* 0,7·25 + 0,1·32 + 0,2·40 */
+  assert.equal(Math.round(X.urPsicrometro(30, 21.5)), 47);
+  const sat = X.temperaturaEfetiva(30, 30, 0.1);                           /* ar saturado e parado: TE ≈ tbs */
+  assert.ok(Math.abs(sat.te - 30) < 0.5, String(sat.te));
+  const t = X.temperaturaEfetiva(30, 21.5, 0.1);                           /* carta: ≈ 26 °C */
+  assert.ok(t.te > 25.5 && t.te < 27, String(t.te));
+  const vento = X.temperaturaEfetiva(30, 21.5, 2);
+  assert.ok(vento.te < t.te, 'vento reduz a TE');
+  const g = X.temperaturaEfetiva(32, 26, 0.2, 40);
+  assert.ok(g.tec > g.te, 'globo mais quente aumenta a TEC');
+  assert.equal(X.temperaturaEfetiva(30, 31, 0.1), null);                   /* tbu > tbs: leitura inválida */
+});
+
+test('até 05/03/1997: TE no calor, frio < 12 °C e vibração > 120 golpes/min', () => {
+  const calorTE = X.periodo('calor', '1990-01-01', '1996-12-31', { tef: 28.4, ibutg: 27, fonte: 'artificial' });
+  assert.equal(calorTE[0].perito.st, 'E'); assert.match(calorTE[0].perito.txt, /^TE 28,4/);
+  const calorIb = X.periodo('calor', '1990-01-01', '1996-12-31', { ibutg: 29, fonte: 'artificial' });
+  assert.equal(calorIb[0].perito.st, 'E'); assert.match(calorIb[0].perito.txt, /IBUTG foi usado como referência/);
+  assert.equal(X.periodo('frio', '1990-01-01', '1996-12-31', { tfrio: 8 })[0].perito.st, 'E');
+  assert.equal(X.periodo('frio', '1990-01-01', '1996-12-31', { tfrio: 15 })[0].perito.st, 'N');
+  assert.equal(X.periodo('vibracao', '1990-01-01', '1996-12-31', { gpm: 1500 })[0].perito.st, 'E');
+  assert.equal(X.periodo('vibracao', '1990-01-01', '1996-12-31', { gpm: 100 })[0].perito.st, 'N');
+});
