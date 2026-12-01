@@ -40,9 +40,24 @@ function split(ini, fim, cuts){
   return out;
 }
 const R = (st, txt) => ({st, txt});
+/* ---------- Calor: IBUTG a partir das leituras e temperatura efetiva (TE) ---------- */
+/* IBUTG (NR-15, Anexo 3; NHO-06): sem carga solar 0,7 tbn + 0,3 tg; com carga solar 0,7 tbn + 0,1 tbs + 0,2 tg */
+function ibutgDe(tbn, tg, tbs, solar){ tbn=num(tbn); tg=num(tg); tbs=num(tbs); if(tbn===null||tg===null) return null; if(solar){ if(tbs===null) return null; return 0.7*tbn+0.1*tbs+0.2*tg; } return 0.7*tbn+0.3*tg; }
+/* pressão de vapor de saturação (kPa), fórmula de Tetens */
+const esat = t => 0.6108*Math.exp(17.27*t/(t+237.3));
+/* umidade relativa (%) pelo psicrômetro: e = es(tbu) − A·P·(tbs − tbu); A = 0,000662/°C (psicrômetro aspirado), P = 101,325 kPa */
+function urPsicrometro(tbs, tbu, A){ tbs=num(tbs); tbu=num(tbu); if(tbs===null||tbu===null||tbu>tbs) return null; const e=esat(tbu)-(A||0.000662)*101.325*(tbs-tbu); return Math.max(0,Math.min(100,100*e/esat(tbs))); }
+/* temperatura efetiva (escala normal, pessoa vestida): aproximação analítica do nomograma de Houghten e Yaglou
+   (Missenard modificada por Gregorczuk/Hentschel): TE = 37 − (37 − t)/(0,68 − 0,0014·UR + 1/(1,76 + 1,4·v^0,75)) − 0,29·t·(1 − UR/100).
+   Com t = tg e a mesma pressão de vapor, dá a temperatura efetiva corrigida (TEC), que considera o calor radiante. */
+function teFormula(t, ur, v){ v=Math.max(0.1, num(v)??0.1); return 37-(37-t)/(0.68-0.0014*ur+1/(1.76+1.4*Math.pow(v,0.75)))-0.29*t*(1-ur/100); }
+function temperaturaEfetiva(tbs, tbu, v, tg){ tbs=num(tbs); tbu=num(tbu); tg=num(tg); const ur=urPsicrometro(tbs,tbu); if(ur===null) return null;
+  const te=teFormula(tbs,ur,v); let tec=null, urg=null;
+  if(tg!==null&&tg>=tbs){ const e=esat(tbs)*ur/100; urg=Math.max(0,Math.min(100,100*e/esat(tg))); tec=teFormula(tg,urg,v); }
+  return {ur, te, tec, urg}; }
 const LEI_3807='1960-08-26', DEC_53831='1964-03-25';
 /* faixas físicas usuais dos dados de exposição (fora delas o trecho fica em "Dados insuficientes") */
-const FAIXAS_D={lavg:[30,140,'dB(A)','Lavg'], ne3:[30,140,'dB(A)','NE'], ibutg:[0,60,'°C','IBUTG'], m:[60,1000,'W','M'], te:[1,1440,'min','Jornada'], aren:[0,30,'m/s²','aren'], vdv:[0,60,'m/s¹·⁷⁵','VDVR']};
+const FAIXAS_D={lavg:[30,140,'dB(A)','Lavg'], ne3:[30,140,'dB(A)','NE'], ibutg:[0,60,'°C','IBUTG'], tef:[0,60,'°C','TE'], m:[60,1000,'W','M'], te:[1,1440,'min','Jornada'], aren:[0,30,'m/s²','aren'], vdv:[0,60,'m/s¹·⁷⁵','VDVR']};
 
 function aplicaEPI(res, row, seg, opts={}){
   if(!row.epi || seg[1] < EPI_INICIO) return res;
@@ -140,9 +155,10 @@ function avaliar(row, agent){
       const t = t0===null?null:r1(t0);
       if(ate97){ base='Dec. 53.831/64 (TE > 28 °C) · 83.080/79';
         if(d.caldeira){ p=i=R('E','Atividade do Decreto 83.080/79: caldeiras a carvão ou lenha (1.1.1) ou Anexo II, códigos 2.5.1, 2.5.2 e 2.5.5 (qualitativo).'); }
-        else if(t===null){ p=i=R('I','Informe a temperatura (TE ou IBUTG).'); }
-        else if(fonte!=='artificial'){ p=i=R('N','O código 1.1.1 exige calor de fonte artificial.'); }
-        else { p=R(t>28?'E':'N', f1(t)+' °C'+(t>28?' > ':' ≤ ')+'28 °C, fonte artificial.'); i=R(p.st,p.txt); }
+        else { const teI=num(d.tef), v97=teI!==null?r1(teI):t, rot=teI!==null?'TE ':'IBUTG ', obs=teI!==null?'':' O decreto fala em temperatura efetiva (TE); o IBUTG foi usado como referência — informe a TE se tiver as leituras.';
+          if(v97===null){ p=i=R('I','Informe a temperatura efetiva (TE) do período.'); }
+          else if(fonte!=='artificial'){ p=i=R('N','O código 1.1.1 exige calor de fonte artificial.'); }
+          else { p=R(v97>28?'E':'N', rot+f1(v97)+' °C'+(v97>28?' > ':' ≤ ')+'28 °C, fonte artificial (Decreto 53.831/64, 1.1.1).'+obs); i=R(p.st,p.txt); } }
       }
       else if(b<='2019-12-10'){
         const tA = t===null?null:r1(t + (a>='2004-01-01'?av:0)), avTxt = (a>='2004-01-01'&&av)?' (IBUTG medido '+f1(t)+' + ajuste de vestimenta '+f1(av)+', NHO-06)':'';
@@ -173,10 +189,10 @@ function avaliar(row, agent){
       p=aplicaEPI(p,row,seg); i=aplicaEPI(i,row,seg);
     }
     else if(e==='vibracao'){
-      const ar=num(d.aren), vdv=num(d.vdv), tipo=d.tipo||'vci', mart=!!d.martelete;
+      const ar=num(d.aren), vdv=num(d.vdv), tipo=d.tipo||'vci', gpm=num(d.gpm), mart=!!d.martelete||(gpm!==null&&gpm>120);
       const ref = ISO_VIB.find(x=>x.id===(d.iso||'iso97')) || ISO_VIB[0];
       if(ate97){ base='Dec. 53.831/64 (1.1.5) · 83.080/79 (1.1.4)';
-        p=i=R(mart?'E':'N', mart?'Perfuratrizes ou marteletes pneumáticos.':'Atividade não descrita nos códigos de trepidação.'); }
+        p=i=R(mart?'E':'N', gpm!==null?('Máquina a ar comprimido com '+String(gpm).replace('.',',')+' golpes/min'+(gpm>120?' > 120 (Decreto 53.831/64, 1.1.5).':' ≤ 120.')+(d.martelete&&gpm<=120?' Perfuratriz ou martelete pneumático (Decreto 83.080/79, 1.1.4).':'')):(mart?'Perfuratrizes ou marteletes pneumáticos.':'Atividade não descrita nos códigos de trepidação.')); }
       else if(b<='2014-08-12'){ base='Dec. 2.172/97 · 3.048/99 (2.0.2) · ISO';
         let ac=null, txt='';
         if(tipo==='vci' && ref.v!==null && (ar!==null||vdv!==null)){ const aA = ar!==null&&ar>ref.v, aV = vdv!==null&&ref.vdv!==null&&vdv>ref.vdv; ac=aA||aV; const ps=[]; if(ar!==null) ps.push('aren '+brn0(ar)+(aA?' > ':' ≤ ')+brn0(ref.v)+' m/s²'); if(vdv!==null&&ref.vdv!==null) ps.push('VDV '+brn0(vdv)+(aV?' > ':' ≤ ')+brn0(ref.vdv)+' m/s¹·⁷⁵'); txt=ps.join('; ')+' ('+ref.rot.split(' — ')[0]+').'; }
@@ -207,8 +223,9 @@ function avaliar(row, agent){
         p=R(v?'C':'N', v?'Só pela via judicial (STJ, Tema 534); ver STF, Tema 1209.':'Sem exposição acima de 250 V.'); i=R('N','A IN só admite até 05/03/1997.'); }
     }
     else if(e==='ate97'){
-      const v=!!d.cond;
-      if(ate97){ base='Dec. 53.831/64 '+agent.c53.join(', '); p=i=R(v?'E':'N', v?'Condição descrita no decreto.':'Condição não descrita.'); }
+      const tf=agent.id==='frio'?num(d.tfrio):null;
+      const v=!!d.cond || (tf!==null&&tf<12);
+      if(ate97){ base='Dec. 53.831/64 '+agent.c53.join(', '); p=i=R(v?'E':'N', tf!==null?('Temperatura '+f1(tf)+' °C'+(tf<12?' < 12 °C (Decreto 53.831/64, 1.1.2).':' ≥ 12 °C.')+(d.cond&&tf>=12?' Atividade descrita (câmara frigorífica ou fabricação de gelo, Decreto 83.080/79).':'')):(v?'Condição descrita no decreto.':'Condição não descrita.')); }
       else { base='Não arrolado no Anexo IV'; p=R(v?'C':'N', v?'Só pela via judicial (rol exemplificativo, STJ Tema 534).':'Condição não descrita.'); i=R('N','A IN só admite até 05/03/1997.'); }
     }
     else if(e==='quali'){
