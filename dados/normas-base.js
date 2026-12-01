@@ -68,7 +68,7 @@ const AGENTS = [
  perito:[
   'Aplica-se o Decreto 3.048/99, código 2.0.4: calor acima dos limites de tolerância da NR-15. O Decreto prevalece sobre a IN do INSS, que é mais restritiva (hierarquia normativa).',
   'De 06/03/1997 a 10/12/2019: LT do Anexo 3 original (Quadro 1 por tipo de atividade e regime de descanso no próprio local; Quadro 2 por taxa metabólica em kcal/h quando o descanso é em outro local), sem exigir fonte artificial. O Anexo 3 original abrangia ambientes externos com carga solar.',
-  'A partir de 11/12/2019: LT do Quadro 1 do novo Anexo 3, em função de M (W). O próprio Anexo 3 não se aplica a céu aberto sem fonte artificial (item 1.1.1); a ferramenta marca esse caso como controverso.',
+  'A partir de 11/12/2019: LT do Quadro 1 do novo Anexo 3, em função de M (W). O próprio Anexo 3 não se aplica a céu aberto sem fonte artificial (item 1.1.1); a ferramenta marca esse caso como não enquadrado.',
   'Havendo enquadramento, o PPP recebe o código GFIP 04.'],
  inss:[
   'IN 128/2022, art. 293 (red. IN 141/2022): exige fonte artificial de calor.',

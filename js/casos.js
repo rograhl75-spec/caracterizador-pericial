@@ -14,7 +14,7 @@ var CASOS_ENQ = [
  {grupo:'Calor', desc:'TE 27,0 °C, fonte artificial, 1990 a 1996', ag:'calor', ini:'1990-01-01', fim:'1996-12-31', d:{tef:27, fonte:'artificial'}, esperado:'N/N', por:'TE até 28 °C não enquadra.'},
  {grupo:'Calor', desc:'IBUTG 27,5 °C, trabalho contínuo moderado, 2005', ag:'calor', ini:'2005-01-01', fim:'2005-12-31', d:{ibutg:27.5, regime:'cont', ativ:'moderada', fonte:'artificial'}, esperado:'E/E', por:'Anexo 3 original, Quadro 1: limite de 26,7 °C para atividade moderada contínua.'},
  {grupo:'Calor', desc:'IBUTG 29,0 °C, M = 300 W, 2021', ag:'calor', ini:'2021-01-01', fim:'2021-12-31', d:{ibutg:29, m:300, fonte:'artificial'}, esperado:'E/E', por:'Anexo 3 (Portaria 1.359/2019), Quadro 1: M = 300 W, limite de 28,2 °C.'},
- {grupo:'Frio', desc:'Temperatura do local 8 °C, 1990 a 1996', ag:'frio', ini:'1990-01-01', fim:'1996-12-31', d:{tfrio:8}, esperado:'E/E', por:'Até 05/03/1997: temperatura inferior a 12 °C (Decreto 53.831/64, 1.1.2).'},
+ {grupo:'Frio', desc:'Temperatura do local 8 °C, 1990 a 1996', ag:'frio', ini:'1990-01-01', fim:'1996-12-31', d:{tfrio:8, fart:true}, esperado:'E/E', por:'Até 05/03/1997: temperatura inferior a 12 °C, de fonte artificial (Decreto 53.831/64, 1.1.2).'},
  {grupo:'Vibração', desc:'Máquina a ar comprimido com 1.500 golpes/min, 1990 a 1996', ag:'vibracao', ini:'1990-01-01', fim:'1996-12-31', d:{gpm:1500}, esperado:'E/E', por:'Até 05/03/1997: acima de 120 golpes por minuto (Decreto 53.831/64, 1.1.5).'},
  {grupo:'Vibração', desc:'Corpo inteiro, aren 1,2 m/s², 2015', ag:'vibracao', ini:'2015-01-01', fim:'2015-12-31', d:{tipo:'vci', aren:1.2}, esperado:'E/E', por:'Anexo 8 da NR-15 (desde 13/08/2014): limite de aren 1,1 m/s².'},
  {grupo:'Vibração', desc:'Corpo inteiro, aren 1,0 m/s², 2015', ag:'vibracao', ini:'2015-01-01', fim:'2015-12-31', d:{tipo:'vci', aren:1.0}, esperado:'N/N', por:'aren até 1,1 m/s² não enquadra.'}
@@ -24,6 +24,7 @@ var CASOS_FORM = [
  {grupo:'Calor', desc:'IBUTG sem carga solar: tbn 25 °C, tg 40 °C', f:'ibutg', args:[25,40], esperado:29.5, tol:0.05, por:'IBUTG = 0,7 tbn + 0,3 tg (NR-15, Anexo 3; NHO-06).'},
  {grupo:'Calor', desc:'IBUTG com carga solar: tbn 25 °C, tg 40 °C, tbs 32 °C', f:'ibutg', args:[25,40,32,true], esperado:28.7, tol:0.05, por:'IBUTG = 0,7 tbn + 0,1 tbs + 0,2 tg.'},
  {grupo:'Calor', desc:'Umidade relativa pelo psicrômetro: tbs 30 °C, tbu 21,5 °C', f:'ur', args:[30,21.5], esperado:47, tol:1, por:'Equação do psicrômetro aspirado com a pressão de vapor de Tetens.'},
+ {grupo:'Calor', desc:'Temperatura efetiva com ar saturado e parado: tbs = tbu = 25 °C', f:'te', args:[25,25,0.1], esperado:25.0, tol:0.5, por:'Por definição, com ar saturado e parado a TE é igual à temperatura do ar; a fórmula aproxima o nomograma (diferença de até cerca de 0,5 °C).'},
  {grupo:'Calor', desc:'Temperatura efetiva: tbs 30 °C, tbu 21,5 °C, ar parado', f:'te', args:[30,21.5,0.1], esperado:26.1, tol:0.5, por:'TE pela fórmula de Missenard modificada (aproximação do nomograma; diferença típica de até 1 °C).'},
  {grupo:'Ruído', desc:'NEN de Lavg 88 dB(A) em jornada de 240 min (q = 5)', f:'nen5', args:[88,240], esperado:83.0, tol:0.05, por:'NEN = Lavg + 16,61 · log(Te/480).'},
  {grupo:'Ruído', desc:'Lavg de dose 200% em 480 min (q = 5)', f:'lavgDose', args:[200,480], esperado:90.0, tol:0.05, por:'Lavg = 85 + 16,61 · log(D/100 · 480/Tm).'}
