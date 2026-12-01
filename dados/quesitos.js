@@ -19,7 +19,7 @@ var QUESITOS = {
           'A fonte de calor era artificial? Qual a taxa metabólica da atividade e o regime de trabalho e descanso?',
           'O valor supera o limite do Anexo 3 da NR-15 na redação vigente no período (Quadros originais até 10/12/2019 ou Portaria 1.359/2019)?'],
   vibracao: ['A vibração era de corpo inteiro ou de mãos e braços? Quais os valores de aren e VDVR e a metodologia (NHO-09 ou NHO-10)?',
-             'Os valores superam o Anexo 8 da NR-15 (a partir de 13/08/2014) ou a referência ISO 2631 no período anterior? Até 05/03/1997, havia martelete ou máquina a ar comprimido acima de 120 golpes por minuto?'],
+             'Os valores superam o Anexo 8 da NR-15 (a partir de 13/08/2014) ou as referências ISO 2631 (corpo inteiro) e ISO/DIS 5349 (mãos e braços) no período de 06/03/1997 a 12/08/2014? Até 05/03/1997, havia martelete ou máquina a ar comprimido acima de 120 golpes por minuto?'],
   quimico: ['Quais os agentes químicos e em que forma (poeira, fumo, névoa, vapor, gás)? Constam do Anexo IV do Decreto 3.048/99?',
             'A avaliação do agente é qualitativa ou quantitativa? Se quantitativa, qual a concentração e o limite de tolerância (NR-15, Anexos 11 e 12)?',
             'O agente é cancerígeno do Grupo 1 da LINACH, com registro CAS? Havia medida de controle que eliminasse a nocividade a partir de 01/07/2020?'],

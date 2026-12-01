@@ -193,7 +193,7 @@ var A11_IV = {
 ],
 "111-44-4": [
 "1.0.19",
-"Grupo II (bisclorometiléter/biscloroetiléter)",
+"Grupo II (biscloroetiléter, éter dicloroetílico)",
 "01.09.004"
 ],
 "126-99-8": [

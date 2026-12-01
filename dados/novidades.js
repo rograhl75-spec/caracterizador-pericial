@@ -13,6 +13,6 @@ const NOVIDADES = [
  {data:'2026-11-21', evento:'24/03/2025', area:'trab', titulo:'TST: teses vinculantes sobre frio, inflamáveis e álcalis', resumo:'Temas 80 (frio sem intervalo térmico), 82 (motorista que só acompanha abastecimento), 87 (troca de GLP de empilhadeira) e 180 (álcalis em produtos de limpeza).', ir:'tese:tst80'},
  {data:'2026-11-21', evento:'01/06/2026', area:'trab', titulo:'Nova NR-10 em vigor a partir de 01/06/2027', resumo:'Portaria MTE 737/2026. O Anexo 4 da NR-16 ainda remete ao antigo item 10.2.8; a ficha traz a correspondência provisória.', ir:'a16:a4'},
  {data:'2026-11-21', evento:'2025', area:'ambos', titulo:'NHO-06 na 3ª edição', resumo:'A Fundacentro publicou a 3ª edição (2025); a NR-15 e a NR-09 continuam citando a 2ª (2017).', ir:'ag:calor'},
- {data:'2026-11-21', evento:'—', area:'ambos', titulo:'Base conferida com os textos oficiais', resumo:'Anexos 1, 2, 3, 8, 11, 12, 13 e 14 da NR-15, todos os anexos da NR-16, LINACH, Decretos 53.831, 83.080, 2.172 e 3.048, Lei 8.213 e IN 128 conferidos linha a linha.', ir:'lib:linach'}
+ {data:'2026-11-21', evento:'—', area:'ambos', titulo:'Base conferida com os textos oficiais', resumo:'Anexos 1, 2, 3, 8, 11, 12, 13 e 14 da NR-15, todos os anexos da NR-16, LINACH, Decretos 53.831, 83.080, 2.172 e 3.048, Lei 8.213 (arts. 57 e 58) e IN 128 (arts. 286 a 302) conferidos com os textos oficiais em 21/11/2026.', ir:'lib:linach'}
 ];
 if (typeof module !== 'undefined') module.exports = {NOVIDADES};

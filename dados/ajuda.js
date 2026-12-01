@@ -2,7 +2,7 @@
    AJUDA_TELA: chave = aba ou aba/sub-aba; cada item é uma dica curta. */
 const TUTORIAL = [
  {t:'Pesquise em tudo', d:'O campo no topo procura em agentes, substâncias da NR-15, atividades, anexos da NR-16, teses, glossário e biblioteca. Aceita sinônimos, como "toluol" ou "amianto". Atalho: tecla /.'},
- {t:'Escolha a área ou a função', d:'Em "Por função", veja o que investigar numa atividade (soldador, frentista, enfermagem…). Aposentadoria especial, Insalubridade e Periculosidade têm legislação própria. Em cada ficha você vê a regra de cada período, a nota do especialista e o critério oficial lado a lado.'},
+ {t:'Escolha a área ou a função', d:'Em "Por função", veja o que investigar numa atividade (soldador, frentista, enfermagem…). Aposentadoria especial, Insalubridade e Periculosidade têm legislação própria. Em cada ficha você vê a regra de cada período, a nota do especialista e o critério do INSS lado a lado.'},
  {t:'Consulte por data e por tese', d:'Em Aposentadoria especial → Regra na data, veja o que valia num dia específico. Em Teses, filtre pela situação (firmadas e vigentes ou em aberto) e copie a citação ou o link.'},
  {t:'Guarde e leve com você', d:'Marque como favoritos fichas, teses e anexos, com anotações. Instale o app no celular para consultar sem internet. Tudo fica salvo só no seu navegador.'}
 ];
@@ -38,7 +38,7 @@ const AJUDA_TELA = {
   'Crie vários casos em "Meus casos"; exporte para guardar ou abrir em outro computador.',
   'Cada período é dividido nos marcos legais do agente; veja o resultado em "Resultado da simulação".'],
  'aposentadoria/resultado':[
-  'Mostra o tempo especial simulado pelo critério do especialista e pelo do INSS, e os trechos em que divergem.',
+  'Mostra o tempo especial simulado pela nota do especialista e pelo critério do INSS, e os trechos em que divergem.',
   'A linha do tempo ajuda a localizar os períodos e os marcos legais.'],
  'insalubridade':[
   'Escolha o anexo da NR-15. Os anexos quantitativos têm calculadora; os qualitativos, a lista de atividades.',
@@ -59,7 +59,7 @@ const AJUDA_TELA = {
   '"Histórico das NRs" lista as portarias que alteraram a NR-01, a NR-15 e a NR-16, com o anexo ou item que cada uma alterou, segundo o texto consolidado do MTE.',
   'Em "Textos legais navegáveis", leia a Lei 8.213 (arts. 57 e 58), a IN 128, a NR-01 (GRO/PGR e definições) e os itens gerais das NR-15 e NR-16; cada artigo tem link e citação para copiar.'],
  'perfil':[
-  'Seus dados profissionais aparecem no cabeçalho e na assinatura das impressões.',
+  'Seus dados profissionais aparecem no cabeçalho e na identificação das folhas de consulta impressas.',
   'Faça backup de vez em quando: os dados ficam só neste navegador.',
   'Instale o app para usar sem internet.']
 };
