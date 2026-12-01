@@ -103,7 +103,7 @@ const AGENTS = [
  inss:['IN 128/2022, art. 300: até 05/03/1997, códigos 1.1.7 (53.831) ou 1.1.6 (83.080); depois, atividades do código 2.0.5.'],
  juris:['T:tnu337']},
 
-{id:'eletricidade', nome:'Eletricidade', grupo:'Físicos', engine:'eletricidade', tempo:25, c53:['1.1.8'], c83:[], cIV:null, sheet:'ELETRICIDADE', nr15:'— (NR-16, Anexo IV)', mx:['Q','C','C','C'],
+{id:'eletricidade', nome:'Eletricidade', grupo:'Físicos', engine:'eletricidade', tempo:25, c53:['1.1.8'], c83:[], cIV:null, sheet:'ELETRICIDADE', nr15:'— (NR-16, Anexo 4)', mx:['Q','C','C','C'],
  periodos:[
   ['até 05/03/1997','Dec. 53.831/64 (1.1.8)','Tensão superior a 250 V, em caráter permanente'],
   ['a partir de 06/03/1997','Não arrolado no Anexo IV','Somente pela via judicial, com prova técnica']],
@@ -261,7 +261,7 @@ const TESES = {
  tst87:{trib:'TST',num:'Tema 87 (IRR)',ref:'RRAg 1000840-29.2018.5.02.0471',ano:2025,area:'trab',titulo:'Troca de cilindro de GLP de empilhadeira',tese:'É devido o adicional de periculosidade ao trabalhador que abastece empilhadeiras trocando cilindros de GLP, ainda que a operação dure tempo extremamente reduzido (Pleno, 24/03/2025).'},
  tst101:{trib:'TST',num:'Tema 101 (IRR)',ref:'IncJulgRREmbRep 0000229-71.2024.5.21.0013',ano:2026,area:'trab',titulo:'Motociclistas',tese:'O art. 193, §4º, da CLT é autoaplicável: o adicional é devido a todos que trabalham com motocicleta em vias públicas. A exceção precisa estar prevista em norma do MTE e ser comprovada por laudo de médico do trabalho ou engenheiro de segurança (art. 195 da CLT; item 16.3 da NR-16); não retroage nem autoriza devolver valores já pagos; a prova cabe a quem alega a exceção. Sem modulação (Pleno, 17/04/2026; acórdão publicado em 05/2026). Pendentes: embargos de declaração da CNI no TST e a ADPF 1.337 no STF. Vale para períodos a partir de 20/06/2014 (Lei 12.997/2014, que incluiu o §4º); o Anexo 5 da NR-16 (Portaria MTE 2.021/2025) vigora desde 03/04/2026.'},
  adpf1337:{trib:'STF',num:'ADPF 1.337',ref:'—',ano:2026,area:'trab',titulo:'Motociclistas: Tema 101 e Anexo V',
-   tese:'A ABIR questiona no STF a tese do Tema 101 do TST e a Portaria MTE 2.021/2025 (Anexo V da NR-16); relator Min. André Mendonça. Sem liminar: o Tema 101 e o Anexo V seguem eficazes. Informações, AGU e PGR já se manifestaram; concluso ao relator desde 13/11/2026.'},
+   tese:'A ABIR questiona no STF a tese do Tema 101 do TST e a Portaria MTE 2.021/2025 (Anexo 5 da NR-16); relator Min. André Mendonça. Sem liminar: o Tema 101 e o Anexo 5 seguem eficazes. Informações, AGU e PGR já se manifestaram; concluso ao relator desde 13/11/2026.'},
  tst209:{trib:'TST',num:'Tema 209 (IRR)',ref:'IncJulgRREmbRep 0010322-36.2024.5.03.0097',ano:2025,area:'trab',titulo:'Hospital, função não assistencial',
    tese:'O TST vai decidir se quem trabalha em hospital em função não ligada diretamente à saúde tem direito ao adicional de insalubridade e em que condições (questão reformulada pelo relator em 31/07/2025). Afetado em 2025; suspensos os recursos de revista e embargos sobre o tema no TST; sem julgamento até 21/11/2026.'},
  irr17:{trib:'TST',num:'IRR Tema 17',ref:'IRR 239-55.2011.5.02.0319 (SBDI-1)',ano:2019,area:'trab',titulo:'Cumulação de adicionais',tese:'O art. 193, §2º, da CLT foi recepcionado pela Constituição e veda a cumulação dos adicionais de insalubridade e periculosidade, ainda que os fatos geradores sejam distintos e autônomos.'}

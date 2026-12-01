@@ -1,10 +1,10 @@
 /* ===== Interface ===== */
 /* versão do app: mude junto com VERSAO em sw.js a cada publicação (o teste confere) */
-const APP_VERSAO = {n:41, data:'2026-12-01'};
+const APP_VERSAO = {n:42, data:'2026-12-01'};
 const versaoTxt = () => 'versão '+APP_VERSAO.n+' de '+APP_VERSAO.data.split('-').reverse().join('/');
 const $ = (s,el=document)=>el.querySelector(s);
 const esc = s => String(s??'').replace(/[&<>"]/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-const ST = {E:'Especial', N:'Não especial', C:'Controverso', I:'Dados insuficientes'};
+const ST = {E:'Enquadra', N:'Não enquadra', C:'Controverso', I:'Dados insuficientes'}; /* sempre "pelos dados informados" */
 const MX = {Q:['Qualitativo','q'], L:['Limite (LT)','l'], X:['Misto','x'], N:['Não arrolado','n'], C:['Via judicial','c'], P:['Categoria','p']};
 const agById = id => AGENTS.find(a=>a.id===id);
 const brn = v => String(v).replace('.',',');
@@ -50,7 +50,7 @@ function save(){ S.caso.alterado=agora(); DB.casos[DB.ativo]=S.caso; persist(); 
 const TABS = [['inicio','Início'],['funcao','Por função'],['aposentadoria','Aposentadoria especial'],['insalubridade','Insalubridade'],['periculosidade','Periculosidade'],['teses','Teses'],['biblioteca','Biblioteca'],['perfil','Perfil e dados']];
 const AP_SUB = [['agentes','Consulta por agente','Critério, campo, metodologia, simulação e PPP'],['data','Regra na data','Linha do tempo e o que valia numa data'],['comparar','Comparar agentes','Dois ou três agentes lado a lado'],['caso','Simulação de enquadramento','Períodos de trabalho testados contra as regras'],['resultado','Resultado da simulação','Tempo especial simulado, linha do tempo e divergências']];
 
-function chip(st, short){ return '<span class="chip st-'+st+'">'+(short?st==='E'?'Especial':st==='N'?'Não':st==='C'?'Controverso':'Dados insuficientes':ST[st])+'</span>'; }
+function chip(st, short){ return '<span class="chip st-'+st+'">'+(short?st==='E'?'Enquadra':st==='N'?'Não':st==='C'?'Controverso':'Dados insuficientes':ST[st])+'</span>'; }
 
 
 /* ---------- INÍCIO (apresentação) ---------- */
@@ -586,7 +586,7 @@ function uRes(){
   const u=uState(), r=uCalc(); if(r.err) return '<p class="note">'+esc(r.err)+'</p>';
   if(r.lavg===null) return (r.over?'<div class="verdict v-c"><b>Nível acima de 115 dB(A)</b><p>Pela NHT-06 a dose não é calculada: registrar \"Situação de Emergência\" (NR-15, Anexo 1, itens 5 e 7).</p></div>':'<p class="note">Sem dose: leituras abaixo do limiar.</p>');
   const kv=(k,v,sm)=>'<div><span>'+k+'</span><b>'+v+'</b>'+(sm?'<small>'+sm+'</small>':'')+'</div>';
-  const ver=(v,lim)=>r1(v)>lim?'<span class="pill pe">Especial</span>':'<span class="pill pn">Não especial</span>';
+  const ver=(v,lim)=>r1(v)>lim?'<span class="pill pe">Enquadra</span>':'<span class="pill pn">Não enquadra</span>';
   let h=(r.over?'<div class="verdict v-c"><b>Nível acima de 115 dB(A)</b><p>NR-15, Anexo 1, itens 5 e 7: exposição não permitida sem proteção adequada.</p></div>':'')+
    '<div class="kv">'+kv('Lavg do período medido',f1(r.lavg)+' dB(A)',r.tm+' min')+kv('NE da jornada',f1(r.ne)+' dB(A)',r.te+' min')+kv('NEN (8 h, q = 5)',f1(r.nen)+' dB(A)')+kv('Dose da jornada',r.doseTxt)+'</div>'+
    '<h4 class="sub">'+(u.per==='todos'?'Se este resultado representar a exposição em…':'Período analisado e limite da época')+'</h4>'+
@@ -1174,7 +1174,7 @@ const ONDE=[
  [/^Distância/,'medição no local ou planta baixa'],
  [/^(Salário-base|Base de cálculo)/,'contracheque ou norma coletiva']];
 let ONDE_N=0;
-function marcaOnde(raiz){ if(instrOff()) return; raiz.querySelectorAll('label.f').forEach(l=>{ const sp=l.querySelector(':scope > span'); if(!sp||l.dataset.ondev) return; const t=sp.textContent.trim(), o=ONDE.find(([re])=>re.test(t)); if(!o) return; l.dataset.ondev='1'; const inp=l.querySelector('input,select,textarea'); const id='onde-'+(++ONDE_N); sp.insertAdjacentHTML('afterend','<small class="onde" id="'+id+'" aria-hidden="true">Onde encontrar: '+esc(o[1])+'</small>'); if(inp){ const db=inp.getAttribute('aria-describedby'); inp.setAttribute('aria-describedby',(db?db+' ':'')+id); } }); }
+function marcaOnde(raiz){ if(instrOff()) return; raiz.querySelectorAll('label.f').forEach(l=>{ const sp=l.querySelector(':scope > span'); if(!sp||l.dataset.ondev) return; const t=sp.textContent.trim(), o=ONDE.find(([re])=>re.test(t)); if(!o) return; l.dataset.ondev='1'; const inp=l.querySelector('input,select,textarea'); const id='onde-'+(++ONDE_N); (inp||sp).insertAdjacentHTML('afterend','<small class="onde" id="'+id+'" aria-hidden="true">Onde encontrar: '+esc(o[1])+'</small>'); if(inp){ const db=inp.getAttribute('aria-describedby'); inp.setAttribute('aria-describedby',(db?db+' ':'')+id); } }); }
 function zonear(){
   const main=document.getElementById('main'); if(!main) return;
   for(const z of ZONAS) main.querySelectorAll(z.sel).forEach(c=>{
