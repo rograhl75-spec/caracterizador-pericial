@@ -461,3 +461,11 @@ test('praticidade: amostras do Anexo 11, técnica do PPP e desfazer limpeza', as
   assert.match(app, /sel\(i,'d\.tec','Técnica informada no PPP \(campo 15\.5\)/);
   assert.match(app, /acao:'Desfazer', fn:\(\)=>\{ S\.caso\.rows=bak;/);
 });
+
+test('saúde: benzeno com reticulócitos e postos no Anexo IV da NR-20', async () => {
+  const fs = await import('node:fs');
+  const s = fs.readFileSync(new URL('../dados/saude.js', import.meta.url), 'utf8');
+  assert.match(s, /plaquetas e reticulócitos, no máximo a cada 6 meses/);
+  assert.match(s, /Anexo IV da NR-20/);
+  assert.match(s, /Portaria GM\/MS 5\.674\/2024/);
+});
