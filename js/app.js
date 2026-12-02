@@ -1,6 +1,6 @@
 /* ===== Interface ===== */
 /* versão do app: mude junto com VERSAO em sw.js a cada publicação (o teste confere) */
-const APP_VERSAO = {n:47, data:'2026-12-02', hora:'22:14'}; /* hora de Brasília da publicação */
+const APP_VERSAO = {n:48, data:'2026-12-02', hora:'22:24'}; /* hora de Brasília da publicação */
 const versaoTxt = () => 'versão '+APP_VERSAO.n+' de '+APP_VERSAO.data.split('-').reverse().join('/')+(APP_VERSAO.hora?', '+APP_VERSAO.hora:'');
 const $ = (s,el=document)=>el.querySelector(s);
 const esc = s => String(s??'').replace(/[&<>"]/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -842,14 +842,30 @@ function a13Lista(){
   h+='</div><p class="fine">'+it.length+' atividade(s). Itens riscados foram excluídos ou revogados. A caracterização é qualitativa, por inspeção no local (item 15.1.3); exclui os agentes dos Anexos 11 e 12 (item 1).</p>';
   const s= sel===''?null:A13FULL[+sel];
   if(s) h+='<p><button class="ghost sm" data-insclr="a13sel">Limpar escolha</button></p>';
+  const an13=NR15.find(x=>String(x.n)==='13'); h+=qualiCriteriosHtml(an13)+qualiChecklistHtml(an13);
   if(!s) return h+resultado(null,'médio','Escolha a atividade constatada.');
   if(s.g==='proibido') return h+'<div class="verdict v-c"><b>Exposição proibida</b><p>'+esc(s.t)+': nenhuma exposição ou contato é permitido; processo não hermetizado é risco grave e iminente.</p></div>';
-  return h+resultado(true,s.g,esc(s.ag.charAt(0)+s.ag.slice(1).toLowerCase())+': '+s.t);
+  const r=qualiAvalia(an13); return h+resultado(r.ok,s.g,(r.ok?esc(s.ag.charAt(0)+s.ag.slice(1).toLowerCase())+': '+String(s.t).replace(/\.\s*$/,'')+'. ':'')+r.txt);
 }
 /* Anexos qualitativos da NR-15 (dados/nr15-quali.js): texto da norma, critérios do próprio texto e resultado com o item */
 function qualiTexto(an){ const Q=typeof QUALI15!=='undefined'&&QUALI15[String(an.n)]; if(!Q) return '';
   return '<details class="qtexto" open><summary>Texto da norma (NR-15, Anexo '+esc(an.n)+')</summary><dl class="qtx">'+Q.texto.map(([i,t])=>'<dt>'+esc(i)+'</dt><dd>'+esc(t)+'</dd>').join('')+'</dl><p class="fine">Transcrição dos textos oficiais (anexo pelo PDF do MTE), conferida em 02/12/2026. <a href="'+esc(NR15_BASE_URL+Q.fonte)+'" target="_blank" rel="noopener">Abrir o PDF oficial ↗</a></p></details>'; }
 function qualiNotas(an){ const Q=QUALI15[String(an.n)]; return Q&&Q.notas&&Q.notas.length?'<ul class="qnotas">'+Q.notas.map(n=>'<li>'+esc(n)+'</li>').join('')+'</ul>':''; }
+/* critérios do texto (decidem) e check-list de inspeção (roteiro; não muda o resultado) */
+function qualiCriteriosHtml(an){ const Q=QUALI15[String(an.n)], C=(Q&&Q.criterios)||[]; if(!C.length) return '';
+  return '<fieldset class="qcrit"><legend>Critérios do anexo (decidem o resultado)</legend>'+C.map(c=>icb('q'+an.n+'_'+c.k, esc(c.rot)+' <small>(item '+esc(c.item)+')</small>')).join('')+'</fieldset>'; }
+function qualiChecklistHtml(an){ const Q=QUALI15[String(an.n)], L=(Q&&Q.checklist)||[]; if(!L.length) return '';
+  let tot=0, feitos=0; const grupos=L.map((g,gi)=>'<fieldset class="qchk"><legend>'+esc(g.g)+'</legend>'+g.itens.map((t,ii)=>{ const k='q'+an.n+'_c'+gi+'_'+ii; tot++; if(insv(k,false)) feitos++; return icb(k, esc(t)); }).join('')+'</fieldset>').join('');
+  return '<div class="qlista"><p class="qlt"><b>Check-list de caracterização</b> <span class="small">'+feitos+' de '+tot+' itens verificados · roteiro de inspeção baseado no anexo; não muda o resultado e sai na folha de consulta</span></p>'+grupos+'</div>'; }
+function qualiAvalia(an){
+  const Q=QUALI15[String(an.n)], C=(Q&&Q.criterios)||[], v=c=>!!insv('q'+an.n+'_'+c.k,false);
+  if(!C.some(v)) return {ok:null, txt:'Marque os critérios do anexo constatados na inspeção.'};
+  const req=C.filter(c=>c.tipo==='req'), ou=C.filter(c=>c.tipo==='ou'), exc=C.filter(c=>c.tipo==='exc'&&v(c));
+  if(exc.length) return {ok:false, txt:'Não caracteriza: '+exc.map(c=>'“'+c.rot+'” (item '+c.item+')').join('; ')+'.'};
+  if(ou.length){ const s=ou.filter(v); return s.length?{ok:true, txt:'Caracteriza: '+s.map(c=>'“'+c.rot+'” (item '+c.item+')').join('; ')+'.'}:{ok:false, txt:'Nenhuma das atividades do anexo foi marcada.'}; }
+  const falta=req.filter(c=>!v(c)); if(falta.length) return {ok:false, txt:'Não caracteriza pelos dados informados. Não foi constatado: '+falta.map(c=>'“'+c.rot+'” (item '+c.item+')').join('; ')+'.'};
+  const itens=[...new Set(req.flatMap(c=>String(c.item).split(/\s+e\s+|;\s*/)))]; return {ok:true, txt:'Caracteriza: todos os requisitos do anexo foram constatados (itens '+itens.join(', ')+').'};
+}
 function quali15Html(an){
   const Q=typeof QUALI15!=='undefined'&&QUALI15[String(an.n)], g=an.g==='máximo'?'máximo':'médio';
   if(!Q) return icb('q'+an.n,'Condição constatada em inspeção (laudo qualitativo)')+resultado(insv('q'+an.n,false),g,'Caracterização qualitativa.');
@@ -861,18 +877,8 @@ function quali15Html(an){
     const algum=[m5,a1,cr,pe,ex].some(v=>v!==null);
     return h+resultado(algum?acima.length>0:null,g,algum?(acima.length?'Acima do limite da CNEN NN-3.01 ('+acima.join('; ')+'): Anexo 5 e item 15.1.1.':'Doses informadas dentro dos limites da CNEN NN-3.01: não caracteriza pelo Anexo 5.'):'Informe as doses do histórico de dosimetria para comparar com os limites da CNEN NN-3.01.')+qualiNotas(an);
   }
-  const C=Q.criterios||[];
-  h+='<fieldset class="qcrit"><legend>Critérios do anexo constatados</legend>'+C.map(c=>icb('q'+an.n+'_'+c.k, esc(c.rot)+' <small>(item '+esc(c.item)+')</small>')).join('')+'</fieldset>';
-  const v=c=>!!insv('q'+an.n+'_'+c.k,false), req=C.filter(c=>c.tipo==='req'), ou=C.filter(c=>c.tipo==='ou'), exc=C.filter(c=>c.tipo==='exc'&&v(c));
-  const algum=C.some(v);
-  let ok=null, txt='Marque os critérios constatados na inspeção.';
-  if(algum){
-    if(exc.length){ ok=false; txt='Não caracteriza: '+exc.map(c=>c.rot.charAt(0).toLowerCase()+c.rot.slice(1)+' (item '+c.item+')').join('; ')+'.'; }
-    else if(ou.length){ const s=ou.filter(v); ok=s.length>0; txt=ok?'Caracteriza: '+s.map(c=>c.rot.charAt(0).toLowerCase()+c.rot.slice(1)+' (item '+c.item+')').join('; ')+'.':'Nenhuma das atividades do anexo foi marcada.'; }
-    else { const falta=req.filter(c=>!v(c)); ok=!falta.length; const itens=[...new Set(req.flatMap(c=>String(c.item).split(/\s+e\s+|;\s*/)))]; txt=ok?'Caracteriza: todos os requisitos do anexo foram constatados (itens '+itens.join(', ')+').':'Não caracteriza pelos dados informados. Não foi constatado: '+falta.map(c=>'“'+c.rot+'” (item '+c.item+')').join('; ')+'.'; }
-    const inf=C.filter(c=>c.tipo==='info'&&v(c)); if(ok&&inf.length) txt+=' '+inf.map(c=>c.rot+' ('+c.item+'): o EPI não afasta o adicional.').join(' ');
-  }
-  return h+resultado(ok,g,txt)+qualiNotas(an);
+  const r=qualiAvalia(an);
+  return h+qualiCriteriosHtml(an)+qualiChecklistHtml(an)+resultado(r.ok,g,r.txt)+qualiNotas(an);
 }
 function renderInsal(){
   const an=NR15.find(x=>String(x.n)===String(S.a15))||NR15[0];
@@ -882,12 +888,13 @@ function renderInsal(){
   const wide = an.n===11||an.n===13;
   h+='<div class="grid2 '+(wide?'one':'wide-l')+'"><section class="panel" id="pinsal"><div class="ph"><div class="fhead"><p class="eyebrow">Anexo '+an.n+' · grau '+esc(an.g)+'</p><span class="btns">'+favBtn('a15:'+an.n,'NR-15, Anexo '+an.n+' — '+an.t)+linkBtn('a15:'+an.n)+'<button class="printbtn" data-print="insal">Imprimir / PDF</button></span></div><h3>'+esc(an.t)+'</h3><p>'+esc(an.s)+'</p></div><div class="calcbox" id="calcbox">';
   if(an.tipo==='calc') h+=calcIns(an);
-  else if(an.tipo==='quali' && an.n==='13-A'){ const g=insv('g13a',''); h+=qualiTexto(an)+qualiNotas(an); h+=icb('q13-A','Exposição ao benzeno constatada em inspeção')+isel('g13a','Grau adotado pelo profissional','',[['','Escolher…'],['máximo','Máximo'],['médio','Médio'],['mínimo','Mínimo']])+'<p class="fine">O Anexo 13-A não fixa grau. A escolha é do profissional, por analogia com o Anexo 13 (hidrocarbonetos e outros compostos de carbono); a ferramenta não presume grau.</p>'+(insv('q13-A',false)&&!g?resultado(null,'médio','Escolha o grau atribuído no laudo.'):resultado(insv('q13-A',false),g||'médio','Caracterização qualitativa (Anexo 13-A).')); }
+  else if(an.tipo==='quali' && an.n==='13-A'){ h+=qualiTexto(an)+'<div class="note"><b>Este anexo não caracteriza insalubridade.</b> É um anexo de prevenção da exposição ao benzeno: não consta do quadro "Graus de insalubridade" da NR-15 e o VRT-MPT não é limite de tolerância. A caracterização pela exposição ao benzeno se faz pelo Anexo 13 (hidrocarbonetos e outros compostos de carbono). <button class="ghost sm" data-a15="13">Abrir o Anexo 13</button></div>'+qualiNotas(an); }
   else if(an.tipo==='quali') h+=quali15Html(an);
-  else if(an.tipo==='lista' && an.lista==='a14'){ const k=insv('a14',''); h+='<div class="opts">'+A14.map((x,j)=>'<label class="opt" for="a14-'+j+'"><input type="radio" name="a14" id="a14-'+j+'" data-ins="a14" value="'+j+'"'+(String(k)===String(j)?' checked':'')+'><span><em class="g-'+(x.g==='máximo'?'max':'med')+'">'+x.g+'</em> '+esc(x.t)+'<span class="sr"> — grau '+x.g+'</span></span></label>').join('')+'</div>'+(k!==''?'<p><button class="ghost sm" data-insclr="a14">Limpar escolha</button></p>':'')+(k===''?resultado(null,'médio','Escolha a atividade.'):resultado(true,A14[k].g,'Contato permanente na atividade listada. Para insalubridade, o Anexo 14 se aplica; para aposentadoria especial, não (código 3.0.1).')); }
-  else if(an.tipo==='lista' && an.lista==='a13') h+=a13Lista();
+  else if(an.tipo==='lista' && an.lista==='a14'){ const k=insv('a14',''); h+=qualiTexto(an)+'<div class="opts">'+A14.map((x,j)=>'<label class="opt" for="a14-'+j+'"><input type="radio" name="a14" id="a14-'+j+'" data-ins="a14" value="'+j+'"'+(String(k)===String(j)?' checked':'')+'><span><em class="g-'+(x.g==='máximo'?'max':'med')+'">'+x.g+'</em> '+esc(x.t)+'<span class="sr"> — grau '+x.g+'</span></span></label>').join('')+'</div>'+(k!==''?'<p><button class="ghost sm" data-insclr="a14">Limpar escolha</button></p>':'')+qualiCriteriosHtml(an)+qualiChecklistHtml(an);
+    const r=qualiAvalia(an); h+=(k===''?resultado(null,'médio','Escolha a atividade da lista.'):resultado(r.ok,A14[k].g,(r.ok?'Atividade listada: '+String(A14[k].t).replace(/\.\s*$/,'')+'. ':'')+r.txt+' Para aposentadoria especial, o Anexo 14 não se aplica (código 3.0.1).'))+qualiNotas(an); }
+  else if(an.tipo==='lista' && an.lista==='a13') h+=qualiTexto(an)+a13Lista()+qualiNotas(an);
   else h+='<p class="muted">Anexo revogado. Não gera adicional.</p>';
-  h+='</div></section><aside class="panel">'+quesitosHtml('ins','Roteiro de quesitos — insalubridade')+'<div class="ph"><h3>Valor do adicional</h3></div>'+'<label class="f" for="i-base"><span>Base de cálculo (R$)</span><input id="i-base" type="text" inputmode="decimal" step="0.01" data-ins="base" value="'+esc(insv('base',''))+'" placeholder="Salário mínimo ou piso da norma coletiva"></label><p class="fine">Informe a base para ver o valor mensal no resultado.</p><div class="ph"><h3>Súmulas e OJs</h3></div><ul class="sm-list">'+['s47','s80','s289','s448','oj173','sv4','irr17','tst80','tst180','tst209'].map(k=>'<li><b>'+TESES[k].num+'</b> '+esc(TESES[k].tese)+'</li>').join('')+'</ul><div class="ph"><h3>Itens gerais</h3></div><dl class="dl16 small"><dt>NR-15, 15.4.1.3</dt><dd>O laudo caracterizador da insalubridade deve ficar disponível aos trabalhadores, aos sindicatos das categorias profissionais e à inspeção do trabalho (Portaria MTE 2.021/2025, vigente desde 03/04/2026).</dd><dt>NR-01, 1.5.2</dt><dd>A caracterização de atividades insalubres ou perigosas segue a NR-15 e a NR-16. Os fatores de risco psicossociais (item 1.5.3.1.4, vigente desde 26/05/2026, Portarias MTE 1.419/2024 e 765/2025) entram no PGR, mas não geram adicional nem tempo especial.</dd></dl></aside></div>';
+  h+='</div></section><aside class="panel">'+quesitosHtml('ins','Roteiro de quesitos — insalubridade')+'<div class="ph"><h3>Valor do adicional</h3></div>'+'<label class="f" for="i-base"><span>Base de cálculo (R$)</span><input id="i-base" type="text" inputmode="decimal" step="0.01" data-ins="base" value="'+esc(insv('base',''))+'" placeholder="Salário mínimo ou piso da norma coletiva"></label><p class="fine">Informe a base para ver o valor mensal no resultado.</p><div class="ph"><h3>Súmulas e OJs</h3></div><ul class="sm-list">'+['s47','s80','s289','s448','oj173','sv4','irr17','tst180','tst209'].map(k=>'<li><b>'+TESES[k].num+'</b> '+esc(TESES[k].tese)+'</li>').join('')+'</ul><div class="ph"><h3>Itens gerais</h3></div><dl class="dl16 small"><dt>NR-15, 15.4.1.3</dt><dd>O laudo caracterizador da insalubridade deve ficar disponível aos trabalhadores, aos sindicatos das categorias profissionais e à inspeção do trabalho (Portaria MTE 2.021/2025, vigente desde 03/04/2026).</dd><dt>NR-01, 1.5.2</dt><dd>A caracterização de atividades insalubres ou perigosas segue a NR-15 e a NR-16. Os fatores de risco psicossociais (item 1.5.3.1.4, vigente desde 26/05/2026, Portarias MTE 1.419/2024 e 765/2025) entram no PGR, mas não geram adicional nem tempo especial.</dd></dl></aside></div>';
   return h+verTambemHtml('a15:'+S.a15);
 }
 
@@ -1162,13 +1169,13 @@ const INSTR_SIM={
  outro:'Informe o período e marque a condição descrita na norma, se ela constar do PPP, do LTCAT ou de outro documento. A avaliação é qualitativa, mas a exposição deve ser habitual e permanente e corresponder à descrição da norma de cada período.'};
 const INSTR_INS={1:'Lance o nível e o tempo de cada situação da jornada (da planilha do laudo) ou o resultado do dosímetro.',2:'Informe o nível de pico medido para o ruído de impacto e o tipo de medição.',3:'Escolha a redação do Anexo 3 pela data da exposição. Informe o IBUTG do laudo (ou calcule pelas leituras de tbn, tg e tbs) e a taxa metabólica da atividade.',
  8:'Escolha a redação do Anexo 8 pela data da exposição e informe os valores do laudo de vibração (aren e VDVR).',11:'Pesquise o agente no Quadro 1 e clique em "Usar"; depois informe a média e a maior amostra do relatório de amostragem.',12:'Escolha o agente e informe a concentração do relatório de amostragem; para sílica, o teor de quartzo da análise.',
- 13:'Marque a atividade constatada na inspeção do local.',14:'Marque a atividade constatada na inspeção do local.'};
+ 13:'Escolha a atividade da lista, marque os critérios do anexo constatados e use o check-list de caracterização como roteiro de inspeção.',14:'Escolha a atividade da lista, marque os critérios do anexo constatados e use o check-list de caracterização como roteiro de inspeção.'};
 function instrPara(z,c){
   if(z.k==='sim'){ if(c.id==='libox') return 'Digite as leituras do medidor de cada situação e o tempo de cada uma na jornada; a ferramenta calcula dose, Lavg, NE e NEN.'; if(c.id==='cmpbox') return 'Informe as grandezas que o laudo traz para comparar os critérios q = 5 (NR-15) e q = 3 (NHO-01).';
     const e=(agById(S.ag)||{}).engine; return INSTR_SIM[e]||INSTR_SIM[e==='ate97'||e==='quali'?'outro':'outro']; }
   if(z.k==='caso') return 'Lance o período como está no PPP: datas da exposição (campo 15.1), o agente (15.3) e a medição (15.4). Um agente por linha; se o PPP traz dois agentes no mesmo período, inclua duas linhas: a sobreposição conta uma vez.';
   if(z.k==='casohead') return 'Dê um nome ao caso e informe o segurado (homem ou mulher muda os fatores de conversão). Depois, adicione os períodos.';
-  if(z.k==='ins'){ const n=String(S.a15); return INSTR_INS[n]||(n==='5'?'Informe as doses do histórico de dosimetria individual (média anual em 5 anos, maior dose anual e, se houver, cristalino, pele e extremidades).':'Leia o texto da norma acima e marque os critérios constatados na inspeção do local: o resultado aponta o item que enquadra ou o que falta.'); }
+  if(z.k==='ins'){ const n=String(S.a15); return INSTR_INS[n]||(n==='5'?'Informe as doses do histórico de dosimetria individual (média anual em 5 anos, maior dose anual e, se houver, cristalino, pele e extremidades).':'Leia o texto da norma acima, marque os critérios do anexo constatados e use o check-list de caracterização como roteiro de inspeção: o resultado aponta o item que enquadra ou o que falta.'); }
   if(z.k==='per') return 'Marque as atividades constatadas na inspeção, a frequência da exposição e, se quiser o valor do adicional, o salário-base.';
   return '';
 }
