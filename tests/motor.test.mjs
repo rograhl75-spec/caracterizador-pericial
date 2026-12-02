@@ -325,3 +325,11 @@ test('NR-15, anexos qualitativos: texto da norma e critérios de cada anexo', as
   assert.match(QUALI15['6'].texto.map(x => x[1]).join(' '), /insalubres de grau máximo/);
   assert.match(QUALI15['7'].texto.map(x => x[1]).join(' '), /luz negra/);
 });
+
+test('NR-15: check-lists de caracterização; sem art. 253 da CLT; 13-A só informativo', async () => {
+  const { createRequire } = await import('node:module'); const { QUALI15 } = createRequire(import.meta.url)('../dados/nr15-quali.js');
+  for (const n of ['6', '7', '9', '10', '13', '14']) { const q = QUALI15[n]; assert.ok(q.checklist && q.checklist.length && q.criterios.length, n); assert.ok(q.texto.some(([i]) => i === 'Quadro de graus'), n + ' quadro'); }
+  assert.ok(!JSON.stringify(QUALI15).includes('253'), 'art. 253 da CLT não deve aparecer');
+  assert.ok(QUALI15['13-A'].info && !QUALI15['13-A'].criterios);
+  assert.match(JSON.stringify(QUALI15['9'].checklist), /ACGIH/);
+});

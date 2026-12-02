@@ -915,3 +915,7 @@ table.calc input[data-vib][data-col="0"]{min-width:12ch}
 .qcrit legend{font-weight:700; margin-bottom:6px}
 .qcrit small{color:var(--muted)}
 .qnotas{margin:8px 0 0; padding-left:20px; font-size:.92rem; color:var(--muted); display:flex; flex-direction:column; gap:4px}
+.qlista{display:flex; flex-direction:column; gap:10px; border-top:1px dashed var(--in-line); padding-top:10px}
+.qlt{margin:0}
+.qchk{border:1px solid var(--in-line); border-radius:8px; padding:8px 12px; margin:0; display:flex; flex-direction:column; gap:6px; background:var(--in-field)}
+.qchk legend{font-weight:700; padding:0 4px}
