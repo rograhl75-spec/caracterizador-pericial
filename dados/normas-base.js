@@ -132,7 +132,7 @@ const AGENTS = [
 /* ---------------- QUÍMICOS ---------------- */
 {id:'arsenio', nome:'Arsênio e compostos', grupo:'Químicos', engine:'quimico', tempo:25, c53:['1.2.1'], c83:['1.2.1'], cIV:'1.0.1', sheet:'ARSÊNICO', modo:'qual', linach:true, nr15:'Anexo 13', mx:['Q','Q','Q','Q']},
 {id:'asbestos', nome:'Asbestos (amianto)', grupo:'Químicos', engine:'quimico', tempo:20, c53:['1.2.10'], c83:['1.2.12'], cIV:'1.0.2', sheet:'ASBESTO', modo:'quant', linach:true, nr15:'Anexo 12 (2,0 f/cm³)', mx:['Q','L','X','Q'], mxp:['Q','L','Q','Q']},
-{id:'benzeno', nome:'Benzeno e compostos', grupo:'Químicos', engine:'quimico', tempo:25, c53:['1.2.11'], c83:['1.2.10'], cIV:'1.0.3', sheet:'BENZENO', modo:'qual', linach:true, nr15:'Anexo 13-A', mx:['Q','Q','Q','Q']},
+{id:'benzeno', nome:'Benzeno e compostos', grupo:'Químicos', engine:'quimico', tempo:25, c53:['1.2.11'], c83:['1.2.10'], cIV:'1.0.3', sheet:'BENZENO', modo:'qual', linach:true, nr15:'Anexo 13 (caracterização) e 13-A (prevenção)', mx:['Q','Q','Q','Q']},
 {id:'berilio', nome:'Berílio e compostos', grupo:'Químicos', engine:'quimico', tempo:25, c53:['1.2.2'], c83:['1.2.2'], cIV:'1.0.4', sheet:'BERÍLIO', modo:'qual', linach:true, nr15:'—', mx:['Q','Q','Q','Q']},
 {id:'bromo', nome:'Bromo e compostos', grupo:'Químicos', engine:'quimico', tempo:25, c53:['1.2.9'], c83:['1.2.11'], cIV:'1.0.5', sheet:'BROMO', modo:'quant', nr15:'Anexo 11 (0,08 ppm)', mx:['Q','L','L','L']},
 {id:'cadmio', nome:'Cádmio e compostos', grupo:'Químicos', engine:'quimico', tempo:25, c53:['1.2.3'], c83:['1.2.3'], cIV:'1.0.6', sheet:'CÁDMIO', modo:'qual', linach:true, nr15:'—', mx:['Q','Q','Q','Q']},
@@ -292,7 +292,7 @@ const NR15 = [
  {n:11, t:'Agentes químicos com limite de tolerância', g:'conforme Quadro 1', tipo:'calc', calc:'quim11', s:'Quadro 1 completo, pesquisável por nome, sinônimo ou fórmula. Caracteriza quando a média das amostras supera o LT; para agentes com valor teto, quando qualquer amostra supera o LT. O grau é o do Quadro 1.'},
  {n:12, t:'Poeiras minerais', g:'máximo', tipo:'calc', calc:'poeira', s:'Asbesto (2,0 f/cm³), manganês e sílica livre cristalizada (LT por % de quartzo). Na mineração, o Anexo V da NR-22 (Portarias MTE 105 e 261/2026) fixa 0,05 mg/m³ de sílica respirável para prevenção; para insalubridade continua valendo este anexo (NR-01, item 1.5.2).'},
  {n:13, t:'Agentes químicos (avaliação qualitativa)', g:'mínimo, médio ou máximo, por atividade', tipo:'lista', lista:'a13', s:'Lista integral do anexo: insalubridade pela atividade descrita, por inspeção no local, sem medição.'},
- {n:'13-A', t:'Benzeno', g:'ver Anexo 13', tipo:'quali', s:'Estabelece o VRT-MPT e medidas de prevenção. Não fixa grau de insalubridade: o grau é atribuído pelo profissional (interpretação usual: por analogia com o Anexo 13).'},
+ {n:'13-A', t:'Benzeno', g:'não se aplica', tipo:'quali', s:'Prevenção da exposição ao benzeno (cadastro, programa de prevenção, vigilância e VRT-MPT). Não caracteriza insalubridade: a caracterização pela exposição ao benzeno se faz pelo Anexo 13 (hidrocarbonetos e outros compostos de carbono).'},
  {n:14, t:'Agentes biológicos', g:'médio ou máximo', tipo:'lista', lista:'a14', s:'Avaliação qualitativa, pelo contato permanente nas atividades listadas.'}
 ];
 const A14 = [

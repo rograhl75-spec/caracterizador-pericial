@@ -84,7 +84,7 @@ const NR16 = [
  secoes:[
   {tit:'Item 1', txt:'São perigosas as atividades ou operações que impliquem exposição dos profissionais de segurança pessoal ou patrimonial a roubos ou outras espécies de violência física.'},
   {tit:'Item 2 — Quem é profissional de segurança (atender a uma das condições)', sel:'cond', cols:['Condição','Descrição'], itens:[
-   ['a','Empresa de segurança privada ou serviço orgânico','Empregados das empresas prestadoras de serviço de segurança privada ou que integrem serviço orgânico de segurança privada, registradas e autorizadas pelo Ministério da Justiça (Lei 7.102/1983)'],
+   ['a','Empresa de segurança privada ou serviço orgânico','Empregados das empresas prestadoras de serviço de segurança privada ou que integrem serviço orgânico de segurança privada, registradas e autorizadas pelo Ministério da Justiça (Lei 7.102/1983)' + ' [Nota: a Lei 7.102/1983 foi revogada pela Lei 14.967/2024, Estatuto da Segurança Privada; o texto do anexo não foi atualizado.]'],
    ['b','Contratado pela administração pública','Empregados que exercem segurança patrimonial ou pessoal em instalações metroviárias, ferroviárias, portuárias, rodoviárias, aeroportuárias e de bens públicos, contratados diretamente pela administração pública direta ou indireta']]},
   {tit:'Item 3 — Atividades ou operações', sel:'atv', cols:['Atividade','Descrição'], itens:[
    ['1','Vigilância patrimonial','Segurança patrimonial e/ou pessoal na preservação do patrimônio em estabelecimentos públicos ou privados e da incolumidade física de pessoas'],

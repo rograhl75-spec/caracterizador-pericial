@@ -174,7 +174,8 @@ function avaliar(row, agent){
           lt=row[1]; rot='descanso em outro local, M '+mk+' kcal/h → linha '+row[0]; base='Anexo 3 original · Quadro 2 · LT '+f1(lt)+' °C'; }
         else { const reg=Q1_ORIG[d.regime]||Q1_ORIG.cont, at=['leve','moderada','pesada'].includes(d.ativ)?d.ativ:'moderada'; lt=reg[at]; rot=at+', '+reg.rot.toLowerCase(); base='Anexo 3 original · Quadro 1 · LT '+f1(lt)+' °C'; }
         if(tA===null){ p=i=R('I','Informe o IBUTG.'); }
-        else { const ac=tA>lt, txt='IBUTG '+f1(tA)+(ac?' > ':' ≤ ')+f1(lt)+' °C ('+rot+')'+avTxt+'.';
+        else { const sup=(d.regime||'cont')==='q2'?[]:[!d.regime?'regime contínuo':'',!['leve','moderada','pesada'].includes(d.ativ)?'atividade moderada':''].filter(Boolean);
+          const ac=tA>lt, txt='IBUTG '+f1(tA)+(ac?' > ':' ≤ ')+f1(lt)+' °C ('+rot+')'+avTxt+'.'+(sup.length?' Não informado no período: considerado '+sup.join(' e ')+'; confira.':'');
           p=R(ac?'E':'N', txt);
           if(ac && fonte!=='artificial') i=R('N', txt+' A IN 128/2022 exige fonte artificial.');
           else i=R(ac?'E':'N', txt);

@@ -1,6 +1,6 @@
 /* ===== Interface ===== */
 /* versão do app: mude junto com VERSAO em sw.js a cada publicação (o teste confere) */
-const APP_VERSAO = {n:72, data:'2026-12-02', hora:'20:03'}; /* hora de Brasília da publicação */
+const APP_VERSAO = {n:73, data:'2026-12-02', hora:'20:13'}; /* hora de Brasília da publicação */
 const versaoTxt = () => 'versão '+APP_VERSAO.n+' de '+APP_VERSAO.data.split('-').reverse().join('/')+(APP_VERSAO.hora?', '+APP_VERSAO.hora:'');
 const $ = (s,el=document)=>el.querySelector(s);
 const esc = s => String(s??'').replace(/[&<>"]/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -828,7 +828,7 @@ function calcIns(an){
       if(!q) return body+resultado(null,'médio','M fora do Quadro 1 do Anexo 3: a tabela vai de 100 a 606 W. Verifique a taxa metabólica.');
       return body+'<div class="kv"><div><span>Linha do Quadro 1</span><b>'+q.m+' W</b></div><div><span>Limite de exposição</span><b>'+f1(q.lt)+' °C</b></div></div>'+resultado(t>q.lt,'médio','IBUTG '+f1(t)+(av?' (medido '+f1(t0)+' + vestimenta '+f1(av)+')':'')+(t>q.lt?' > ':' ≤ ')+f1(q.lt)+' °C (item 2.3; valor arredondado a 0,1 °C). O anexo não fixa regra para M fora da tabela; a ferramenta usa a linha imediatamente superior, que é a mais conservadora. Com várias atividades, use a M média ponderada dos 60 min mais críticos (item 2.4).'); }
     case 'vibracao': { const ver=insv('ver8','2014'), tp=insv('vt','vci'), ar=n('ar'), vd=n('vd');
-      const verSel=isel('ver8','Redação do Anexo 8 (pela data da exposição)','2014',[['2014','Portaria MTE 1.297/2014 — a partir de 14/08/2014'],['orig','Redação original — até 13/08/2014']]);
+      const verSel=isel('ver8','Redação do Anexo 8 (pela data da exposição; vigência pela publicação no DOU, 14/08/2014; no previdenciário a IN 128 adota 13/08/2014)','2014',[['2014','Portaria MTE 1.297/2014 — a partir de 14/08/2014'],['orig','Redação original — até 13/08/2014']]);
       if(ver==='orig'){ const ref=ISO_VIB.find(x=>x.id===insv('iso8','iso97'))||ISO_VIB[0], vmb=tp==='vmb';
         const body=verSel+isel('vt','Tipo','vci',[['vci','Corpo inteiro (VCI)'],['vmb','Mãos e braços (VMB)']])+(vmb?'':isel('iso8','Norma de referência','iso97',ISO_VIB.filter(x=>x.tipo==='vci').map(x=>[x.id,x.rot]))+iin('ar','aren (m/s²)',1.2)+(ref.vdv!==null?iin('vd','VDV (m/s¹·⁷⁵)',''):''));
         if(vmb) return body+resultado(null,'médio','Redação original: a insalubridade era caracterizada por perícia no local, com base na ISO 5349, que não fixa limite de tolerância (traz relação dose-resposta). A conclusão depende da análise do perito.');
