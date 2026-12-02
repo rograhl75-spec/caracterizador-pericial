@@ -346,7 +346,7 @@ test('Sílica e asbesto: qualitativos como cancerígenos LINACH a partir de 2013
   const M = await carregar();
   for (const id of ['silica', 'asbestos']) {
     const a = M.AGENTS.find(x => x.id === id);
-    assert.equal(a.mx.join(''), 'QLXQ', id); assert.equal(a.mxp.join(''), 'QLQQ', id);
+    assert.equal(a.mx.join(''), 'QLXQ', id); assert.equal(a.mxp.join(''), 'QLQQQ', id);
     const r = M.avaliar({ empresa: 'T', funcao: 'T', ini: '2015-01-01', fim: '2015-12-31', agente: id, tempo: 25, epi: false, d: { cond: true } }, a);
     assert.equal(r.segs.map(s => s.perito.st + '/' + s.inss.st).join(' '), 'E/E', id);
   }
@@ -403,4 +403,13 @@ test('20 anos só até 05/03/1997 nas atividades dos decretos antigos', () => {
   const segs = X.avaliar(row, ch).segs.filter(s => s.perito.st === 'E');
   const esp = segs.reduce((n, s) => n + X.diasConv(s) * ((s.ini > '1997-03-05' ? 1.40 : 1.75) - 1), 0);
   assert.equal(t.perito.conv, Math.round(esp));
+});
+
+test('LINACH: trecho de 17/10/2013 a 07/10/2014 sinalizado como interpretação', () => {
+  const X = carregar();
+  const segs = X.periodo('benzeno', '2013-01-01', '2015-12-31', {modo:'linach', cond:true});
+  const gap = segs.find(s => s.ini === '2013-10-17');
+  assert.ok(gap && /só foi publicada em 08\/10\/2014/.test(gap.perito.txt));
+  assert.ok(!/só foi publicada/.test(segs.find(s => s.ini === '2014-10-08').perito.txt));
+  assert.equal(X.regraNaData(X.agente('benzeno'), '2014-01-01').filter(p => /07\/10\/2014/.test(p[0])).length, 1);
 });
