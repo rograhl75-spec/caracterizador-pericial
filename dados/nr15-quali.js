@@ -90,7 +90,7 @@ var QUALI15 = {
   ],
   notas:['A radiação solar não gera o adicional (OJ 173, I, da SDI-1 do TST: falta de previsão legal).','O anexo não fixa limite de exposição: a conclusão depende da inspeção e da avaliação da proteção.'],
   acgih:[
-   'Ultravioleta (180 a 400 nm, documentação de 2023): o TLV protege contra efeitos agudos (eritema da pele e fotoceratite, a \'queimadura\' da córnea); fontes citadas: arco de solda, lâmpadas germicidas, de descarga e fluorescentes, e o sol',
+   'Ultravioleta (180 a 400 nm, documentação de 2023): o TLV protege contra efeitos agudos (eritema da pele e fotoceratite, a “queimadura” da córnea); fontes citadas: arco de solda, lâmpadas germicidas, de descarga e fluorescentes, e o sol',
    'Dose efetiva diária de UV actínico (ponderada pela curva de eficácia espectral, pico em 270 nm) de até 3 mJ/cm²; para UV-A (315 a 400 nm), até 1.000 mJ/cm² em menos de 1.000 s ou 1,0 mW/cm² em exposições mais longas',
    'O risco de câncer de pele depende da dose acumulada e da suscetibilidade individual; substâncias fotossensibilizantes (alguns medicamentos, derivados de alcatrão, corantes) causam reação abaixo do TLV',
    'Laser (documentação de 2020): o controle segue a classe do equipamento informada na etiqueta do fabricante; medidas de controle valem para todas as classes, exceto a Classe 1, e normalmente não é preciso medir',
@@ -167,9 +167,9 @@ var QUALI15 = {
   notas:['O anexo não fixa limite: a conclusão depende da inspeção. EPI que elimine o contato com a água, com uso efetivo, pode neutralizar (Súmulas 80 e 289 do TST).','Previdenciário: a umidade só enquadra até 05/03/1997 (Decreto 53.831/64, código 1.1.3).'],
   acgih:[
    'A ACGIH não tem TLV para umidade',
-   'No TLV para estresse por frio, a ACGIH registra que a pele molhada ou imersa por longo tempo em temperatura de 0 a 15 °C pode causar lesão por frio não congelante (por exemplo, o \'pé de imersão\'), e que a pele molhada perde calor mais depressa',
+   'No TLV para estresse por frio, a ACGIH registra que a pele molhada ou imersa por longo tempo em temperatura de 0 a 15 °C pode causar lesão por frio não congelante (por exemplo, o “pé de imersão”), e que a pele molhada perde calor mais depressa',
    'A tabela de imersão em água fria da ACGIH mostra que a imersão por mais de 6 horas aumenta muito o risco dessa lesão; em água de 10 a 12 °C, o tempo até a temperatura interna de 35,5 °C é de cerca de 13 h com água na altura do joelho e menos de 2 h na cintura',
-   'Esses critérios ajudam a avaliar o \'dano à saúde\' exigido pelo anexo, sobretudo em água fria; a NR-15 não fixa temperatura nem tempo'
+   'Esses critérios ajudam a avaliar o “dano à saúde” exigido pelo anexo, sobretudo em água fria; a NR-15 não fixa temperatura nem tempo'
   ],
   fonte:'arquivos/normas-regulamentadoras/nr-15-anexo-10.pdf'
  },
