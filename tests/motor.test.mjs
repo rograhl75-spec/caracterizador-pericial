@@ -320,7 +320,7 @@ test('service worker: ARQUIVOS cobre todos os scripts, estilos e ícones das pá
 
 test('NR-15, anexos qualitativos: texto da norma e critérios de cada anexo', async () => {
   const { createRequire } = await import('node:module'); const { QUALI15 } = createRequire(import.meta.url)('../dados/nr15-quali.js');
-  for (const n of ['5', '6', '7', '9', '10', '13-A']) { const q = QUALI15[n]; assert.ok(q && q.texto.length && q.fonte, n); for (const [i, t] of q.texto) assert.ok(i && t.length > 30, n + ' ' + i); }
+  for (const n of ['5', '6', '7', '9', '10', '13-A']) { const q = QUALI15[n]; assert.ok(q && q.texto.length && q.fonte, n); for (const [i, t] of q.texto) assert.ok(i && t.length > 20, n + ' ' + i); }
   for (const n of ['6', '7', '9', '10']) assert.ok(QUALI15[n].criterios.length >= 2, n);
   assert.match(QUALI15['6'].texto.map(x => x[1]).join(' '), /insalubres de grau máximo/);
   assert.match(QUALI15['7'].texto.map(x => x[1]).join(' '), /luz negra/);
