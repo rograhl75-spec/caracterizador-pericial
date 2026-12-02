@@ -209,7 +209,7 @@ const TESES = {
  stj534:{trib:'STJ',num:'Tema 534',ref:'REsp 1.306.113',ano:2012,area:'prev',titulo:'Eletricidade após 05/03/1997',
    tese:'As normas que listam agentes e atividades nocivos são exemplificativas: pode ser especial o trabalho que a técnica médica e a legislação considerem prejudicial, desde que permanente, não ocasional nem intermitente; daí o reconhecimento da eletricidade após 05/03/1997. Atenção: o STJ afetou o Tema 1475 (out/2026), que rediscute a eletricidade após o Decreto 2.172/97, com suspensão nacional dos processos (o Tema 159 da TNU está em revisão).'},
  stj694:{trib:'STJ',num:'Tema 694',ref:'REsp 1.398.260',ano:2014,area:'prev',titulo:'Ruído entre 1997 e 2003',
-   tese:'O limite para o ruído é de 90 dB de 06/03/1997 a 18/11/2003. O limite de 85 dB do Decreto 4.882/03 não retroage.'},
+   tese:'O limite para o ruído é de 90 dB(A) de 06/03/1997 a 18/11/2003. O limite de 85 dB(A) do Decreto 4.882/03 não retroage.'},
  stj1083:{trib:'STJ',num:'Tema 1083',ref:'REsp 1.886.795',ano:2021,area:'prev',titulo:'Ruído variável: NEN',
    tese:'Com níveis de ruído variáveis, a especialidade é aferida pelo NEN. Na falta dessa informação, adota-se o nível máximo (pico), desde que perícia judicial comprove habitualidade e permanência.'},
  stj1090:{trib:'STJ',num:'Tema 1090',ref:'REsp 2.082.072, 2.080.584 e 2.116.343',ano:2025,area:'prev',titulo:'EPI eficaz no PPP',

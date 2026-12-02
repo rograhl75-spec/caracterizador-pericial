@@ -2126,7 +2126,7 @@ const LIB = {
   "DECRETO No 357, DE 7 DE DEZEMBRO DE 1991.",
   "Aprova o Regulamento dos Benefícios da Previdência Social.",
   "http://www.planalto.gov.br/ccivil_03/decreto/1990-1994/D0357impressao.htm#:~:text=DECRETO%20No%20357%2C%20DE%207%20DE%20DEZEMBRO%20DE%201991.&text=Aprova%20o%20Regulamento%20dos%20Benef%C3%ADcios,que%20lhe%20confere%20o%20art.",
-  "Art. 295. Para efeito de concessao das aposentadorias especiais serao considerados os Anexos I e II do Regulamento dos Beneficios da Previdencia Social, aprovado pelo Decreto nQ 83.080, de 24 de janeiro de 1979, e o Anexo do Decreto 53.831, de 25 de marco de 1964, ate que seja promulgada a lei que dispora sobre as atividades prejudiciais a saude ea integridade fisica.",
+  "Art. 295. Para efeito de concessão das aposentadorias especiais serão considerados os Anexos I e II do Regulamento dos Benefícios da Previdência Social, aprovado pelo Decreto nº 83.080, de 24 de janeiro de 1979, e o Anexo do Decreto nº 53.831, de 25 de março de 1964, até que seja promulgada a lei que disporá sobre as atividades prejudiciais à saúde e à integridade física.",
   "DECRETO Nº 2.172 - DE 5 DE MARÇO DE 1997",
   "DECRETO 3.048, DE 6 DE MAIO DE 1999",
   "Art. 62. A aposentadoria especial, uma vez cumprida a carência exigida, será devida ao segurado que tenha trabalhado durante quinze, vinte ou 25 anos, conforme o caso, sujeito a condições especiais que prejudiquem a saúde ou a integridade física.",

@@ -124,7 +124,7 @@ function avaliar(row, agent){
           p=R(lavg>80?'E':'N', 'Lavg '+f1(lavg)+(lavg>80?' > ':' ≤ ')+'80 dB(A).'); i=R(p.st, p.txt); }
         else if(b<='2003-11-18'){ base='Dec. 2.172/97 · 3.048/99 · LT 90 dB(A)';
           p=R(lavg>90?'E':'N', 'Lavg '+f1(lavg)+(lavg>90?' > ':' ≤ ')+'90 dB(A).');
-          i=R(p.st, p.txt + (a<='1998-12-02'?' Valores múltiplos no formulário: acima e abaixo do LT vão à Perícia Médica com histograma ou memória de cálculo (art. 292, §2º, red. IN 170/2024).':'')); }
+          i=R(p.st, p.txt + (a<='1998-12-02'&&d.mr==='nps'?' Valores múltiplos no formulário: acima e abaixo do LT vão à Perícia Médica com histograma ou memória de cálculo (art. 292, §2º, red. IN 170/2024).':'')); }
         else { base='Dec. 4.882/03 · NEN > 85 dB(A)';
           p=R(n5>85?'E':'N','NEN (q = 5, Te '+te+' min) = '+f1(n5)+(n5>85?' > ':' ≤ ')+'85 dB(A).');
           if(n3!==null) i=R(n3>85?'E':'N','NEN NHO-01 (q = 3) = '+f1(n3)+(n3>85?' > ':' ≤ ')+'85 dB(A).');

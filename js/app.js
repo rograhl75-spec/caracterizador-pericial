@@ -1,6 +1,6 @@
 /* ===== Interface ===== */
 /* versão do app: mude junto com VERSAO em sw.js a cada publicação (o teste confere) */
-const APP_VERSAO = {n:60, data:'2026-12-02', hora:'17:54'}; /* hora de Brasília da publicação */
+const APP_VERSAO = {n:61, data:'2026-12-02', hora:'17:55'}; /* hora de Brasília da publicação */
 const versaoTxt = () => 'versão '+APP_VERSAO.n+' de '+APP_VERSAO.data.split('-').reverse().join('/')+(APP_VERSAO.hora?', '+APP_VERSAO.hora:'');
 const $ = (s,el=document)=>el.querySelector(s);
 const esc = s => String(s??'').replace(/[&<>"]/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -280,7 +280,7 @@ function cnisHtml(){
 }
 function renderCaso(){
   const c=S.caso;
-  return '<section class="intro"><div><p class="eyebrow">Simulação de enquadramento</p><h2>Aposentadoria especial por período</h2><p class="muted">Informe os períodos e os dados de exposição para ver como cada regra os trataria. Cada período é dividido nos marcos legais do agente e comparado com dois critérios: a nota do especialista (leitura técnica das normas, com a fundamentação de cada ponto; cabe ao profissional adotá-la ou não) e o critério do INSS (IN 128/2022).</p></div></section>'+
+  return '<section class="intro"><div><p class="eyebrow">Aposentadoria especial</p><h2>Simulação de enquadramento por período</h2><p class="muted">Informe os períodos e os dados de exposição para ver como cada regra os trataria. Cada período é dividido nos marcos legais do agente e comparado com dois critérios: a nota do especialista (leitura técnica das normas, com a fundamentação de cada ponto; cabe ao profissional adotá-la ou não) e o critério do INSS (IN 128/2022).</p></div></section>'+
   '<div class="consulta-aviso" role="note"><b>Ferramenta de consulta.</b> A simulação aplica as regras aos dados digitados; não examina documentos, não verifica a habitualidade nem a qualidade da prova e não substitui o laudo, o parecer ou a decisão. O resultado é um ponto de partida para a análise do profissional.</div>'+
   '<details class="comopreencher"'+(S.caso.rows.length<=1?' open':'')+'><summary>Como preencher</summary><ol>'+
    '<li><b>Um período por vínculo e agente.</b> Se o mesmo vínculo teve dois agentes (ex.: ruído e calor), crie dois períodos com as mesmas datas: os dias sobrepostos contam uma vez no total.</li>'+
@@ -871,7 +871,7 @@ function qualiAvalia(an){
   if(exc.length) return {ok:false, txt:'Não caracteriza: '+exc.map(c=>'“'+c.rot+'” (item '+c.item+')').join('; ')+'.'};
   if(ou.length){ const s=ou.filter(v); return s.length?{ok:true, txt:'Caracteriza: '+s.map(c=>'“'+c.rot+'” (item '+c.item+')').join('; ')+'.'}:{ok:false, txt:'Nenhuma das atividades do anexo foi marcada.'}; }
   const falta=req.filter(c=>!v(c)); if(falta.length) return {ok:false, txt:'Não caracteriza pelos dados informados. Não foi constatado: '+falta.map(c=>'“'+c.rot+'” (item '+c.item+')').join('; ')+'.'};
-  const itens=[...new Set(req.flatMap(c=>String(c.item).split(/\s+e\s+|;\s*/)))]; return {ok:true, txt:'Caracteriza: todos os requisitos do anexo foram constatados (itens '+itens.join(', ')+').'};
+  const itens=[...new Set(req.flatMap(c=>String(c.item).split(/\s+e\s+|;\s*/)))]; return {ok:true, txt:'Caracteriza: todos os requisitos do anexo foram constatados ('+(itens.length>1?'itens ':'item ')+itens.join(', ')+').'};
 }
 function quali15Html(an){
   const Q=typeof QUALI15!=='undefined'&&QUALI15[String(an.n)], g=an.g==='máximo'?'máximo':'médio';
@@ -1366,7 +1366,8 @@ function freeze(node){
   c.querySelectorAll('.printbtn, .btns, button, .a11wrap, .fine.a11n, .vtb, .txidx, .txdocs').forEach(e=>e.remove());
   c.querySelectorAll('table.t16 tbody tr').forEach(tr=>{ const i=tr.querySelector('input'); if(i && !i.checked) tr.remove(); });
   c.querySelectorAll('table.t16').forEach(tb=>{ if(!tb.querySelector('tbody tr')){ const p=document.createElement('p'); p.className='muted small'; p.textContent='Nenhum item marcado.'; tb.replaceWith(p); } });
-  c.querySelectorAll('.sec16 details').forEach(d=>d.remove());
+  c.querySelectorAll('.sec16 details').forEach(d=>{ const h=d.previousElementSibling; if(h&&/^H[3-6]$/.test(h.tagName)){ const nx=d.nextElementSibling; if(!nx||/^H[3-6]$/.test(nx.tagName)) h.remove(); } d.remove(); });
+  c.querySelectorAll('.vbar, details:has(.q1grid)').forEach(e=>e.remove());
   c.querySelectorAll('.opts').forEach(o=>{ o.querySelectorAll('.opt').forEach(l=>{ const i=l.querySelector('input'); if(i && !i.checked) l.remove(); }); o.querySelectorAll('.a13ag').forEach(h=>{ const nx=h.nextElementSibling; if(!nx||!nx.classList.contains('opt')) h.remove(); }); });
   c.querySelectorAll('input, select').forEach(el=>{
     const orig = el;
