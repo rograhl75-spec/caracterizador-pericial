@@ -452,3 +452,12 @@ test('ACGIH opcional nos anexos qualitativos (desligada por padrão)', async () 
   assert.match(app, /Incluir avaliação complementar pela ACGIH \(opcional: referência técnica, não é critério legal\)/);
   assert.match(app, /if\(!acgihOn\(\)\) return '<div class="qacgih off">'/);
 });
+
+test('praticidade: amostras do Anexo 11, técnica do PPP e desfazer limpeza', async () => {
+  const fs = await import('node:fs');
+  const app = fs.readFileSync(new URL('../js/app.js', import.meta.url), 'utf8');
+  assert.match(app, /data-ins="am11"/);
+  assert.match(app, /O item 6 do Anexo 11 pede no mínimo 10 amostragens/);
+  assert.match(app, /sel\(i,'d\.tec','Técnica informada no PPP \(campo 15\.5\)/);
+  assert.match(app, /acao:'Desfazer', fn:\(\)=>\{ S\.caso\.rows=bak;/);
+});
