@@ -1,5 +1,7 @@
 # Caracterizador Pericial — estrutura do site
 
+> **© 2025-2026 Grahl Consultoria e Treinamentos Ltda. Todos os direitos reservados.** O código está público apenas para a publicação no GitHub Pages; isso não autoriza cópia, modificação ou redistribuição. Veja o arquivo [`LICENSE`](LICENSE).
+
 Site estático (HTML, CSS e JavaScript), sem servidor e sem banco de dados. Funciona no GitHub Pages, no Netlify ou aberto direto no navegador.
 
 ## Pastas e arquivos
