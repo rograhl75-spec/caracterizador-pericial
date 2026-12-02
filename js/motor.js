@@ -290,6 +290,8 @@ function avaliar(row, agent){
   return {segs:out};
 }
 
+/* Tempo exigido por trecho: atividades de 20 anos nos Dec. 53.831/64 e 83.080/79 (ex.: chumbo, fundição) valem 20 anos só até 05/03/1997; a partir de 06/03/1997 (Dec. 2.172/97 e 3.048/99, Anexo IV) o código é de 25 anos. */
+function tempoSeg(row,ag,seg){ let t=+(row.tempo||ag.tempo); if(!FATORES[t]) t=+ag.tempo in FATORES?+ag.tempo:25; if(t===20&&ag.t20&&seg.ini>'1997-03-05') t=25; return t; }
 function diasConv(seg){ /* dias até 13/11/2019 */
   if(seg.ini > FIM_CONVERSAO) return 0;
   const fim = seg.fim < FIM_CONVERSAO ? seg.fim : FIM_CONVERSAO;
@@ -301,11 +303,11 @@ function totais(caso){
   const esp={perito:[], inss:[]};
   for(const row of caso.rows){
     const ag=AGENTS.find(x=>x.id===row.agente); if(!ag) continue;
-    const r=avaliar(row,ag); let tempo=+(row.tempo||ag.tempo); if(!FATORES[tempo]) tempo=+ag.tempo in FATORES?+ag.tempo:25; const f=FATORES[tempo][caso.sexo||'H'];
+    const r=avaliar(row,ag);
     for(const s of r.segs){
       t.segs++;
       if(s.perito.st!==s.inss.st) t.diverg++;
-      for(const k of ['perito','inss']) if(s[k].st==='E') esp[k].push({ini:s.ini, fim:s.fim, f});
+      for(const k of ['perito','inss']) if(s[k].st==='E') esp[k].push({ini:s.ini, fim:s.fim, f:FATORES[tempoSeg(row,ag,s)][caso.sexo||'H']});
     }
   }
   /* períodos que se sobrepõem (ex.: ruído e calor no mesmo vínculo) contam uma vez; na sobreposição vale o fator mais favorável */

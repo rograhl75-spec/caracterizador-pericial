@@ -162,3 +162,12 @@ const ESOCIAL24 = {
 /* agentes fora do Anexo IV: sem código próprio; 05.01.001 só quando incluído por decisão judicial ou administrativa */
 const ESOCIAL24_FORA = [['05.01.001','Agentes nocivos não constantes no Anexo IV, incluídos por decisão judicial ou administrativa'],['09.01.001','Ausência de agente nocivo ou de atividades previstas no Anexo IV']];
 MARCOS.sort((x,y)=>x.d<y.d?-1:1);
+
+/* Item da auditoria: 20 anos só até a vigência do Dec. 2.172/97 */
+(function(){ const T20={
+  arsenio:'Dec. 53.831/64, cód. 1.2.1 I e II (extração; fabricação de compostos e derivados)',
+  chumbo:'Dec. 53.831/64, cód. 1.2.4 I (fundição, refino, moldagens, trefilação e laminação)',
+  fosforo:'Dec. 53.831/64, cód. 1.2.6 I e II (extração e depuração do fósforo branco; fabricação de produtos fosforados)',
+  mercurio:'Dec. 53.831/64, cód. 1.2.8 I (extração e tratamento de amálgamas e compostos)',
+  pressao:'Dec. 83.080/79, Anexo I, cód. 1.1.6 (caixões, tubulões, escafandro, mergulho, túneis pressurizados)'};
+  AGENTS.forEach(a=>{ if(T20[a.id]) a.t20=T20[a.id]; }); })();

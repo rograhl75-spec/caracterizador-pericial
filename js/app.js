@@ -1,6 +1,6 @@
 /* ===== Interface ===== */
 /* versão do app: mude junto com VERSAO em sw.js a cada publicação (o teste confere) */
-const APP_VERSAO = {n:66, data:'2026-12-02', hora:'19:42'}; /* hora de Brasília da publicação */
+const APP_VERSAO = {n:67, data:'2026-12-02', hora:'19:46'}; /* hora de Brasília da publicação */
 const versaoTxt = () => 'versão '+APP_VERSAO.n+' de '+APP_VERSAO.data.split('-').reverse().join('/')+(APP_VERSAO.hora?', '+APP_VERSAO.hora:'');
 const $ = (s,el=document)=>el.querySelector(s);
 const esc = s => String(s??'').replace(/[&<>"]/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -214,6 +214,7 @@ function rowCard(row,i){
    '<div class="fields">'+fld(i,'empresa','Empresa',row.empresa,'text')+fld(i,'funcao','Função',row.funcao,'text')+fld(i,'ini','Início',row.ini,'date')+fld(i,'fim','Fim',row.fim,'date')+
    '<label class="f wide" for="r'+i+'-agente"><span>Agente nocivo</span><select id="r'+i+'-agente" data-r="'+i+'" data-f="agente" data-re="1">'+agentSelect(row.agente)+'</select></label>'+
    sel(i,'tempo','Tempo exigido',row.tempo||a.tempo,[['25','25 anos'],['20','20 anos'],['15','15 anos']])+
+   (a.t20?'<p class="fine wide">20 anos só até 05/03/1997, nas atividades do '+esc(a.t20)+'. A partir de 06/03/1997 vale 25 anos (Dec. 2.172/97 e 3.048/99, Anexo IV); a simulação aplica essa troca sozinha.</p>':'')+
    (a.engine==='ruido'?'':cb(i,'epi','EPI eficaz informado no PPP/LTCAT',row.epi))+
    '</div><div class="fields ag">'+campos(row,i)+'</div><div class="res" id="res-'+i+'" aria-live="polite">'+resTable(row)+'</div></article>';
 }
@@ -226,7 +227,7 @@ function resTable(row){
 }
 /* tempo exigido: compara o tempo especial simulado com 15, 20 ou 25 anos (só quando todos os períodos têm o mesmo tempo exigido) */
 function situacaoTempo(t){
-  const tempos=[...new Set(S.caso.rows.map(r=>{ const ag=agById(r.agente); return +(r.tempo||(ag&&ag.tempo)||25); }))];
+  const tempos=[...new Set(S.caso.rows.flatMap(r=>{ const ag=agById(r.agente); const t=+(r.tempo||(ag&&ag.tempo)||25); return (t===20&&ag&&ag.t20&&r.fim>'1997-03-05')?(r.ini<='1997-03-05'?[20,25]:[25]):[t]; }))].sort((a,b)=>a-b);
   if(!S.caso.rows.length) return null;
   if(tempos.length!==1) return {misto:true, tempos};
   const T=tempos[0], req=T*365;
@@ -245,6 +246,7 @@ function totBar(){
 function pontosAtencao(c, soLista){
   const P=[], add=(i,t)=>P.push('<li>'+(i!==null?'<b>Período '+String(i+1).padStart(2,'0')+':</b> ':'')+t+'</li>');
   c.rows.forEach((r,i)=>{ const a=agById(r.agente); if(!a||!r.ini||!r.fim) return; const d=r.d||{};
+    if(+r.tempo===20&&a.t20&&r.fim>'1997-03-05') add(i,'tempo exigido de 20 anos só até 05/03/1997 ('+esc(a.t20)+'); o trecho a partir de 06/03/1997 conta como 25 anos (Dec. 2.172/97 e 3.048/99).');
     if(a.engine==='ruido'){
       if(r.fim>='2003-11-19') add(i,'para o trecho a partir de 19/11/2003, confira se o PPP informa a técnica (campo 15.5): a TNU exige menção expressa à NHO-01 ou à NR-15 (Temas 174 e 317), e o INSS exige o NEN da NHO-01 a partir de 01/01/2004; "dosímetro" sozinho não basta.');
       if(r.fim>='2004-01-01'&&(d.mr||'lavg')==='lavg'&&num(d.ne3)===null) add(i,'sem o NE em q = 3 (NHO-01), o critério do INSS fica sem dados a partir de 2004: informe o NE se o PPP ou o LTCAT o trouxer.');
@@ -1774,7 +1776,7 @@ function renderComparar(){
   if(ags.length<2) return h+'<p class="empty">Escolha pelo menos dois agentes.</p>';
   const lista=l=>'<ul>'+l.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul>';
   const linhas=[
-   ['Grupo e tempo', a=>esc(a.grupo)+' · <b>'+a.tempo+' anos</b>'],
+   ['Grupo e tempo', a=>esc(a.grupo)+' · <b>'+a.tempo+' anos</b>'+(a.t20?' <small>(20 anos até 05/03/1997 em algumas atividades)</small>':'')],
    ['Códigos', a=>[a.c53.length?'53.831: '+a.c53.join(', '):'', a.c83.length?'83.080: '+a.c83.join(', '):'', a.cIV?'Anexo IV: '+a.cIV:'Fora do Anexo IV'].filter(Boolean).map(esc).join('<br>')],
    ['Tipo de avaliação por época', a=>'<ul class="eras">'+ERAS.map((e,k)=>'<li><small>'+e+'</small> <b class="mxc mx-'+MX[a.mx[k]][1]+'">'+(a.mx[k]==='X'&&MXX[a.id]?esc(MXX[a.id].rot):MX[a.mx[k]][0])+'</b></li>').join('')+'</ul>'],
    ['Regra por período', a=>'<ul>'+a.periodos.map(p=>'<li><small>'+esc(p[0])+'</small> '+esc(p[2])+'</li>').join('')+'</ul>'],
