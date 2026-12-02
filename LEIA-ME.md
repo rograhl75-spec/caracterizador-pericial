@@ -43,6 +43,8 @@ Para atualizar, edite o arquivo no próprio GitHub (ícone de lápis) ou envie a
 
 ### Domínio próprio: `caracterizador.grahlconsultoria.com.br`
 
+Situação: DNS criado e arquivo `CNAME` publicado em 02/12/2026. Falta só marcar **Enforce HTTPS** em Settings → Pages quando o certificado sair.
+
 O app usa só endereços relativos e funciona em qualquer domínio. A troca segue esta ordem (fora dela, o site sai do ar, porque o endereço `github.io` passa a redirecionar para o domínio assim que ele é ativado):
 
 1. **DNS (Registro.br):** em registro.br → domínio `grahlconsultoria.com.br` → DNS → Editar zona → Nova entrada: tipo **CNAME**, nome **caracterizador**, dados **rograhl75-spec.github.io.** → Salvar. A propagação leva de minutos a algumas horas.
