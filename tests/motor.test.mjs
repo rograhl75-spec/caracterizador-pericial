@@ -444,3 +444,11 @@ test('saúde: todos os agentes químicos têm dados, sem ACGIH', async () => {
   const idx = fs.readFileSync(new URL('../index.html', import.meta.url), 'utf8');
   assert.match(idx, /dados\/saude\.js/);
 });
+
+test('ACGIH opcional nos anexos qualitativos (desligada por padrão)', async () => {
+  const fs = await import('node:fs');
+  const app = fs.readFileSync(new URL('../js/app.js', import.meta.url), 'utf8');
+  assert.match(app, /const acgihOn = \(\) => !!S\.ins\._acgih;/);
+  assert.match(app, /Incluir avaliação complementar pela ACGIH \(opcional: referência técnica, não é critério legal\)/);
+  assert.match(app, /if\(!acgihOn\(\)\) return '<div class="qacgih off">'/);
+});
