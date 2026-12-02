@@ -429,3 +429,18 @@ test('resumo trabalhista: regra 15.3, art. 193 §2º e aviso de fonte de consult
   assert.match(app, /Não redige laudo, não responde quesitos/);
   assert.match(app, /O Caracterizador não responde quesitos/);
 });
+
+test('saúde: todos os agentes químicos têm dados, sem ACGIH', async () => {
+  const fs = await import('node:fs');
+  const X = carregar();
+  const src = fs.readFileSync(new URL('../dados/saude.js', import.meta.url), 'utf8');
+  const { SAUDE } = (await import('node:vm')).runInNewContext(src + ';({SAUDE})');
+  for (const a of X.AGENTS.filter(a => a.engine === 'quimico')) {
+    const s = SAUDE[a.id]; assert.ok(s, a.id);
+    assert.ok(s.vias && s.efeitos.length && s.doencas.length && s.fontes.length, a.id);
+    for (const d of s.doencas) assert.match(d[1], /^[A-Z]\d{2}(\.\d)?$/, a.id + ' ' + d[0]);
+  }
+  assert.doesNotMatch(src, /ACGIH|a confirmar/i);
+  const idx = fs.readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+  assert.match(idx, /dados\/saude\.js/);
+});

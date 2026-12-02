@@ -1,6 +1,6 @@
 /* ===== Interface ===== */
 /* versão do app: mude junto com VERSAO em sw.js a cada publicação (o teste confere) */
-const APP_VERSAO = {n:69, data:'2026-12-02', hora:'19:53'}; /* hora de Brasília da publicação */
+const APP_VERSAO = {n:70, data:'2026-12-02', hora:'19:58'}; /* hora de Brasília da publicação */
 const versaoTxt = () => 'versão '+APP_VERSAO.n+' de '+APP_VERSAO.data.split('-').reverse().join('/')+(APP_VERSAO.hora?', '+APP_VERSAO.hora:'');
 const $ = (s,el=document)=>el.querySelector(s);
 const esc = s => String(s??'').replace(/[&<>"]/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -643,12 +643,14 @@ function esocialChip(a){ const L=typeof ESOCIAL24!=='undefined'&&ESOCIAL24[a.id]
 function saudeHtml(a){
   if(typeof SAUDE==='undefined') return ''; const s=SAUDE[a.id]; if(!s) return '';
   const lst=v=>Array.isArray(v)?v.filter(Boolean):(v?[v]:[]);
-  const linha=(rot,v)=>{ const L=lst(v); return L.length?'<tr><th>'+rot+'</th><td>'+L.map(x=>esc(String(x))).join('; ')+'</td></tr>':''; };
-  const doen=lst(s.doencas).map(d=>Array.isArray(d)?esc(d[0])+(d[1]?' <span class="mono">('+esc(d[1])+')</span>':''):esc(String(d)));
-  const fontes=lst(s.fontes).map(f=>Array.isArray(f)?(f[1]?'<a href="'+esc(f[1])+'" target="_blank" rel="noopener">'+esc(f[0])+' ↗</a>':esc(f[0])):esc(String(f)));
+  const cel=L=>L.length>1?'<ul class="sm-list">'+L.map(x=>'<li>'+x+'</li>').join('')+'</ul>':L.join('');
+  const linha=(rot,v)=>{ const L=lst(v).map(x=>esc(String(x))); return L.length?'<tr><th>'+rot+'</th><td>'+cel(L)+'</td></tr>':''; };
+  const doen=lst(s.doencas).map(d=>Array.isArray(d)?esc(d[0])+(d[1]?' <small>(<span class="mono">'+esc(d[1])+'</span>'+(d[2]?' · '+esc(d[2]):'')+')</small>':''):esc(String(d)));
+  const ROT_F=[[/pubchem/,'PubChem'],[/niosh/,'NIOSH'],[/ToxFAQ|atsdr/i,'ATSDR'],[/in\.gov\.br/,'DOU'],[/gov\.br\/trabalho/,'NR-07 (MTE)'],[/iarc/i,'IARC'],[/who\.int/,'OMS']];
+  const fontes=lst(s.fontes).map(f=>{ const u=Array.isArray(f)?f[1]:String(f), r=Array.isArray(f)?f[0]:((ROT_F.find(([re])=>re.test(u))||[0,''])[1]||(u.match(/\/\/([^/]+)/)||[0,u])[1]); return /^https:\/\//.test(u)?'<a href="'+esc(u)+'" target="_blank" rel="noopener">'+esc(r)+' ↗</a>':esc(r||u); });
   return '<details class="saude"><summary>Saúde: vias de absorção, órgãos-alvo, efeitos e doenças (CID-10)</summary><div class="scrollx"><table class="pt kvt"><tbody>'+
    linha('Vias de absorção',s.vias)+linha('Órgãos-alvo',s.orgaos)+linha('Efeitos',s.efeitos)+
-   (doen.length?'<tr><th>Doenças relacionadas</th><td>'+doen.join('; ')+'</td></tr>':'')+
+   (doen.length?'<tr><th>Doenças relacionadas</th><td>'+cel(doen)+'</td></tr>':'')+
    linha('IARC',s.iarc)+linha('LINACH',s.linach)+linha('Vigilância da saúde',s.vigilancia)+
    '</tbody></table></div>'+(lst(s.notas).length?'<p class="small">'+lst(s.notas).map(x=>esc(String(x))).join(' ')+'</p>':'')+
    '<p class="fine">Informação de consulta, resumida de fontes técnicas: não é diagnóstico nem estabelece nexo causal, que dependem de avaliação médica. Para a lista de doenças relacionadas ao trabalho, veja a Portaria GM/MS nº 1.999/2023 (LDRT).'+(fontes.length?' Fontes: '+fontes.join(' · ')+'.':'')+'</p></details>';
