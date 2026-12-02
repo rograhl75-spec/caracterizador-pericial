@@ -1,6 +1,6 @@
 /* ===== Interface ===== */
 /* versão do app: mude junto com VERSAO em sw.js a cada publicação (o teste confere) */
-const APP_VERSAO = {n:76, data:'2026-12-02', hora:'20:19'}; /* hora de Brasília da publicação */
+const APP_VERSAO = {n:77, data:'2026-12-02', hora:'20:25'}; /* hora de Brasília da publicação */
 const versaoTxt = () => 'versão '+APP_VERSAO.n+' de '+APP_VERSAO.data.split('-').reverse().join('/')+(APP_VERSAO.hora?', '+APP_VERSAO.hora:'');
 const $ = (s,el=document)=>el.querySelector(s);
 const esc = s => String(s??'').replace(/[&<>"]/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -1338,7 +1338,8 @@ function render(){ const sig=assinaturaFoco(); try{ renderInterno(); zonear(); }
   if(sig&&(document.activeElement===document.body||!document.activeElement)){ try{ const el=document.querySelector(sig); if(el) el.focus({preventScroll:true}); }catch(e){} } }
 function renderInterno(){
   const focoAntes=document.activeElement&&document.activeElement.id;
-  document.querySelectorAll('.tabs a').forEach(a=>a.setAttribute('aria-current', a.getAttribute('href')==='#'+S.tab?'page':'false'));
+  document.querySelectorAll('.tabs a, .bnav a').forEach(a=>a.setAttribute('aria-current', a.getAttribute('href')==='#'+S.tab?'page':'false'));
+  const bnm=document.getElementById('bnmais'); if(bnm) bnm.classList.toggle('on', !BNAV_PRI.includes(S.tab));
   const m=$('#main');
   m.innerHTML = ajudaHtml() + (S.tab==='inicio'?renderInicio(): S.tab==='busca'?renderBusca(): S.tab==='aposentadoria'?renderAposentadoria(): S.tab==='insalubridade'?renderInsal(): S.tab==='periculosidade'?renderPeric(): S.tab==='teses'?renderTeses(): S.tab==='perfil'?renderPerfil(): S.tab==='funcao'?renderFuncao(): renderBib());
   registrarVisto(); marcarSiglas(); prepararCampos(document.getElementById('main'), focoAntes); prepararRegioes(document.getElementById('main')); if(S.tab==='busca'){ const st=document.getElementById('buscastatus'), n=document.querySelectorAll('.sres .hit').length; if(st){ clearTimeout(render._bs); render._bs=setTimeout(()=>{ st.textContent=(S.gq||'').trim().length>=2?(n?n+' resultados para '+S.gq:'Nada encontrado para '+S.gq):''; },500); } }
@@ -2231,6 +2232,21 @@ document.addEventListener('click', ev=>{ const b=ev.target.closest('[data-cs="in
 
 document.getElementById('logo').src=BRAND.logo;
 document.getElementById('tabs').innerHTML = TABS.map(([k,t])=>'<a href="#'+k+'">'+t+'</a>').join('');
+/* barra de navegação inferior no celular (até 700 px): 4 seções principais e "Mais" */
+const BNAV_ICO={inicio:'M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z',aposentadoria:'M8 2h8v4H8zM5 5h3M16 5h3v16H5V5M9 12h6M9 16h4',insalubridade:'M9 3h6M10 3v6l-5 9a2 2 0 0 0 2 3h10a2 2 0 0 0 2-3l-5-9V3M7 15h10',periculosidade:'M12 3l10 18H2zM12 10v5M12 18v.5',mais:'M4 6h16M4 12h16M4 18h16'};
+const BNAV_PRI=['inicio','aposentadoria','insalubridade','periculosidade'], BNAV_CURTO={inicio:'Início',aposentadoria:'Aposent.',insalubridade:'Insalub.',periculosidade:'Pericul.'};
+const bnIco=k=>'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+BNAV_ICO[k]+'"/></svg>';
+(function(){ const n=document.createElement('nav'); n.className='bnav'; n.id='bnav'; n.setAttribute('aria-label','Seções (celular)');
+  n.innerHTML=BNAV_PRI.map(k=>'<a href="#'+k+'" data-bn="'+k+'" aria-label="'+TABS.find(t=>t[0]===k)[1]+'" title="'+TABS.find(t=>t[0]===k)[1]+'">'+bnIco(k)+'<span aria-hidden="true">'+BNAV_CURTO[k]+'</span></a>').join('')+
+   '<button type="button" id="bnmais" aria-expanded="false" aria-controls="bnmenu">'+bnIco('mais')+'<span>Mais</span></button>'+
+   '<div id="bnmenu" class="bnmenu" hidden>'+TABS.filter(([k])=>!BNAV_PRI.includes(k)).map(([k,t])=>'<a href="#'+k+'" data-bn="'+k+'">'+t+'</a>').join('')+'</div>';
+  document.body.appendChild(n);
+  const bt=n.querySelector('#bnmais'), mn=n.querySelector('#bnmenu'), fechar=()=>{ mn.hidden=true; bt.setAttribute('aria-expanded','false'); };
+  bt.addEventListener('click',ev=>{ ev.stopPropagation(); const ab=mn.hidden; mn.hidden=!ab; bt.setAttribute('aria-expanded',String(ab)); if(ab){ const f=mn.querySelector('a'); f&&f.focus(); } });
+  mn.addEventListener('click',fechar);
+  document.addEventListener('click',ev=>{ if(!mn.hidden&&!ev.target.closest('#bnav')) fechar(); });
+  document.addEventListener('keydown',ev=>{ if(ev.key==='Escape'&&!mn.hidden){ fechar(); bt.focus(); } });
+})();
 route();window.__appOk=true; /* js/compat.js mostra aviso se o app não chegou até aqui */
 /* campos do painel do CNIS: o texto fica só na memória desta tela (não é gravado no navegador) */
 document.addEventListener('input', ev=>{ const t=ev.target; if(!t||!t.dataset) return;
