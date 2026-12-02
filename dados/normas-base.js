@@ -131,7 +131,7 @@ const AGENTS = [
 
 /* ---------------- QUÍMICOS ---------------- */
 {id:'arsenio', nome:'Arsênio e compostos', grupo:'Químicos', engine:'quimico', tempo:25, c53:['1.2.1'], c83:['1.2.1'], cIV:'1.0.1', sheet:'ARSÊNICO', modo:'qual', linach:true, nr15:'Anexo 13', mx:['Q','Q','Q','Q']},
-{id:'asbestos', nome:'Asbestos (amianto)', grupo:'Químicos', engine:'quimico', tempo:20, c53:['1.2.10'], c83:['1.2.12'], cIV:'1.0.2', sheet:'ASBESTO', modo:'quant', linach:true, nr15:'Anexo 12 (2,0 f/cm³)', mx:['Q','L','L','L']},
+{id:'asbestos', nome:'Asbestos (amianto)', grupo:'Químicos', engine:'quimico', tempo:20, c53:['1.2.10'], c83:['1.2.12'], cIV:'1.0.2', sheet:'ASBESTO', modo:'quant', linach:true, nr15:'Anexo 12 (2,0 f/cm³)', mx:['Q','L','Q','Q']},
 {id:'benzeno', nome:'Benzeno e compostos', grupo:'Químicos', engine:'quimico', tempo:25, c53:['1.2.11'], c83:['1.2.10'], cIV:'1.0.3', sheet:'BENZENO', modo:'qual', linach:true, nr15:'Anexo 13-A', mx:['Q','Q','Q','Q']},
 {id:'berilio', nome:'Berílio e compostos', grupo:'Químicos', engine:'quimico', tempo:25, c53:['1.2.2'], c83:['1.2.2'], cIV:'1.0.4', sheet:'BERÍLIO', modo:'qual', linach:true, nr15:'—', mx:['Q','Q','Q','Q']},
 {id:'bromo', nome:'Bromo e compostos', grupo:'Químicos', engine:'quimico', tempo:25, c53:['1.2.9'], c83:['1.2.11'], cIV:'1.0.5', sheet:'BROMO', modo:'quant', nr15:'Anexo 11 (0,08 ppm)', mx:['Q','L','L','L']},
@@ -147,7 +147,7 @@ const AGENTS = [
 {id:'mercurio', nome:'Mercúrio e compostos', grupo:'Químicos', engine:'quimico', tempo:25, c53:['1.2.8'], c83:['1.2.8'], cIV:'1.0.15', sheet:'MERCÚRIO', modo:'quant', nr15:'Anexo 11 e Anexo 13', mx:['Q','X','X','X']},
 {id:'niquel', nome:'Níquel e compostos', grupo:'Químicos', engine:'quimico', tempo:25, c53:['1.2.9'], c83:['1.2.11'], cIV:'1.0.16', sheet:'NÍQUEL', modo:'qual', nr15:'Anexo 11 (níquel carbonila)', mx:['Q','Q','Q','Q']},
 {id:'petroleo', nome:'Petróleo, xisto, gás natural e derivados', grupo:'Químicos', engine:'quimico', tempo:25, c53:['1.2.11'], c83:['1.2.10'], cIV:'1.0.17', sheet:'PETRÓLEO E SEUS DERIVADOS', modo:'qual', linach:true, nr15:'Anexo 13 (hidrocarbonetos)', mx:['Q','Q','Q','Q']},
-{id:'silica', nome:'Sílica livre', grupo:'Químicos', engine:'quimico', tempo:25, c53:['1.2.10'], c83:['1.2.12'], cIV:'1.0.18', sheet:'POEIRAS MINERAIS', modo:'quant', linach:true, nr15:'Anexo 12', mx:['Q','L','L','L']},
+{id:'silica', nome:'Sílica livre', grupo:'Químicos', engine:'quimico', tempo:25, c53:['1.2.10'], c83:['1.2.12'], cIV:'1.0.18', sheet:'POEIRAS MINERAIS', modo:'quant', linach:true, nr15:'Anexo 12', mx:['Q','L','Q','Q']},
 {id:'outras', nome:'Outras substâncias químicas (grupos I e II)', grupo:'Químicos', engine:'quimico', tempo:25, c53:['1.2.11'], c83:['1.2.10'], cIV:'1.0.19', sheet:'TÓXICOS ORGÂNICOS', modo:'qual', linach:true, nr15:'Anexos 11 e 13', mx:['Q','X','X','X']},
 {id:'ouro', nome:'Ouro', grupo:'Químicos', engine:'quimico', tempo:25, c53:['1.2.9'], c83:['1.2.9'], cIV:null, sheet:'OURO', modo:'qual', nr15:'—', mx:['Q','N','N','N']},
 {id:'inorg', nome:'Outros tóxicos inorgânicos', grupo:'Químicos', engine:'quimico', tempo:25, c53:['1.2.9'], c83:['1.2.11'], cIV:null, sheet:'OUTROS TÓXICOS INORGÂNICOS', modo:'qual', nr15:'—', mx:['Q','N','N','N']},

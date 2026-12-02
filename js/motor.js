@@ -104,7 +104,7 @@ function avaliar(row, agent){
   else if(e==='vibracao') cuts=['1997-03-06','2014-08-13'];
   else if(e==='categoria') cuts=['1995-04-29'];
   else cuts=['1997-03-06'];
-  if(e==='quimico' && agent.linach && d.modo==='linach') cuts.push('2013-10-17','2014-10-08','2020-07-01');
+  if(e==='quimico' && agent.linach && (d.modo||'linach')==='linach') cuts.push('2013-10-17','2014-10-08','2020-07-01');
   if(row.epi && e!=='ruido' && e!=='eletricidade' && e!=='categoria' && e!=='ate97' && e!=='vibracao') cuts.push(EPI_INICIO);
 
   if(row.ini < LEI_3807) cuts.push(LEI_3807);
@@ -243,7 +243,7 @@ function avaliar(row, agent){
       else { base='Lei 9.032/95'; p=i=R('N','Após 28/04/1995 exige exposição a agente nocivo.'); }
     }
     else if(e==='quimico'){
-      const modo=d.modo||agent.modo, v=!!d.cond, c=num(d.conc), lt=num(d.lt);
+      const modo=d.modo||(agent.linach?'linach':agent.modo), v=!!d.cond, c=num(d.conc), lt=num(d.lt);
       if(ate97){ base='Dec. 53.831/64 ('+agent.c53.join(', ')+') · 83.080/79 ('+(agent.c83.join(', ')||'—')+')';
         p=i=R(v?'E':'N', v?'Operação descrita: presunção de exposição.':'Operação não descrita.'); }
       else if(!agent.cIV){ base='Não arrolado no Anexo IV'; p=i=R('N','Agente fora do Anexo IV a partir de 06/03/1997.'); }
