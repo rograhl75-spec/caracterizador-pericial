@@ -151,6 +151,11 @@ var A11_CAS = {
 "Xileno (xilol)": "1330-20-7"
 };
 var A11_IV = {
+"62-53-3": [
+"1.0.19",
+"Grupo I e II (aminas aromáticas: anilina)",
+"01.19.007"
+],
 "71-43-2": [
 "1.0.3",
 "benzeno",

@@ -13,7 +13,7 @@ const NR15_CORPO = [
 ],
 [
 "15.1.2",
-"(Revogado pela Portaria MTE nº 3.751, de 23 de novembro de 1990)"
+"(Revogado pela Portaria MTPS nº 3.751, de 23 de novembro de 1990)"
 ],
 [
 "15.1.3",

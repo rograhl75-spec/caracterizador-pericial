@@ -589,6 +589,9 @@ const A11 = [
 },
 {
 "n": "Cloroprene",
+"al": [
+"cloropreno"
+],
 "ppm": 20.0,
 "mg": 70.0,
 "g": "máximo",
@@ -635,6 +638,9 @@ const A11 = [
 },
 {
 "n": "1,2-Dibramoetano",
+"al": [
+"1,2-dibromoetano"
+],
 "ppm": 16.0,
 "mg": 110.0,
 "g": "médio",
@@ -879,6 +885,9 @@ const A11 = [
 },
 {
 "n": "Éter decloroetílico",
+"al": [
+"éter dicloroetílico"
+],
 "ppm": 4.0,
 "mg": 24.0,
 "g": "máximo",
@@ -1499,6 +1508,9 @@ const A11 = [
 },
 {
 "n": "Trifluormonobramometano",
+"al": [
+"trifluormonobromometano"
+],
 "ppm": 780.0,
 "mg": 4760.0,
 "g": "médio",
