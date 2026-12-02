@@ -4,7 +4,8 @@
  *  - NR-07, Anexo I, Quadros 1 (IBE/EE) e 2 (IBE/SC): redação da Portaria SEPRT 6.734/2020,
  *    com o Anexo I alterado pela Portaria MTP 567/2022 (texto vigente consultado no gov.br).
  *  - NR-07, Anexo III (RX OIT e espirometria) e Anexo V (cancerígenos).
- *  - LDRT: Portaria GM/MS 1.999/2023 (DOU 29/11/2023, Seção 1, p. 99 e seguintes), Lista A.
+ *  - LDRT: Portaria GM/MS 1.999/2023 (DOU 29/11/2023, Seção 1, p. 99 e seguintes), Lista A,
+ *    alterada pela Portaria GM/MS 5.674/2024 (sem mudança nos códigos destes agentes).
  *    Os códigos CID-10 seguem a LDRT, que usa em geral 3 caracteres (ex.: C92, não C92.0).
  *  - LINACH: Portaria Interministerial MTE/MS/MPS 9/2014 (DOU 08/10/2014, Seção 1, p. 140-142).
  * Formato de doencas: [nome, CID-10, 'LDRT' quando consta da Lista A da LDRT 2023, ou ''].
@@ -114,7 +115,7 @@ const SAUDE = {
     vigilancia: [
       'IBE/EE (NR-07, Anexo I, Quadro 1): ácido S-fenilmercaptúrico (S-PMA) na urina 45 µg/g creat., final de jornada, valor para não fumantes; ou ácido trans,trans-mucônico (TTMA) na urina 750 µg/g creat., final de jornada (na siderurgia mantém-se a regra vigente)',
       'Vigilância conforme NR-07 Anexo V, item 4.2.1: IN SSST nº 2/1995 e Portaria de Consolidação MS nº 5/2017, Anexos LXVIII a LXXI',
-      'Hemograma completo com contagem de plaquetas, semestral (IN SSST nº 2/1995, a que remete o item 4.2.1 do Anexo V da NR-07)',
+      'Hemograma completo com contagem de plaquetas e reticulócitos, no máximo a cada 6 meses (IN SSST nº 2/1995, itens 2.1.3 e 3.1.2, hoje Anexo X da IN MTP nº 2/2021; a NR-07, Anexo V, item 4.2.1, remete a essa IN)',
       'Agente cancerígeno: prontuário guardado por 40 anos (NR-07, Anexo V, item 4.1)'
     ],
     notas: 'Regras próprias: NR-15 Anexo 13-A (VRT-MPT e PPEOB). S-PMA e TTMA são inespecíficos em fumantes e com ácido sórbico na dieta (TTMA).',
@@ -212,7 +213,7 @@ const SAUDE = {
       ['Neoplasia maligna do rim, exceto pelve renal', 'C64', 'LDRT'],
       ['Edema pulmonar devido a produtos químicos', 'J68.1', 'LDRT'],
       ['Enfisema intersticial', 'J98.2', 'LDRT'],
-      ['Osteomalácia do adulto induzida por drogas', 'M83.5', 'LDRT'],
+      ['Outras osteomalácias do adulto induzidas por drogas', 'M83.5', 'LDRT'],
       ['Transtornos do nervo olfatório (anosmia)', 'G52.0', 'LDRT']
     ],
     iarc: 'Grupo 1 (cádmio e compostos)',
@@ -619,10 +620,10 @@ const SAUDE = {
     linach: 'Grupo 1 (óleos minerais não tratados ou pouco tratados; óleos de xisto; exaustão de motor diesel; benzeno); Grupo 2A (refino de petróleo); Grupo 2B (gasolina e escape de motor a gasolina — LINACH de 2014, anterior à reclassificação da IARC)',
     vigilancia: [
       'Seguir os IBE dos componentes (NR-07, Anexo I, Quadro 1): benzeno (S-PMA 45 µg/g creat. ou TTMA 750 µg/g creat.); n-hexano (2,5-hexanodiona sem hidrólise 0,5 mg/L, FJ); tolueno (tolueno no sangue 0,02 mg/L no início da última jornada da semana, tolueno na urina 0,03 mg/L ou orto-cresol 0,3 mg/g creat.); xilenos (ácido metilhipúrico na urina 1,5 mg/g creat., FJ, como publicado)',
-      'Exposição a benzeno: vigilância do NR-07 Anexo V, item 4.2.1 (IN SSST nº 2/1995 e PC MS nº 5/2017, Anexos LXVIII a LXXI), com hemograma completo e plaquetas',
+      'Exposição a benzeno: vigilância do NR-07 Anexo V, item 4.2.1 (IN SSST nº 2/1995 e PC MS nº 5/2017, Anexos LXVIII a LXXI), com hemograma completo, plaquetas e reticulócitos',
       'Exame dermatológico; audiometria quando houver solventes ototóxicos associados a ruído (a critério médico)'
     ],
-    notas: 'O texto da NR-07 (Anexo I, Quadro 1, na redação da Portaria MTP nº 567/2022) traz o ácido metilhipúrico com "1,5 mg/g creat."; a literatura técnica usa 1,5 g/g creat., o que sugere erro de unidade na publicação. Para o benzeno em combustíveis, aplicar também a NR-15 Anexo 13-A e, em postos revendedores, o Anexo 2 da NR-09 (benzeno em postos revendedores de combustíveis).',
+    notas: 'O texto da NR-07 (Anexo I, Quadro 1, na redação da Portaria MTP nº 567/2022) traz o ácido metilhipúrico com "1,5 mg/g creat."; a literatura técnica usa 1,5 g/g creat., o que sugere erro de unidade na publicação. Para o benzeno em combustíveis, aplicar também a NR-15 Anexo 13-A e, em postos revendedores, o Anexo IV da NR-20 (Portaria MTP nº 427/2021; antes, Anexo 2 da NR-09, Portaria MTb 1.109/2016).',
     fontes: [
       'https://www.cdc.gov/niosh/npg/npgd0299.html',
       'https://wwwn.cdc.gov/TSP/ToxFAQs/ToxFAQsDetails.aspx?faqid=423&toxid=75',
@@ -719,7 +720,7 @@ const SAUDE = {
     ],
     orgaos: ['pulmões', 'sistema nervoso central', 'rins', 'tireoide', 'pele'],
     doencas: [
-      ['Pneumoconiose devida a poeiras que contenham sílica (silicose)', 'J62.8', 'LDRT'],
+      ['Pneumoconiose devida a outras poeiras que contenham sílica (silicose)', 'J62.8', 'LDRT'],
       ['Neoplasia maligna dos brônquios e dos pulmões (sílica; arsênio)', 'C34', 'LDRT'],
       ['Formas especificadas de tremor, outras (mercúrio)', 'G25.2', 'LDRT'],
       ['Nefropatia induzida por metais pesados (mercúrio)', 'N14.3', 'LDRT'],
