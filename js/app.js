@@ -1,6 +1,6 @@
 /* ===== Interface ===== */
 /* versão do app: mude junto com VERSAO em sw.js a cada publicação (o teste confere) */
-const APP_VERSAO = {n:70, data:'2026-12-02', hora:'19:58'}; /* hora de Brasília da publicação */
+const APP_VERSAO = {n:71, data:'2026-12-02', hora:'19:59'}; /* hora de Brasília da publicação */
 const versaoTxt = () => 'versão '+APP_VERSAO.n+' de '+APP_VERSAO.data.split('-').reverse().join('/')+(APP_VERSAO.hora?', '+APP_VERSAO.hora:'');
 const $ = (s,el=document)=>el.querySelector(s);
 const esc = s => String(s??'').replace(/[&<>"]/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -914,14 +914,21 @@ function a13Lista(){
 /* Anexos qualitativos da NR-15 (dados/nr15-quali.js): texto da norma, critérios do próprio texto e resultado com o item */
 function qualiTexto(an){ const Q=typeof QUALI15!=='undefined'&&QUALI15[String(an.n)]; if(!Q) return '';
   return '<details class="qtexto" open><summary>Texto da norma (NR-15, Anexo '+esc(an.n)+')</summary><dl class="qtx">'+Q.texto.map(([i,t])=>'<dt>'+esc(i)+'</dt><dd>'+esc(t)+'</dd>').join('')+'</dl><p class="fine">Transcrição dos textos oficiais (anexo pelo PDF do MTE), conferida em 02/12/2026. <a href="'+esc(NR15_BASE_URL+Q.fonte)+'" target="_blank" rel="noopener">Abrir o PDF oficial ↗</a></p></details>'; }
-function qualiAcgihHtml(an){ const Q=QUALI15[String(an.n)], L=(Q&&Q.acgih)||[]; if(!L.length) return '';
-  return '<div class="qacgih"><p class="qlt"><b>Referência técnica da ACGIH</b> <span class="small">valores-limite de exposição (TLVs) da ACGIH, edição 2026 · não é critério legal</span></p><p class="small">Quem define a insalubridade é a NR-15. Os critérios da ACGIH ajudam a entender em que condições a exposição realmente leva à doença e a avaliar a proteção, mas não são critério legal, não substituem o texto do anexo e não mudam o resultado acima.</p><ul>'+L.map(t=>'<li>'+esc(t)+'</li>').join('')+'</ul></div>'; }
-function qualiNotas(an){ const Q=QUALI15[String(an.n)]; return qualiAcgihHtml(an)+(Q&&Q.notas&&Q.notas.length?'<ul class="qnotas">'+Q.notas.map(n=>'<li>'+esc(n)+'</li>').join('')+'</ul>':''); }
+/* ACGIH: avaliação complementar opcional (desligada por padrão): não é critério legal; quem define a insalubridade é a NR-15 */
+const acgihOn = () => !!S.ins._acgih;
+const temAcgih = t => /ACGIH/.test(t);
+function qualiTemAcgih(Q){ return !!Q&&(((Q.acgih||[]).length>0)||(Q.checklist||[]).some(g=>temAcgih(g.g)||g.itens.some(temAcgih))||(Q.notas||[]).some(temAcgih)); }
+function qualiAcgihHtml(an){ const Q=QUALI15[String(an.n)], L=(Q&&Q.acgih)||[]; if(!qualiTemAcgih(Q)) return '';
+  const tog='<label class="cb acgtog" for="acg-'+esc(String(an.n))+'"><input id="acg-'+esc(String(an.n))+'" type="checkbox" data-acgtog="1"'+(acgihOn()?' checked':'')+'><span>Incluir avaliação complementar pela ACGIH (opcional: referência técnica, não é critério legal)</span></label>';
+  if(!acgihOn()) return '<div class="qacgih off">'+tog+'</div>';
+  return '<div class="qacgih">'+tog+(L.length?'<p class="qlt"><b>Referência técnica da ACGIH</b> <span class="small">valores-limite de exposição (TLVs) da ACGIH, edição 2026 · não é critério legal</span></p><p class="small">Quem define a insalubridade é a NR-15. Os critérios da ACGIH ajudam a entender em que condições a exposição realmente leva à doença e a avaliar a proteção, mas não são critério legal, não substituem o texto do anexo e não mudam o resultado acima.</p><ul>'+L.map(t=>'<li>'+esc(t)+'</li>').join('')+'</ul>':'<p class="small">Os itens da ACGIH aparecem no check-list acima. Não são critério legal e não mudam o resultado.</p>')+'</div>'; }
+function qualiNotas(an){ const Q=QUALI15[String(an.n)], N=((Q&&Q.notas)||[]).filter(n=>acgihOn()||!temAcgih(n)); return qualiAcgihHtml(an)+(N.length?'<ul class="qnotas">'+N.map(n=>'<li>'+esc(n)+'</li>').join('')+'</ul>':''); }
 /* critérios do texto (decidem) e check-list de inspeção (roteiro; não muda o resultado) */
 function qualiCriteriosHtml(an){ const Q=QUALI15[String(an.n)], C=(Q&&Q.criterios)||[]; if(!C.length) return '';
   return '<fieldset class="qcrit"><legend>Critérios do anexo (decidem o resultado)</legend>'+C.map(c=>icb('q'+an.n+'_'+c.k, esc(c.rot)+' <small>(item '+esc(c.item)+')</small>')).join('')+'</fieldset>'; }
 function qualiChecklistHtml(an){ const Q=QUALI15[String(an.n)], L=(Q&&Q.checklist)||[]; if(!L.length) return '';
-  let tot=0, feitos=0; const grupos=L.map((g,gi)=>'<fieldset class="qchk"><legend>'+esc(g.g)+'</legend>'+g.itens.map((t,ii)=>{ const k='q'+an.n+'_c'+gi+'_'+ii; tot++; if(insv(k,false)) feitos++; return icb(k, esc(t)); }).join('')+'</fieldset>').join('');
+  let tot=0, feitos=0; const ver=t=>acgihOn()||!temAcgih(t);
+  const grupos=L.map((g,gi)=>{ if(!ver(g.g)) return ''; const it=g.itens.map((t,ii)=>{ if(!ver(t)) return ''; const k='q'+an.n+'_c'+gi+'_'+ii; tot++; if(insv(k,false)) feitos++; return icb(k, esc(t)); }).join(''); return it?'<fieldset class="qchk"><legend>'+esc(g.g)+'</legend>'+it+'</fieldset>':''; }).join('');
   return '<div class="qlista"><p class="qlt"><b>Check-list de caracterização</b> <span class="small">'+feitos+' de '+tot+' itens verificados · roteiro de inspeção baseado no anexo; não muda o resultado e sai na folha de consulta</span></p>'+grupos+'</div>'; }
 function qualiAvalia(an){ const r=qualiAvalia0(an); if(r.ok===true) r.txt+=' Antes de concluir, avalie a neutralização (NR-15, item 15.4.1): EPC ou EPI que elimine ou neutralize a exposição afasta o adicional.'; return r; }
 function qualiAvalia0(an){
@@ -1360,6 +1367,7 @@ document.addEventListener('input', ev=>{
     if(f==='tempo') v=+v;
     setPath(row,f,v); if(!isSim) save(); refreshCaso(i); return; }
   if(t.dataset.c){ S.caso[t.dataset.c]=t.value; save(); if(t.dataset.c==='sexo'){ const tb=$('#totbar'); if(tb) tb.innerHTML=totBar(); } return; }
+  if(t.dataset.acgtog!==undefined){ S.ins._acgih=t.checked; salvarCampo(); const id=t.id; render(); refocus(id); return; }
   if(t.dataset.ins!==undefined){ const k=t.dataset.ins; S.ins[k]= t.type==='checkbox'?t.checked:t.value; insToque();
     if(k==='q2sel' && t.value) S.ins.m=t.value.split('|')[0];
     if(k==='un'){ /* troca de unidade mantém a substância */ }
@@ -1440,7 +1448,7 @@ function freeze(node){
   c.querySelectorAll('table.t16 tbody tr').forEach(tr=>{ const i=tr.querySelector('input'); if(i && !i.checked) tr.remove(); });
   c.querySelectorAll('table.t16').forEach(tb=>{ if(!tb.querySelector('tbody tr')){ const p=document.createElement('p'); p.className='muted small'; p.textContent='Nenhum item marcado.'; tb.replaceWith(p); } });
   c.querySelectorAll('.sec16 details').forEach(d=>{ const h=d.previousElementSibling; if(h&&/^H[3-6]$/.test(h.tagName)){ const nx=d.nextElementSibling; if(!nx||/^H[3-6]$/.test(nx.tagName)) h.remove(); } d.remove(); });
-  c.querySelectorAll('.vbar, details:has(.q1grid)').forEach(e=>e.remove());
+  c.querySelectorAll('.vbar, details:has(.q1grid), .qacgih.off, label.acgtog').forEach(e=>e.remove());
   c.querySelectorAll('.opts').forEach(o=>{ o.querySelectorAll('.opt').forEach(l=>{ const i=l.querySelector('input'); if(i && !i.checked) l.remove(); }); o.querySelectorAll('.a13ag').forEach(h=>{ const nx=h.nextElementSibling; if(!nx||!nx.classList.contains('opt')) h.remove(); }); });
   c.querySelectorAll('input, select').forEach(el=>{
     const orig = el;

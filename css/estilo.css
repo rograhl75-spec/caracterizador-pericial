@@ -969,3 +969,5 @@ table.calc input[data-vib][data-col="0"]{min-width:12ch}
 details.saude table.kvt th{ text-align:left; width:22%; vertical-align:top; white-space:normal; }
 details.saude table.kvt td{ vertical-align:top; }
 @media (max-width:700px){ details.saude table.kvt th{ width:auto; } }
+.qacgih.off{ border-style:dashed; }
+.qacgih .acgtog{ margin:0; }
