@@ -1,6 +1,6 @@
 /* ===== Interface ===== */
 /* versão do app: mude junto com VERSAO em sw.js a cada publicação (o teste confere) */
-const APP_VERSAO = {n:53, data:'2026-12-01', hora:'23:06'}; /* hora de Brasília da publicação */
+const APP_VERSAO = {n:54, data:'2026-12-01', hora:'23:08'}; /* hora de Brasília da publicação */
 const versaoTxt = () => 'versão '+APP_VERSAO.n+' de '+APP_VERSAO.data.split('-').reverse().join('/')+(APP_VERSAO.hora?', '+APP_VERSAO.hora:'');
 const $ = (s,el=document)=>el.querySelector(s);
 const esc = s => String(s??'').replace(/[&<>"]/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -1286,7 +1286,7 @@ document.addEventListener('input', ev=>{
   if(t.dataset.st){ S[t.dataset.st]=t.value; const id=t.id; render(); refocus(id); return; }
   if(t.dataset.q){ S.q=t.value; clearTimeout(window.__libq); window.__libq=setTimeout(()=>{ render(); refocus('lib-q'); },220); return; }
   if(t.dataset.lib){ S.lib=t.value; render(); return; }
-  if(t.dataset.agsel){ S.ag=t.value; render(); return; }
+  if(t.dataset.agsel){ S.ag=t.value; render(); topoFicha(); return; }
 });
 document.addEventListener('click', ev=>{
   const tab=ev.target.closest('.tabs a'); if(tab && tab.getAttribute('href')===location.hash){ route(); return; }
@@ -1294,7 +1294,7 @@ document.addEventListener('click', ev=>{
   if(b.dataset.focusg){ const g=$('#gq'); g.focus(); g.scrollIntoView({block:'center'}); return; }
   if(b.dataset.go){ go(b.dataset.go); window.scrollTo(0,0); return; }
   if(b.dataset.gq){ const g=$('#gq'); g.value=b.dataset.gq; S.gq=b.dataset.gq; render(); return; }
-  if(b.dataset.ag){ S.ag=b.dataset.ag; if(!(S.tab==='aposentadoria'&&S.ap==='agentes')){ S.ap='agentes'; location.hash='aposentadoria/agentes'; } else { render(); } if(b.tagName==='BUTTON'){ const f=$('.ficha'); if(f&&window.innerWidth<860) f.scrollIntoView({behavior:'smooth'}); } return; }
+  if(b.dataset.ag){ S.ag=b.dataset.ag; if(!(S.tab==='aposentadoria'&&S.ap==='agentes')){ S.ap='agentes'; location.hash='aposentadoria/agentes'; } else { render(); } topoFicha(); return; }
   if(b.dataset.a11!==undefined){ S.ins.sub=+b.dataset.a11; delete S.ins.un; render(); const sc=$('.subcalc'); if(sc){ sc.scrollIntoView({behavior:'smooth',block:'nearest'}); const f=sc.querySelector('input,select,button'); if(f) f.focus({preventScroll:true}); } return; }
   if(b.dataset.a11clr){ delete S.ins.sub; delete S.ins.un; render(); return; }
   if(b.dataset.npsr!==undefined||b.dataset.npsx!==undefined){ const k=b.dataset.npsr??b.dataset.npsx, row=k==='s'?simRow():S.caso.rows[+k]; row.d=row.d||{}; const o=row.d.nps||(row.d.nps={}); const n=Object.keys(o).length; if(b.dataset.npsr!==undefined){ o[Math.max(n,1)]={0:'',1:''}; if(!n) o[0]={0:'',1:''}; } else if(n>1) delete o[n-1]; if(k!=='s') save(); render(); return; }
@@ -1565,6 +1565,8 @@ function copiar(txt, ok){
   copiarAntigo(txt,fim);
 }
 function copiarAntigo(txt,fim){ const t=document.createElement('textarea'); t.value=txt; t.style.position='fixed'; t.style.opacity='0'; document.body.appendChild(t); t.select(); try{ document.execCommand('copy'); fim(); }catch(e){ avisar('Não foi possível copiar automaticamente.'); } t.remove(); }
+/* ao trocar de agente, a ficha nova começa do topo (no celular a lista fica acima da ficha) */
+function topoFicha(){ requestAnimationFrame(()=>{ const f=$('.ficha'); if(!f) return; const bd=$('.band'), alto=bd?bd.offsetHeight:0, y=f.getBoundingClientRect().top-alto-8; if(window.innerWidth<860||y<0) window.scrollTo({top:Math.max(0,scrollY+y)}); }); }
 function destacar(id){ const el=document.getElementById(id); if(!el) return; el.classList.add('alvo'); el.scrollIntoView({block:'start'}); setTimeout(()=>el.classList.remove('alvo'),2600); }
 
 /* ---------- Regra na data: o que valia numa data, agente por agente ---------- */
