@@ -359,3 +359,13 @@ test('Selos por faixa da ficha (mxp): vibração, categoria, sílica e asbesto',
   assert.equal(ag('categoria').mxp.join(''), 'PN');
   assert.equal(ag('calor').mx[0], 'X');
 });
+
+test('botão de sugestão: fichas e rodapé abrem o WhatsApp da GRAHL', async () => {
+  const fs = await import('node:fs');
+  const app = fs.readFileSync(new URL('../js/app.js', import.meta.url), 'utf8');
+  const idx = fs.readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+  assert.match(app, /Copiar link<\/button>'\+sugBtn\(key\); \}/);
+  assert.match(app, /SUG_WA='5543988486888'/);
+  assert.match(app, /https:\/\/wa\.me\/'\+SUG_WA/);
+  assert.match(idx, /data-sug="" class="sugrod"/);
+});

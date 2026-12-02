@@ -1,6 +1,6 @@
 /* ===== Interface ===== */
 /* versão do app: mude junto com VERSAO em sw.js a cada publicação (o teste confere) */
-const APP_VERSAO = {n:57, data:'2026-12-02', hora:'17:22'}; /* hora de Brasília da publicação */
+const APP_VERSAO = {n:58, data:'2026-12-02', hora:'17:31'}; /* hora de Brasília da publicação */
 const versaoTxt = () => 'versão '+APP_VERSAO.n+' de '+APP_VERSAO.data.split('-').reverse().join('/')+(APP_VERSAO.hora?', '+APP_VERSAO.hora:'');
 const $ = (s,el=document)=>el.querySelector(s);
 const esc = s => String(s??'').replace(/[&<>"]/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -1119,7 +1119,18 @@ function destinoValido(dest){ const i=dest.indexOf(':'); if(i<1) return false; c
 /* depois de escolher um anexo, leva a tela até o conteúdo dele (a lista de anexos ocupa a primeira tela inteira em notebooks e celulares) */
 function irAoAnexo(id){ const el=document.getElementById(id); if(!el) return; const hd=document.querySelector('header.band'); const topo=hd&&getComputedStyle(hd).position==='sticky'&&!hd.classList.contains('esconde')?hd.getBoundingClientRect().bottom:0; const r=el.getBoundingClientRect(); if(r.top>=topo&&r.top<innerHeight*0.45) return; window.scrollTo({top:Math.max(0,r.top+window.scrollY-topo-8), behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'}); }
 document.addEventListener('change', ev=>{ const t=ev.target; if(!t.dataset||!t.dataset.anxsel) return; if(t.dataset.anxsel==='a15'){ S.a15=isNaN(+t.value)?t.value:+t.value; render(); const el=document.getElementById('anx15sel'); if(el) el.focus({preventScroll:true}); irAoAnexo('pinsal'); } else { S.a16=t.value; render(); const el=document.getElementById('anx16sel'); if(el) el.focus({preventScroll:true}); irAoAnexo('pperic'); } });
-function linkBtn(key){ return '<button class="ghost sm" data-golink="'+esc(key)+'" title="Copiar o endereço direto desta consulta">Copiar link</button>'; }
+function linkBtn(key){ return '<button class="ghost sm" data-golink="'+esc(key)+'" title="Copiar o endereço direto desta consulta">Copiar link</button>'+sugBtn(key); }
+// Sugestões dos usuários: abre o WhatsApp da GRAHL com tela, link e versão já preenchidos
+const SUG_WA='5543988486888';
+function sugBtn(key){ return '<button class="ghost sm sugbtn" data-sug="'+esc(key||'')+'" title="Encontrou um erro ou tem uma sugestão? Envie pelo WhatsApp">Sugerir correção</button>'; }
+function sugTexto(b){
+  const aba=document.querySelector('.tabs a[aria-current="page"]'), cx=b&&b.closest('article,section.panel'), tit=cx&&cx.querySelector('h2,h3'), h=document.querySelector('main h2');
+  const tela=[(aba&&aba.textContent.trim())||'', ((tit||h)&&(tit||h).textContent.trim())||''].filter((x,i,a)=>x&&a.indexOf(x)===i).join(' › ');
+  const key=b&&b.dataset.sug, link=key?linkDireto(key):location.href;
+  return 'Sugestão para o Caracterizador Pericial\nVersão '+APP_VERSAO.n+' ('+brData(APP_VERSAO.data)+')\n'+(tela?'Tela: '+tela+'\n':'')+'Link: '+link+'\n\nMinha sugestão ou correção:\n';
+}
+document.addEventListener('click', ev=>{ const b=ev.target.closest&&ev.target.closest('[data-sug]'); if(!b) return; ev.preventDefault(); window.open('https://wa.me/'+SUG_WA+'?text='+encodeURIComponent(sugTexto(b)),'_blank','noopener'); });
+
 document.addEventListener('click', ev=>{ const a=ev.target.closest('[data-vres]'); if(!a) return; ev.preventDefault(); const v=document.getElementById('pres'); if(v){ const hd=document.querySelector('header.band'); const topo=hd&&getComputedStyle(hd).position==='sticky'?Math.max(0,hd.getBoundingClientRect().bottom):0; window.scrollTo(0, v.getBoundingClientRect().top+window.scrollY-topo-8); v.focus({preventScroll:true}); } });
 document.addEventListener('click', ev=>{ const b=ev.target.closest('[data-irper]'); if(!b) return; const i=b.dataset.irper; setTimeout(()=>{ const el=document.getElementById('r'+i+'-ini'); if(el){ const art=el.closest('article,section')||el; const hd=document.querySelector('header.band'); const topo=hd&&getComputedStyle(hd).position==='sticky'?hd.getBoundingClientRect().bottom:0; window.scrollTo(0, art.getBoundingClientRect().top+window.scrollY-topo-8); el.focus({preventScroll:true}); } },120); });
 document.addEventListener('click', ev=>{ const b=ev.target.closest('[data-golink]'); if(!b) return; copiar(linkDireto(b.dataset.golink),'Link copiado. Quem abrir vai direto a esta consulta.'); });
