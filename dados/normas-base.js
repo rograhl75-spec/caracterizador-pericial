@@ -60,7 +60,7 @@ const AGENTS = [
   'A declaração de EPI eficaz não afasta o enquadramento por ruído.'],
  juris:['T:stj694','T:stj1083','T:tnu174','T:tnu317','T:stf555']},
 
-{id:'calor', nome:'Calor', grupo:'Físicos', engine:'calor', tempo:25, c53:['1.1.1'], c83:['1.1.1'], cIV:'2.0.4', sheet:'CALOR', nr15:'Anexo 3', mx:['L','L','L','L'],
+{id:'calor', nome:'Calor', grupo:'Físicos', engine:'calor', tempo:25, c53:['1.1.1'], c83:['1.1.1'], cIV:'2.0.4', sheet:'CALOR', nr15:'Anexo 3', mx:['X','L','L','L'],
  periodos:[
   ['até 05/03/1997','Dec. 53.831/64 (1.1.1) e 83.080/79 (1.1.1)','TE acima de 28 °C de fonte artificial; ou alimentação de caldeiras a carvão ou lenha; ou atividades do Anexo II do 83.080/79, códigos 2.5.1, 2.5.2 e 2.5.5 (IN 128/2022, art. 293, I, a, 2, red. IN 141/2022)'],
   ['06/03/1997 a 10/12/2019','Dec. 2.172/97 e 3.048/99 (2.0.4)','Acima dos LT do Anexo 3 da NR-15 (redação original: Quadros 1, 2 e 3)'],
@@ -131,7 +131,7 @@ const AGENTS = [
 
 /* ---------------- QUÍMICOS ---------------- */
 {id:'arsenio', nome:'Arsênio e compostos', grupo:'Químicos', engine:'quimico', tempo:25, c53:['1.2.1'], c83:['1.2.1'], cIV:'1.0.1', sheet:'ARSÊNICO', modo:'qual', linach:true, nr15:'Anexo 13', mx:['Q','Q','Q','Q']},
-{id:'asbestos', nome:'Asbestos (amianto)', grupo:'Químicos', engine:'quimico', tempo:20, c53:['1.2.10'], c83:['1.2.12'], cIV:'1.0.2', sheet:'ASBESTO', modo:'quant', linach:true, nr15:'Anexo 12 (2,0 f/cm³)', mx:['Q','L','Q','Q']},
+{id:'asbestos', nome:'Asbestos (amianto)', grupo:'Químicos', engine:'quimico', tempo:20, c53:['1.2.10'], c83:['1.2.12'], cIV:'1.0.2', sheet:'ASBESTO', modo:'quant', linach:true, nr15:'Anexo 12 (2,0 f/cm³)', mx:['Q','L','X','Q'], mxp:['Q','L','Q','Q']},
 {id:'benzeno', nome:'Benzeno e compostos', grupo:'Químicos', engine:'quimico', tempo:25, c53:['1.2.11'], c83:['1.2.10'], cIV:'1.0.3', sheet:'BENZENO', modo:'qual', linach:true, nr15:'Anexo 13-A', mx:['Q','Q','Q','Q']},
 {id:'berilio', nome:'Berílio e compostos', grupo:'Químicos', engine:'quimico', tempo:25, c53:['1.2.2'], c83:['1.2.2'], cIV:'1.0.4', sheet:'BERÍLIO', modo:'qual', linach:true, nr15:'—', mx:['Q','Q','Q','Q']},
 {id:'bromo', nome:'Bromo e compostos', grupo:'Químicos', engine:'quimico', tempo:25, c53:['1.2.9'], c83:['1.2.11'], cIV:'1.0.5', sheet:'BROMO', modo:'quant', nr15:'Anexo 11 (0,08 ppm)', mx:['Q','L','L','L']},
@@ -147,7 +147,7 @@ const AGENTS = [
 {id:'mercurio', nome:'Mercúrio e compostos', grupo:'Químicos', engine:'quimico', tempo:25, c53:['1.2.8'], c83:['1.2.8'], cIV:'1.0.15', sheet:'MERCÚRIO', modo:'quant', nr15:'Anexo 11 e Anexo 13', mx:['Q','X','X','X']},
 {id:'niquel', nome:'Níquel e compostos', grupo:'Químicos', engine:'quimico', tempo:25, c53:['1.2.9'], c83:['1.2.11'], cIV:'1.0.16', sheet:'NÍQUEL', modo:'qual', nr15:'Anexo 11 (níquel carbonila)', mx:['Q','Q','Q','Q']},
 {id:'petroleo', nome:'Petróleo, xisto, gás natural e derivados', grupo:'Químicos', engine:'quimico', tempo:25, c53:['1.2.11'], c83:['1.2.10'], cIV:'1.0.17', sheet:'PETRÓLEO E SEUS DERIVADOS', modo:'qual', linach:true, nr15:'Anexo 13 (hidrocarbonetos)', mx:['Q','Q','Q','Q']},
-{id:'silica', nome:'Sílica livre', grupo:'Químicos', engine:'quimico', tempo:25, c53:['1.2.10'], c83:['1.2.12'], cIV:'1.0.18', sheet:'POEIRAS MINERAIS', modo:'quant', linach:true, nr15:'Anexo 12', mx:['Q','L','Q','Q']},
+{id:'silica', nome:'Sílica livre', grupo:'Químicos', engine:'quimico', tempo:25, c53:['1.2.10'], c83:['1.2.12'], cIV:'1.0.18', sheet:'POEIRAS MINERAIS', modo:'quant', linach:true, nr15:'Anexo 12', mx:['Q','L','X','Q'], mxp:['Q','L','Q','Q']},
 {id:'outras', nome:'Outras substâncias químicas (grupos I e II)', grupo:'Químicos', engine:'quimico', tempo:25, c53:['1.2.11'], c83:['1.2.10'], cIV:'1.0.19', sheet:'TÓXICOS ORGÂNICOS', modo:'qual', linach:true, nr15:'Anexos 11 e 13', mx:['Q','X','X','X']},
 {id:'ouro', nome:'Ouro', grupo:'Químicos', engine:'quimico', tempo:25, c53:['1.2.9'], c83:['1.2.9'], cIV:null, sheet:'OURO', modo:'qual', nr15:'—', mx:['Q','N','N','N']},
 {id:'inorg', nome:'Outros tóxicos inorgânicos', grupo:'Químicos', engine:'quimico', tempo:25, c53:['1.2.9'], c83:['1.2.11'], cIV:null, sheet:'OUTROS TÓXICOS INORGÂNICOS', modo:'qual', nr15:'—', mx:['Q','N','N','N']},
@@ -172,7 +172,7 @@ const AGENTS = [
  perito:[PERITO_PADRAO,'Nas associações de agentes acima do LT, vale o enquadramento que exigir menor tempo (4.0.0).'],
  inss:['IN 128/2022, art. 302: associação de agentes enquadra exclusivamente nas atividades do código 4.0.0.'], juris:[]},
 
-{id:'categoria', nome:'Categoria profissional', grupo:'Associação e categoria', engine:'categoria', tempo:25, c53:['2.x'], c83:['Anexo II'], cIV:null, sheet:null, nr15:'—', mx:['P','N','N','N'],
+{id:'categoria', nome:'Categoria profissional', grupo:'Associação e categoria', engine:'categoria', tempo:25, c53:['2.x'], c83:['Anexo II'], cIV:null, sheet:null, nr15:'—', mx:['P','N','N','N'], mxp:['P','N'],
  periodos:[
   ['até 28/04/1995','Dec. 53.831/64 (2.x) e Anexo II do Dec. 83.080/79','Enquadramento pela atividade ou grupo profissional (presunção legal)'],
   ['a partir de 29/04/1995','Lei 9.032/95','Exige prova de exposição efetiva a agente nocivo']],

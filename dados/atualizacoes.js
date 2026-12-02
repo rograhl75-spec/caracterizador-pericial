@@ -14,6 +14,9 @@ const MXX = {
  chumbo:{rot:'Qualitativo ou LT', nota:'Chumbo: quantitativo pelo Anexo 11 da NR-15 (LT 0,1 mg/m³), mas algumas atividades estão no Anexo 13 e são avaliadas qualitativamente.'},
  mercurio:{rot:'Qualitativo ou LT', nota:'Mercúrio: formas inorgânicas pelo Anexo 11 (LT 0,04 mg/m³); compostos orgânicos pelo Anexo 13 (qualitativo).'},
  cloro:{rot:'Qualitativo ou LT', nota:'Cloro e compostos: cloro, cloreto de vinila e outros têm LT no Anexo 11; organoclorados e demais atividades do cód. 1.0.9 são avaliados qualitativamente. Cloreto de vinila e PCB são cancerígenos LINACH.'},
+ calor:{rot:'Atividade ou LT', nota:'Calor (até 05/03/1997): o Decreto 53.831/64 (1.1.1) exige temperatura efetiva acima de 28 °C, medida; o Decreto 83.080/79 (1.1.1) enquadra também pela atividade (alimentação de caldeiras a carvão ou lenha e atividades do Anexo I).'},
+ silica:{rot:'LT, depois LINACH', nota:'Sílica livre: LT do Anexo 12 da NR-15 até 16/10/2013; a partir de 17/10/2013 (Decreto 8.123/13), e para o INSS desde 08/10/2014 (IN 128/2022, art. 298), avaliação qualitativa como cancerígeno do Grupo 1 da LINACH.'},
+ asbestos:{rot:'LT, depois LINACH', nota:'Asbesto: LT do Anexo 12 da NR-15 até 16/10/2013; a partir de 17/10/2013 (Decreto 8.123/13), e para o INSS desde 08/10/2014 (IN 128/2022, art. 298), avaliação qualitativa como cancerígeno do Grupo 1 da LINACH.'},
  outras:{rot:'Qualitativo ou LT', nota:'Outras substâncias (cód. 1.0.19): algumas têm LT no Anexo 11 (estireno, butadieno, acrilonitrila, TDI); as demais, como aminas aromáticas, são qualitativas. Várias são cancerígenas da LINACH.'}
 };
 
@@ -31,6 +34,7 @@ const MXX = {
    ['10/09/2012 a 12/08/2014','Idem + NHO-09/NHO-10 facultadas','Metodologia Fundacentro já disponível; LT do Anexo 8 ainda não vigente'],
    ['a partir de 13/08/2014','Dec. 3.048/99 (2.0.2) + Anexo 8 da NR-15','VCI: aren > 1,1 m/s² ou VDVR > 21,0 m/s¹·⁷⁵; VMB: aren > 5 m/s²']];
   v.mx=['Q','X','X','L'];
+  v.mxp=['Q','X','X','L'];
   v.perito=[PERITO_PADRAO,
    'De 06/03/1997 a 12/08/2014, o Decreto enquadra os trabalhos com perfuratrizes e marteletes pneumáticos (2.0.2). Como o código 2.0.0 admite "exposição acima dos limites de tolerância especificados", a ferramenta também enquadra a medição acima da referência ISO escolhida.',
    'O EPI não atenua vibração de forma comprovada: a informação de EPI eficaz não afasta o enquadramento (Manual INSS 2018, item 2.7.1.5).'];
