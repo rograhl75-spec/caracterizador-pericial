@@ -380,3 +380,13 @@ test('insalubridade: exemplo sinalizado, vocabulário trabalhista e dados salvos
   assert.match(app, /localStorage\.setItem\('caracterizador:campo'/);
   assert.doesNotMatch(app, /Enquadra no grau /);
 });
+
+test('LINACH: padrão só para agentes do Grupo 1; parciais começam pela avaliação comum', () => {
+  assert.equal(X.agente('fosforo').linach, false);
+  assert.equal(X.modoQuim(X.agente('benzeno'), {}), 'linach');
+  assert.equal(X.modoQuim(X.agente('cloro'), {}), 'quant');
+  assert.equal(X.modoQuim(X.agente('cromo'), {}), 'qual');
+  assert.equal(X.modoQuim(X.agente('niquel'), {}), 'qual');
+  assert.equal(X.agente('niquel').linach, true);
+  assert.equal(X.modoQuim(X.agente('cloro'), {modo:'linach'}), 'linach');
+});
