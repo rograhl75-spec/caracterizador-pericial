@@ -1,6 +1,6 @@
 /* ===== Interface ===== */
 /* versão do app: mude junto com VERSAO em sw.js a cada publicação (o teste confere) */
-const APP_VERSAO = {n:49, data:'2026-12-02', hora:'22:47'}; /* hora de Brasília da publicação */
+const APP_VERSAO = {n:50, data:'2026-12-01', hora:'22:54'}; /* hora de Brasília da publicação */
 const versaoTxt = () => 'versão '+APP_VERSAO.n+' de '+APP_VERSAO.data.split('-').reverse().join('/')+(APP_VERSAO.hora?', '+APP_VERSAO.hora:'');
 const $ = (s,el=document)=>el.querySelector(s);
 const esc = s => String(s??'').replace(/[&<>"]/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -850,7 +850,9 @@ function a13Lista(){
 /* Anexos qualitativos da NR-15 (dados/nr15-quali.js): texto da norma, critérios do próprio texto e resultado com o item */
 function qualiTexto(an){ const Q=typeof QUALI15!=='undefined'&&QUALI15[String(an.n)]; if(!Q) return '';
   return '<details class="qtexto" open><summary>Texto da norma (NR-15, Anexo '+esc(an.n)+')</summary><dl class="qtx">'+Q.texto.map(([i,t])=>'<dt>'+esc(i)+'</dt><dd>'+esc(t)+'</dd>').join('')+'</dl><p class="fine">Transcrição dos textos oficiais (anexo pelo PDF do MTE), conferida em 02/12/2026. <a href="'+esc(NR15_BASE_URL+Q.fonte)+'" target="_blank" rel="noopener">Abrir o PDF oficial ↗</a></p></details>'; }
-function qualiNotas(an){ const Q=QUALI15[String(an.n)]; return Q&&Q.notas&&Q.notas.length?'<ul class="qnotas">'+Q.notas.map(n=>'<li>'+esc(n)+'</li>').join('')+'</ul>':''; }
+function qualiAcgihHtml(an){ const Q=QUALI15[String(an.n)], L=(Q&&Q.acgih)||[]; if(!L.length) return '';
+  return '<div class="qacgih"><p class="qlt"><b>Referência técnica da ACGIH</b> <span class="small">TLVs and BEIs 2026 · não é critério legal</span></p><p class="small">Quem define a insalubridade é a NR-15. Os critérios da ACGIH ajudam a entender em que condições a exposição realmente leva à doença e a avaliar a proteção, mas não são critério legal, não substituem o texto do anexo e não mudam o resultado acima.</p><ul>'+L.map(t=>'<li>'+esc(t)+'</li>').join('')+'</ul></div>'; }
+function qualiNotas(an){ const Q=QUALI15[String(an.n)]; return qualiAcgihHtml(an)+(Q&&Q.notas&&Q.notas.length?'<ul class="qnotas">'+Q.notas.map(n=>'<li>'+esc(n)+'</li>').join('')+'</ul>':''); }
 /* critérios do texto (decidem) e check-list de inspeção (roteiro; não muda o resultado) */
 function qualiCriteriosHtml(an){ const Q=QUALI15[String(an.n)], C=(Q&&Q.criterios)||[]; if(!C.length) return '';
   return '<fieldset class="qcrit"><legend>Critérios do anexo (decidem o resultado)</legend>'+C.map(c=>icb('q'+an.n+'_'+c.k, esc(c.rot)+' <small>(item '+esc(c.item)+')</small>')).join('')+'</fieldset>'; }
