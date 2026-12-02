@@ -1,6 +1,6 @@
 /* ===== Interface ===== */
 /* versão do app: mude junto com VERSAO em sw.js a cada publicação (o teste confere) */
-const APP_VERSAO = {n:68, data:'2026-12-02', hora:'19:47'}; /* hora de Brasília da publicação */
+const APP_VERSAO = {n:69, data:'2026-12-02', hora:'19:53'}; /* hora de Brasília da publicação */
 const versaoTxt = () => 'versão '+APP_VERSAO.n+' de '+APP_VERSAO.data.split('-').reverse().join('/')+(APP_VERSAO.hora?', '+APP_VERSAO.hora:'');
 const $ = (s,el=document)=>el.querySelector(s);
 const esc = s => String(s??'').replace(/[&<>"]/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -650,7 +650,7 @@ function quesitosLista(k){ if(typeof QUESITOS==='undefined') return []; if(k==='
 function quesitosHtml(k, titulo){ const L=quesitosLista(k); if(!L.length) return '';
   const nG=(k==='ins'||k==='per'||typeof QUESITOS==='undefined')?0:QUESITOS.ap_geral.length, esp=L.slice(nG), ger=L.slice(0,nG);
   const ol=(xs,ini)=>'<ol start="'+ini+'">'+xs.map(q=>'<li>'+esc(q)+'</li>').join('')+'</ol>';
-  return '<details class="quesitos"><summary>'+esc(titulo||'Roteiro de quesitos')+'</summary>'+(nG?'<p class="small"><b>Quesitos próprios deste agente</b></p>'+ol(esp,nG+1)+'<details class="qger"><summary>Quesitos gerais da aposentadoria especial (iguais para todos os agentes)</summary>'+ol(ger,1)+'</details>':ol(L,1))+'<div class="btns"><button type="button" class="ghost sm" data-copyq="'+esc(k)+'">Copiar quesitos'+(nG?' (gerais e do agente)':'')+'</button></div><p class="fine">Roteiro de consulta para perito, assistente técnico e advogado: adapte ao caso. Não é modelo de laudo nem de petição.</p></details>'; }
+  return '<details class="quesitos"><summary>'+esc(titulo||'Roteiro de quesitos')+'</summary>'+(nG?'<p class="small"><b>Quesitos próprios deste agente</b></p>'+ol(esp,nG+1)+'<details class="qger"><summary>Quesitos gerais da aposentadoria especial (iguais para todos os agentes)</summary>'+ol(ger,1)+'</details>':ol(L,1))+'<div class="btns"><button type="button" class="ghost sm" data-copyq="'+esc(k)+'">Copiar quesitos'+(nG?' (gerais e do agente)':'')+'</button></div><p class="fine">Sugestões para elaborar ou analisar quesitos (perito, assistente técnico e advogado): adapte ao caso. O Caracterizador não responde quesitos e não é modelo de laudo nem de petição.</p></details>'; }
 function rsHtml(a){
   const cur=rsStep(), i=RS_STEPS.findIndex(s=>s[0]===cur);
   const body = cur==='criterio'?rsCriterio(a): cur==='campo'?rsCampo(): cur==='metodo'?rsMetodo(): cur==='simular'?rsSimular(a): rsDocumentar();
@@ -698,6 +698,42 @@ const GRAU = {máximo:40, médio:20, mínimo:10};
 function insExemplo(){ return !S.ins['_t'+S.a15]; }
 function insToque(){ S.ins['_t'+S.a15]=true; salvarCampo(); }
 function salvarCampo(){ try{ localStorage.setItem('caracterizador:campo', JSON.stringify({ins:S.ins, per:S.per, a15:S.a15, a16:S.a16})); }catch(e){} }
+/* ---------- RESUMO TRABALHISTA: junta os resultados da NR-15 e da NR-16 numa folha só (fonte de consulta, não laudo) ---------- */
+let TRAB={id:{},itens:[]}; try{ const t=JSON.parse(localStorage.getItem('caracterizador:trab')||'null'); if(t&&typeof t==='object'){ TRAB.id=(t.id&&typeof t.id==='object'&&!Array.isArray(t.id))?t.id:{}; TRAB.itens=Array.isArray(t.itens)?t.itens.filter(x=>x&&typeof x==='object'&&(x.tipo==='ins'||x.tipo==='per')).slice(0,60):[]; } }catch(e){}
+function salvarTrab(){ try{ localStorage.setItem('caracterizador:trab', JSON.stringify(TRAB)); }catch(e){} }
+const ULT={ins:null, per:null};
+const TRAB_ID=[['processo','Processo'],['trab','Trabalhador (reclamante)'],['emp','Empresa (reclamada)'],['func','Função'],['posto','Posto ou setor de trabalho'],['data','Data da inspeção','date'],['instr','Instrumentos (modelo, nº de série, calibração)']];
+const semTag = t => String(t||'').replace(/<[^>]+>/g,' ').replace(/\s+/g,' ').trim();
+function trabConclusao(itens){
+  const ins=itens.filter(x=>x.tipo==='ins'&&x.st==='E'&&GRAU[x.grau]), per=itens.filter(x=>x.tipo==='per'&&x.st==='E'), L=[];
+  if(ins.length){ const g=['máximo','médio','mínimo'].find(g=>ins.some(x=>x.grau===g)), top=ins.filter(x=>x.grau===g); L.push('Insalubridade: grau '+g+' ('+GRAU[g]+'%), conforme '+top.map(x=>x.ref).join('; ')+(ins.length>1?'. Com mais de um agente insalubre, considera-se só o de grau mais elevado, sem acumular (NR-15, item 15.3).':'.')); }
+  else if(itens.some(x=>x.tipo==='ins')) L.push('Insalubridade: nenhum dos anexos consultados caracterizou pelos dados informados.');
+  if(per.length) L.push('Periculosidade: caracterizada conforme '+per.map(x=>x.ref).join('; ')+' (adicional de 30%).');
+  else if(itens.some(x=>x.tipo==='per')) L.push('Periculosidade: nenhum dos anexos consultados caracterizou pelos dados informados.');
+  if(ins.length&&per.length) L.push('Insalubridade e periculosidade ao mesmo tempo: os adicionais não se acumulam; o empregado opta por um deles (CLT, art. 193, §2º; TST, IRR Tema 17).');
+  return L;
+}
+function trabSt(x){ return x.st==='E'?'<span class="chip st-E">Caracteriza</span> '+(x.grau&&GRAU[x.grau]?'grau '+esc(x.grau)+' ('+GRAU[x.grau]+'%)':x.tipo==='per'?'30%':''):x.st==='N'?'<span class="chip st-N">Não caracteriza</span>':'<span class="chip st-I">Dados insuficientes</span>'; }
+const TRAB_AVISO='É uma fonte de consulta: organiza as regras aplicadas aos dados que você informou. Não redige laudo, não responde quesitos (os roteiros de quesitos são só sugestões para elaborá-los) e não substitui a inspeção e a análise do profissional.';
+function trabAddBtn(tipo){ const u=ULT[tipo]; if(!u||u.st==='I') return ''; if(tipo==='ins'&&insExemplo()) return '<p class="fine trabadd">Para adicionar ao resumo trabalhista, informe os dados do caso: os valores na tela são de exemplo.</p>'; return '<div class="btns trabadd"><button class="ghost sm" data-tradd="'+tipo+'">Adicionar ao resumo trabalhista</button><button class="linkbtn small" data-trver="1">Ver resumo ('+TRAB.itens.length+')</button></div>'; }
+function trabHtml(){
+  const n=TRAB.itens.length;
+  return '<section class="panel trab" id="trab"><div class="ph"><div class="fhead"><h3>Resumo trabalhista: insalubridade e periculosidade</h3><span class="btns">'+(n?'<button class="printbtn" data-print="trab">Imprimir / PDF</button>':'')+'</span></div><p class="muted small">Junte os resultados consultados nos anexos da NR-15 e da NR-16 (botão "Adicionar ao resumo trabalhista" abaixo de cada resultado) e imprima tudo numa folha só, com a identificação e a sua assinatura. '+TRAB_AVISO+'</p></div>'+
+   '<details'+(n?' open':'')+'><summary>Identificação (opcional)</summary><div class="fields">'+TRAB_ID.map(([k,l,tp])=>'<label class="f'+(k==='instr'?' wide':'')+'" for="tr-'+k+'"><span>'+l+'</span><input id="tr-'+k+'" type="'+(tp||'text')+'" data-trf="'+k+'" maxlength="300" value="'+esc(TRAB.id[k]||'')+'"></label>').join('')+'</div></details>'+
+   (n?'<div class="scrollx"><table class="pt trabt"><thead><tr><th>#</th><th>Norma e anexo</th><th>Resultado da consulta</th><th>Fundamento e dados</th><th>Observação</th><th><span class="sr">Remover</span></th></tr></thead><tbody>'+TRAB.itens.map((x,i)=>'<tr><td class="mono">'+(i+1)+'</td><td>'+esc(x.ref)+'</td><td>'+trabSt(x)+'</td><td><small>'+esc(x.txt)+'</small></td><td><input type="text" data-trobs="'+i+'" maxlength="300" aria-label="Observação do item '+(i+1)+'" placeholder="Ex.: agente, fonte, posto" value="'+esc(x.obs||'')+'"></td><td><button class="ghost sm" data-trdel="'+i+'" aria-label="Remover item '+(i+1)+'">Remover</button></td></tr>').join('')+'</tbody></table></div>'+
+     '<div class="note"><b>Resultado das consultas</b><ul>'+trabConclusao(TRAB.itens).map(t=>'<li>'+esc(t)+'</li>').join('')+'</ul></div>'+
+     '<div class="btns"><button class="ghost sm" data-trclr="1">Limpar resumo</button></div>'
+    :'<p class="muted small">Nenhum resultado adicionado ainda.</p>')+'</section>';
+}
+function reportTrab(){
+  const idl=TRAB_ID.filter(([k])=>TRAB.id[k]).map(([k,l,tp])=>'<tr><th>'+esc(l)+'</th><td>'+esc(tp==='date'?fmtBR(TRAB.id[k]):TRAB.id[k])+'</td></tr>').join('');
+  return '<h1>Insalubridade e periculosidade — resumo das consultas</h1><p class="meta">Folha de consulta gerada em '+hoje()+'. '+esc(TRAB_AVISO)+'</p>'+
+   (idl?'<h2>Identificação</h2><table class="tot">'+idl+'</table>':'')+
+   '<h2>Resultados consultados</h2><table class="rep"><thead><tr><th>#</th><th>Norma e anexo</th><th>Resultado da consulta</th><th>Fundamento e dados informados (memória)</th><th>Observação</th></tr></thead><tbody>'+
+   TRAB.itens.map((x,i)=>'<tr><td>'+(i+1)+'</td><td>'+esc(x.ref)+'</td><td>'+(x.st==='E'?'Caracteriza'+(x.grau&&GRAU[x.grau]?', grau '+esc(x.grau)+' ('+GRAU[x.grau]+'%)':x.tipo==='per'?' (30%)':''):x.st==='N'?'Não caracteriza':'Dados insuficientes')+'</td><td>'+esc(x.txt)+'</td><td>'+esc(x.obs||'—')+'</td></tr>').join('')+'</tbody></table>'+
+   '<h2>Resultado das consultas</h2><ul>'+trabConclusao(TRAB.itens).map(t=>'<li>'+esc(t)+'</li>').join('')+'</ul>'+
+   '<p class="nota">Regras aplicadas: NR-15, itens 15.2 e 15.3 (grau e não acumulação entre agentes insalubres); NR-16 e CLT, art. 193; Súmula 364 do TST (exposição eventual ou por tempo extremamente reduzido). Base de cálculo e valores ficam a cargo do profissional.</p>';
+}
 function insv(k,def){ const v=S.ins[k]; return v===undefined?def:v; }
 /* valores de exemplo das calculadoras: aparecem no campo e entram no cálculo (antes apareciam, mas o cálculo os ignorava) */
 const INS_PADRAO={te1:480, tm1:480, pico:132, ib:29.5, m:300, ar:1.2, qz:10};
@@ -705,6 +741,7 @@ function iin(k,lab,def,attrs='step="any"'){ return '<label class="f" for="i-'+k+
 function isel(k,lab,def,opts){ const v=insv(k,def); return '<label class="f" for="i-'+k+'"><span>'+lab+'</span><select id="i-'+k+'" data-ins="'+k+'">'+opts.map(([a,b])=>'<option value="'+a+'"'+(String(v)===String(a)?' selected':'')+'>'+esc(b)+'</option>').join('')+'</select></label>'; }
 function icb(k,lab){ return '<label class="cb" for="i-'+k+'"><input id="i-'+k+'" type="checkbox" data-ins="'+k+'"'+(insv(k,false)?' checked':'')+'><span>'+lab+'</span></label>'; }
 function resultado(ok,grau,txt){
+  { const an=NR15.find(x=>String(x.n)===String(S.a15)); ULT.ins={st:ok===null?'I':ok?'E':'N', grau, txt:semTag(txt), ref:an?'NR-15, Anexo '+an.n+' — '+an.t:'NR-15'}; }
   const pct=GRAU[grau]; const base=num(insv('base',''),true)||0;
   const val= ok&&pct&&base ? ' · R$ '+(base*pct/100).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2})+' por mês' : '';
   return '<div class="verdict '+(ok===null?'v-i':ok?'v-e':'v-n')+'" aria-live="polite"><b>'+(insExemplo()&&ok!==null?'EXEMPLO · ':'')+(ok===null?'Dados insuficientes':ok?'Caracteriza insalubridade em grau '+grau+(pct?' ('+pct+'%)':'')+' pelos dados informados':'Não caracteriza insalubridade pelos dados informados')+val+'</b><p>'+txt+'</p>'+(insExemplo()&&ok!==null?'<p class="exnota"><b>Valores de exemplo, ainda não digitados por você.</b> Substitua pelos dados medidos antes de usar o resultado.</p>':'')+'</div>';
@@ -895,6 +932,7 @@ function quali15Html(an){
   return h+qualiCriteriosHtml(an)+qualiChecklistHtml(an)+resultado(r.ok,g,r.txt)+qualiNotas(an);
 }
 function renderInsal(){
+  ULT.ins=null;
   const an=NR15.find(x=>String(x.n)===String(S.a15))||NR15[0];
   let h='<section class="intro"><div><p class="eyebrow">NR-15 · Trabalhista</p><h2>Insalubridade</h2><p class="muted">Adicional de 40%, 20% ou 10% conforme o grau (item 15.2). Com mais de um agente, vale só o de grau mais elevado (item 15.3). Base: salário mínimo, salvo norma coletiva (Súmula Vinculante 4).</p></div></section>';
   h+='<label class="f anxsel" for="anx15sel"><span>Anexo da NR-15</span><select id="anx15sel" data-anxsel="a15">'+NR15.map(x=>'<option value="'+x.n+'"'+(x===an?' selected':'')+'>Anexo '+x.n+' — '+esc(x.t)+(x.tipo==='revogado'?' (revogado)':'')+'</option>').join('')+'</select></label>';
@@ -908,8 +946,9 @@ function renderInsal(){
     const r=qualiAvalia(an); h+=(k===''?resultado(null,'médio','Escolha a atividade da lista.'):resultado(r.ok,A14[k].g,(r.ok?'Atividade listada: '+String(A14[k].t).replace(/\.\s*$/,'')+'. ':'')+r.txt+' Para aposentadoria especial, o Anexo 14 não se aplica (código 3.0.1).'))+qualiNotas(an); }
   else if(an.tipo==='lista' && an.lista==='a13') h+=qualiTexto(an)+a13Lista()+qualiNotas(an);
   else h+='<p class="muted">Anexo revogado. Não gera adicional.</p>';
+  h+=trabAddBtn('ins');
   h+='</div></section><aside class="panel">'+quesitosHtml('ins','Roteiro de quesitos — insalubridade')+'<div class="ph"><h3>Valor do adicional</h3></div>'+'<label class="f" for="i-base"><span>Base de cálculo (R$)</span><input id="i-base" type="text" inputmode="decimal" step="0.01" data-ins="base" value="'+esc(insv('base',''))+'" placeholder="Salário mínimo ou piso da norma coletiva"></label><p class="fine">Informe a base para ver o valor mensal no resultado.</p><div class="ph"><h3>Súmulas e OJs</h3></div><ul class="sm-list">'+['s47','s80','s289','s448','oj173','sv4','irr17','tst180','tst209'].map(k=>'<li><b>'+TESES[k].num+'</b> '+esc(TESES[k].tese)+'</li>').join('')+'</ul><div class="ph"><h3>Itens gerais</h3></div><dl class="dl16 small"><dt>NR-15, 15.4.1.3</dt><dd>O laudo caracterizador da insalubridade deve ficar disponível aos trabalhadores, aos sindicatos das categorias profissionais e à inspeção do trabalho (Portaria MTE 2.021/2025, vigente desde 03/04/2026).</dd><dt>NR-01, 1.5.2</dt><dd>A caracterização de atividades insalubres ou perigosas segue a NR-15 e a NR-16. Os fatores de risco psicossociais (item 1.5.3.1.4, vigente desde 26/05/2026, Portarias MTE 1.419/2024 e 765/2025) entram no PGR, mas não geram adicional nem tempo especial.</dd></dl></aside></div>';
-  return h+verTambemHtml('a15:'+S.a15);
+  return h+trabHtml()+verTambemHtml('a15:'+S.a15);
 }
 
 /* ---------- PERICULOSIDADE ---------- */
@@ -958,7 +997,7 @@ function avaliaPeric(an){
   const atv=selected(an,'atv'), area=selected(an,'area'), exc=selected(an,'exc'), cond=selected(an,'cond'), sep=selected(an,'sep');
   const why=[]; let base=false, falta='';
   if(an.id==='a1'){ const c=calcExplosivos(an); base=atv.length>0||c.ok; atv.forEach(x=>why.push('Quadro 1, alínea '+x[0]+') '+x[1].toLowerCase())); if(c.ok) why.push(c.txt); if(!base) falta='Marque a atividade do Quadro 1 ou calcule a posição em relação ao depósito (item 3).'; }
-  else if(an.id==='a2'){ const c=calcTransporte(); base=atv.length>0||area.length>0||c.ok; atv.forEach(x=>why.push('Item 1, alínea '+x[0]+'): adicional previsto para '+x[2].toLowerCase())); area.forEach(x=>why.push('Área de risco 3.'+x[0]+') '+x[1]+': '+x[2].toLowerCase())); if(c.ok) why.push(c.txt); if(!base) falta='Marque a atividade (item 1), a área de risco (item 3) ou informe o transporte.'; }
+  else if(an.id==='a2'){ const c=calcTransporte(); base=atv.length>0||area.length>0||c.ok; atv.forEach(x=>why.push('Item 1, alínea '+x[0]+'): '+x[1]+(x[2]!==x[1]?' (têm direito: '+x[2].charAt(0).toLowerCase()+x[2].slice(1).replace(/\.$/,'')+')':''))); area.forEach(x=>why.push('Área de risco 3.'+x[0]+') '+x[1]+': '+x[2].toLowerCase())); if(c.ok) why.push(c.txt); if(!base) falta='Marque a atividade (item 1), a área de risco (item 3) ou informe o transporte.'; }
   else if(an.id==='a3'){ base=cond.length>0&&atv.length>0; cond.forEach(x=>why.push('Item 2, alínea '+x[0]+') '+x[1])); atv.forEach(x=>why.push('Item 3: '+x[1])); if(!base) falta=!cond.length?'Falta atender a uma das condições do item 2 (quem é profissional de segurança).':'Marque a atividade do item 3.'; }
   else if(an.id==='a4'){ const abc=atv.filter(x=>x[0]!=='d'), d=atv.some(x=>x[0]==='d'); base=abc.length>0||(d&&sep.length>0); atv.forEach(x=>why.push('Item 1, alínea '+x[0]+') '+x[2])); sep.forEach(x=>why.push('Quadro I, atividade '+x[0])); if(!base) falta= d?'Para o SEP (alínea d), marque a atividade e a área do Quadro I.':'Marque a hipótese do item 1.'; }
   else { base=atv.length>0; atv.forEach(x=>why.push((an.id==='ar'?'Atividade ':'Item ')+x[0]+': '+x[1])); if(!base) falta='Marque a atividade ou operação do anexo.'; }
@@ -974,16 +1013,16 @@ function renderPeric(){
   let h='<section class="intro"><div><p class="eyebrow">NR-16 · CLT, art. 193</p><h2>Periculosidade</h2><p class="muted">Adicional de 30% sobre o salário-base, sem gratificações, prêmios ou participação nos lucros (item 16.2). O empregado pode optar pela insalubridade; os adicionais não se acumulam (art. 193, §2º; IRR Tema 17). Marque, em cada anexo, os itens da norma constatados na inspeção.</p></div></section>';
   h+='<label class="f anxsel" for="anx16sel"><span>Anexo da NR-16</span><select id="anx16sel" data-anxsel="a16">'+NR16.map(x=>'<option value="'+x.id+'"'+(x===an?' selected':'')+'>'+esc(x.n)+' — '+esc(x.t)+'</option>').join('')+'</select></label>';
   h+='<div class="anx anx16" role="group" aria-label="Anexos da NR-16">'+NR16.map(x=>'<button aria-pressed="'+(x===an)+'" data-a16="'+x.id+'" class="'+(x===an?'on':'')+'"><b>'+esc(x.n)+'</b><span>'+esc(x.t)+'</span></button>').join('')+'</div>';
-  const r=avaliaPeric(an);
+  const r=avaliaPeric(an); ULT.per={st:r.st, grau:'', txt:semTag(r.b+'. '+r.p), ref:'NR-16, '+an.n+' — '+an.t};
   h+='<div class="grid2 one"><section class="panel" id="pperic"><div class="ph"><div class="fhead"><p class="eyebrow">'+esc(an.n)+' · '+esc(an.port)+'</p><span class="btns">'+favBtn('a16:'+an.id,'NR-16, '+an.n+' — '+an.t)+linkBtn('a16:'+an.id)+'<button class="printbtn" data-print="peric">Imprimir / PDF</button></span></div><h3>'+esc(an.t)+'</h3></div>'+
    an.secoes.map(sec=>secHtml(an,sec)).join('')+
    '<section class="sec16"><h4>Frequência da exposição (Súmula 364'+(an.id==='a4'?' e item 3 do Anexo 4':'')+')</h4><fieldset class="fr"><legend class="sr">Frequência</legend>'+[['perm','Permanente'],['int','Intermitente'],['ev','Eventual (fortuito)'],['red','Habitual por tempo extremamente reduzido']].map(([k,t])=>'<label class="cb" for="fr-'+k+'"><input type="radio" name="fr-'+an.id+'" id="fr-'+k+'" data-per="'+an.id+':fr" value="'+k+'"'+(pget(an.id+':fr','')===k?' checked':'')+'><span>'+t+'</span></label>').join('')+'</fieldset></section>'+
    '<div class="pcalc">'+pin('sal','Salário-base (R$) — opcional','step="0.01"')+'</div>'+
    '<div class="vbar" aria-hidden="true"><span class="vb-'+r.st+'">'+esc(r.b)+'</span><a href="#pres" data-vres="1" tabindex="-1">Ver resultado ↓</a></div>'+
    '<div class="verdict '+(r.st==='E'?'v-e':r.st==='N'?'v-n':'v-i')+'" id="pres" tabindex="-1" aria-live="polite"><b>'+esc(r.b)+(r.st==='E'&&sal?' · R$ '+(sal*0.3).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2})+' por mês':'')+'</b><p>'+esc(r.p)+'</p></div>'+
-   '<div class="btns"><button class="ghost sm" data-perclr="'+an.id+'">Limpar marcações deste anexo</button></div></section>'+
+   trabAddBtn('per')+'<div class="btns"><button class="ghost sm" data-perclr="'+an.id+'">Limpar marcações deste anexo</button></div></section>'+
    '<aside class="panel">'+quesitosHtml('per','Roteiro de quesitos — periculosidade')+'<div class="ph"><h3>Itens gerais da NR-16</h3></div><dl class="dl16 small">'+NR16_GERAL.map(([k,t])=>'<dt>'+k+'</dt><dd>'+esc(t)+'</dd>').join('')+'</dl><div class="ph"><h3>Jurisprudência relacionada</h3></div><ul class="sm-list">'+(an.j.length?an.j.map(k=>'<li><b>'+TESES[k].num+'</b> '+esc(TESES[k].tese)+'</li>').join(''):'<li>Sem súmula específica cadastrada.</li>')+'<li><b>IRR Tema 17</b> '+esc(TESES.irr17.tese)+'</li></ul><p class="fine">Na aposentadoria especial, a periculosidade por si só não gera tempo especial depois de 1997: veja STF, Tema 1209, e a ficha de eletricidade.</p></aside></div>';
-  return h+verTambemHtml('a16:'+S.a16);
+  return h+trabHtml()+verTambemHtml('a16:'+S.a16);
 }
 
 /* ---------- TESES ---------- */
@@ -1312,6 +1351,8 @@ document.addEventListener('input', ev=>{
     const id=t.id; render(); refocus(id); return; }
   if(t.dataset.vib!==undefined){ insToque(); const tp=insv('vt','vci'); const rows=insv('vib', tp==='vci'?[['Pá carregadeira','0,7','5'],['Caminhão','0,5','2']]:[['Martelete','8','1'],['Esmerilhadeira','4','2']]).map(r=>r.slice()); rows[+t.dataset.vib][+t.dataset.col]=t.value; S.ins.vib=rows; const id=t.getAttribute('aria-label'), cp=CARET; render(); const el=document.querySelector('[aria-label="'+id+'"]'); if(el){ el.focus(); try{ const L=el.value.length, p=(cp===null||cp>L)?L:cp; el.setSelectionRange(p,p); }catch(e){} } return; }
   if(t.dataset.nps!==undefined){ insToque(); const rows=insv('nps',[[88,240],[92,120],[80,120]]).map(r=>r.slice()); rows[+t.dataset.nps][+t.dataset.col]=t.value; S.ins.nps=rows; const id=t.getAttribute('aria-label'), cp=CARET; render(); const el=document.querySelector('[aria-label="'+id+'"]'); if(el){ el.focus(); try{ const L=el.value.length, p=(cp===null||cp>L)?L:cp; el.setSelectionRange(p,p); }catch(e){} } return; }
+  if(t.dataset.trf!==undefined){ TRAB.id[t.dataset.trf]=String(t.value).slice(0,300); salvarTrab(); return; }
+  if(t.dataset.trobs!==undefined){ const x=TRAB.itens[+t.dataset.trobs]; if(x){ x.obs=String(t.value).slice(0,300); salvarTrab(); } return; }
   if(t.dataset.per!==undefined){ S.per[t.dataset.per]= t.type==='checkbox'?t.checked:t.value; salvarCampo(); const id=t.id; render(); refocus(id); return; }
   if(t.dataset.st){ S[t.dataset.st]=t.value; const id=t.id; render(); refocus(id); return; }
   if(t.dataset.q){ S.q=t.value; clearTimeout(window.__libq); window.__libq=setTimeout(()=>{ render(); refocus('lib-q'); },220); return; }
@@ -1436,10 +1477,11 @@ function printOut(kind){
   else if(kind.startsWith('tese:')){ const el=document.getElementById('tese-'+kind.slice(5)); if(!el) return; html='<h1>Jurisprudência — consulta</h1><p class="meta">Resumo para consulta, gerado em '+hoje()+'. Confira a íntegra e a situação atual antes de citar.</p>'+freeze(el)+'<p class="meta"><b>Citação:</b> '+esc(citacao(kind.slice(5)))+'</p>'; }
   else if(kind==='teses'){ const l=[...document.querySelectorAll('.teses .tese')]; if(!l.length) return; html='<h1>Jurisprudência — '+plural(l.length,'tese','teses')+'</h1><p class="meta">Seleção conforme os filtros da tela, gerada em '+hoje()+'. Resumos para consulta; confira a íntegra e a situação atual antes de citar.</p>'+l.map(freeze).join('<hr>'); }
   else if(kind==='txtdoc'){ let d=$('.txdoc'); if(!d) return; d=d.cloneNode(true); d.querySelectorAll('label.f').forEach(e=>e.remove()); html='<h1>Texto legal — consulta</h1><p class="meta">Reprodução para consulta, gerada em '+hoje()+'. Confira a redação na fonte oficial antes de citar.</p>'+freeze(d); }
+  else if(kind==='trab'){ if(!TRAB.itens.length) return; html=reportTrab(); }
   else if(kind==='peric'){ html='<h1>Periculosidade — NR-16</h1><p class="meta">Consulta gerada em '+hoje()+'</p>'+freeze($('#pperic')); }
   const root=$('#printroot');
   const TB=timbradoPara(ori);
-  root.innerHTML=(TB.img?'<img class="lh" alt="" src="'+TB.img+'">':'')+'<table class="pwrap'+(TB.simples?' simples':'')+'"><thead><tr><td><div class="sp-top">'+(TB.simples?cabecalhoSimples():'')+'</div></td></tr></thead><tbody>'+splitRows(html)+(kind==='caso'?'<tr><td class="pbody">'+blocoAssinatura()+'</td></tr>':'')+'<tr><td class="pbody"><p class="disc">Folha de consulta gerada pelo Caracterizador Pericial, '+versaoTxt()+(baseNormativa()?', base normativa '+baseNormativa():'')+' (Grahl Consultoria e Treinamentos). Não é laudo, parecer nem documento técnico e não substitui a análise do caso concreto nem a redação oficial das normas. Qualquer conclusão é do profissional que a adotar em seu próprio documento.</p></td></tr></tbody><tfoot><tr><td><div class="sp-bot"></div></td></tr></tfoot></table>';
+  root.innerHTML=(TB.img?'<img class="lh" alt="" src="'+TB.img+'">':'')+'<table class="pwrap'+(TB.simples?' simples':'')+'"><thead><tr><td><div class="sp-top">'+(TB.simples?cabecalhoSimples():'')+'</div></td></tr></thead><tbody>'+splitRows(html)+((kind==='caso'||kind==='trab')?'<tr><td class="pbody">'+blocoAssinatura()+'</td></tr>':'')+'<tr><td class="pbody"><p class="disc">Folha de consulta gerada pelo Caracterizador Pericial, '+versaoTxt()+(baseNormativa()?', base normativa '+baseNormativa():'')+' (Grahl Consultoria e Treinamentos). Não é laudo, parecer nem documento técnico e não substitui a análise do caso concreto nem a redação oficial das normas. Qualquer conclusão é do profissional que a adotar em seu próprio documento.</p></td></tr></tbody><tfoot><tr><td><div class="sp-bot"></div></td></tr></tfoot></table>';
   root.dataset.ori=ori;
   $('#pagestyle').textContent='@page{size:A4 '+ori+';margin:0}';
   const emFrame = (()=>{ try{ return window.self!==window.top; }catch(e){ return true; } })();
@@ -1456,6 +1498,13 @@ function openPreview(ori){
 }
 document.addEventListener('click', ev=>{
   const b=ev.target.closest('[data-print]'); if(b){ printOut(b.dataset.print); return; }
+  if(ev.target.closest('[data-trver]')){ const el=document.getElementById('trab'); if(el) el.scrollIntoView({behavior:'smooth',block:'start'}); return; }
+  const tb=ev.target.closest('[data-tradd],[data-trdel],[data-trclr]');
+  if(tb){
+    if(tb.dataset.tradd){ const k=tb.dataset.tradd, u=ULT[k]; if(!u) return; if(k==='ins'&&insExemplo()){ avisar('Os valores na tela são de exemplo: informe os dados do caso antes de adicionar ao resumo.'); return; } if(TRAB.itens.length>=60){ avisar('O resumo já tem 60 itens.'); return; } TRAB.itens.push({tipo:k, st:u.st, grau:u.grau||'', txt:u.txt.slice(0,1500), ref:u.ref, obs:''}); salvarTrab(); render(); avisar('Adicionado ao resumo trabalhista ('+TRAB.itens.length+').'); return; }
+    if(tb.dataset.trdel!==undefined){ TRAB.itens.splice(+tb.dataset.trdel,1); salvarTrab(); render(); return; }
+    if(tb.dataset.trclr){ if(!confirm('Limpar o resumo trabalhista (itens e identificação)?')) return; TRAB={id:{},itens:[]}; salvarTrab(); render(); return; }
+  }
   if(ev.target.id==='pvtry'){ document.body.classList.add('printing'); try{ window.print(); }catch(e){} setTimeout(()=>document.body.classList.remove('printing'),1500); return; }
   if(ev.target.closest('.pvclose')||ev.target.id==='preview'){ $('#preview').hidden=true; }
 });
