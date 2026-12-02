@@ -958,3 +958,9 @@ table.calc input[data-vib][data-col="0"]{min-width:12ch}
 /* unidades nos cabeçalhos de tabela não vão para maiúsculas (dB, mg/m³) */
 .un{text-transform:none; letter-spacing:0}
 .exnota{margin-top:6px; padding:6px 10px; border-left:4px solid var(--c); background:var(--c-bg); color:var(--ink); font-size:.9rem}
+
+/* Resumo trabalhista (insalubridade + periculosidade) */
+.trab{ margin-top:18px; }
+.trab table.trabt td input{ width:100%; min-width:140px; }
+.trab table.trabt td small{ display:block; max-width:46ch; }
+.trabadd{ margin-top:8px; align-items:center; }

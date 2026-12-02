@@ -413,3 +413,19 @@ test('LINACH: trecho de 17/10/2013 a 07/10/2014 sinalizado como interpretação'
   assert.ok(!/só foi publicada/.test(segs.find(s => s.ini === '2014-10-08').perito.txt));
   assert.equal(X.regraNaData(X.agente('benzeno'), '2014-01-01').filter(p => /07\/10\/2014/.test(p[0])).length, 1);
 });
+
+test('resumo trabalhista: regra 15.3, art. 193 §2º e aviso de fonte de consulta', async () => {
+  const fs = await import('node:fs');
+  const app = fs.readFileSync(new URL('../js/app.js', import.meta.url), 'utf8');
+  const ini = app.indexOf('function trabConclusao'), fim = app.indexOf('function trabSt');
+  const GRAU = {máximo:40, médio:20, mínimo:10};
+  const f = new Function('GRAU', app.slice(ini, fim) + '; return trabConclusao;')(GRAU);
+  const L = f([
+    {tipo:'ins', st:'E', grau:'médio', ref:'NR-15, Anexo 1'},
+    {tipo:'ins', st:'E', grau:'máximo', ref:'NR-15, Anexo 13'},
+    {tipo:'per', st:'E', ref:'NR-16, Anexo 2'}]);
+  assert.match(L[0], /grau máximo \(40%\), conforme NR-15, Anexo 13\..*item 15\.3/);
+  assert.match(L[2], /art\. 193, §2º/);
+  assert.match(app, /Não redige laudo, não responde quesitos/);
+  assert.match(app, /O Caracterizador não responde quesitos/);
+});
