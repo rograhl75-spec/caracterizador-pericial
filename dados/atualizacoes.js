@@ -14,7 +14,7 @@ const MXX = {
  chumbo:{rot:'Qualitativo ou LT', nota:'Chumbo: quantitativo pelo Anexo 11 da NR-15 (LT 0,1 mg/m³), mas algumas atividades estão no Anexo 13 e são avaliadas qualitativamente.'},
  mercurio:{rot:'Qualitativo ou LT', nota:'Mercúrio: formas inorgânicas pelo Anexo 11 (LT 0,04 mg/m³); compostos orgânicos pelo Anexo 13 (qualitativo).'},
  cloro:{rot:'Qualitativo ou LT', nota:'Cloro e compostos: cloro, cloreto de vinila e outros têm LT no Anexo 11; organoclorados e demais atividades do cód. 1.0.9 são avaliados qualitativamente. Cloreto de vinila e PCB são cancerígenos LINACH.'},
- calor:{rot:'Atividade ou LT', nota:'Calor (até 05/03/1997): o Decreto 53.831/64 (1.1.1) exige temperatura efetiva acima de 28 °C, medida; o Decreto 83.080/79 (1.1.1) enquadra também pela atividade (alimentação de caldeiras a carvão ou lenha e atividades do Anexo I).'},
+ calor:{rot:'Atividade ou LT', nota:'Calor (até 05/03/1997): o Decreto 53.831/64 (1.1.1) exige temperatura efetiva acima de 28 °C, medida; o Decreto 83.080/79 (1.1.1) enquadra também pela atividade (alimentação de caldeiras a carvão ou lenha e atividades do Anexo II, códigos 2.5.1, 2.5.2 e 2.5.5).'},
  silica:{rot:'LT, depois LINACH', nota:'Sílica livre: LT do Anexo 12 da NR-15 até 16/10/2013; a partir de 17/10/2013 (Decreto 8.123/13), e para o INSS desde 08/10/2014 (IN 128/2022, art. 298), avaliação qualitativa como cancerígeno do Grupo 1 da LINACH.'},
  asbestos:{rot:'LT, depois LINACH', nota:'Asbesto: LT do Anexo 12 da NR-15 até 16/10/2013; a partir de 17/10/2013 (Decreto 8.123/13), e para o INSS desde 08/10/2014 (IN 128/2022, art. 298), avaliação qualitativa como cancerígeno do Grupo 1 da LINACH.'},
  outras:{rot:'Qualitativo ou LT', nota:'Outras substâncias (cód. 1.0.19): algumas têm LT no Anexo 11 (estireno, butadieno, acrilonitrila, TDI); as demais, como aminas aromáticas, são qualitativas. Várias são cancerígenas da LINACH.'}
@@ -23,7 +23,7 @@ const MXX = {
 (function patch(){
   const A = id => AGENTS.find(a=>a.id===id);
   /* artigos literais da IN 128/2022 por agente */
-  const ART = {ruido:['292','290'], calor:['293'], vibracao:['296'], rad_ion:['294','295'], pressao:['300'], eletricidade:['301'], frio:['301'], umidade:['301'], rni:['301'], biologico:['299'], mineracao:['302'], categoria:[]};
+  const ART = {ruido:['292','291'], calor:['293'], vibracao:['296'], rad_ion:['294','295'], pressao:['300'], eletricidade:['301'], frio:['301'], umidade:['301'], rni:['301'], biologico:['299'], mineracao:['302'], categoria:[]};
   AGENTS.forEach(a=>{ a.art = ART[a.id] || (a.engine==='quimico' ? (a.linach?['297','298']:['297']) : []); });
 
   /* VIBRAÇÃO: Decreto × IN × Manual */

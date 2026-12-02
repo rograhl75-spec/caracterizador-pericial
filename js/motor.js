@@ -145,7 +145,7 @@ function avaliar(row, agent){
               else if(nrr===null) p=R('E',p.txt+' EPI informado sem atenuação: informe o NRRsf para avaliar a eficácia.');
               else { const prot=r1(vP-nrr); p = prot<=lim ? R('N',p.txt+' Com EPI ('+ca+'NRRsf '+nrr+' dB): nível protegido '+f1(prot)+' ≤ '+lim+' dB(A): exposição neutralizada (Lei 8.213, art. 58, § 2º; IN 128, art. 291). Atenção: o STF (Tema 555) fixou que, para ruído, a declaração de eficácia do EPI não descaracteriza o tempo especial; esta leitura técnica diverge da tese.') : R('E',p.txt+' Com EPI ('+ca+'NRRsf '+nrr+' dB): nível protegido '+f1(prot)+' > '+lim+' dB(A): EPI insuficiente.'); }
             }
-            if(i.st==='E') i=R('E',i.txt+' EPI informado: a declaração de eficácia não descaracteriza o ruído (IN 128, art. 290, parágrafo único; STF, Tema 555).');
+            if(i.st==='E') i=R('E',i.txt+' EPI informado: a declaração de eficácia não descaracteriza o ruído (IN 128, art. 291, § 2º; STF, Tema 555).');
           }
         }
       }

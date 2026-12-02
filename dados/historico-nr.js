@@ -150,7 +150,7 @@ const HISTORICO_NR = {
 ]
 },
 {
-"port": "Portaria MTE nº 3.751, de 23 de novembro de 1990",
+"port": "Portaria MTPS nº 3.751, de 23 de novembro de 1990",
 "dou": "26/11/90",
 "obs": "",
 "onde": [
