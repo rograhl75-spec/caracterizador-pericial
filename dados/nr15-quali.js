@@ -94,19 +94,25 @@ var QUALI15 = {
    {g:'Ambiente', itens:[
     'Câmara frigorífica ou local com condições similares identificado (temperatura mantida por meio artificial)',
     'Temperatura do ar medida no posto de trabalho (°C), com o instrumento e o horário',
-    'Velocidade do ar medida (m/s), para estimar a temperatura equivalente de resfriamento (efeito do vento)',
-    'Tempo de permanência no frio por entrada e na jornada descrito']},
-   {g:'Proteção adequada: critérios de referência da ACGIH (TLV para estresse por frio)', itens:[
-    'Objetivo do TLV: impedir que a temperatura interna do corpo caia abaixo de 36 °C',
-    'Abaixo de 4 °C: vestimenta isolante e seca para o corpo inteiro, adequada à temperatura e ao vento',
-    'Proteção das mãos: luvas abaixo de 16 °C em trabalho sedentário, de 4 °C em trabalho leve e de −7 °C em trabalho moderado; mitenes abaixo de −17,5 °C',
-    'Trabalho manual fino sem luvas por mais de 10 a 20 min abaixo de 16 °C: há meio de manter as mãos aquecidas',
-    'Cabos e superfícies metálicas isolados termicamente abaixo de −1 °C',
-    'Regime de trabalho e aquecimento (pausas em abrigo aquecido) conforme a temperatura equivalente de resfriamento, pela tabela de turno de 4 h da ACGIH',
-    'Pele exposta não fica sob temperatura equivalente de resfriamento de −32 °C ou menor',
-    'Vestimenta trocada quando úmida (suor ou condensação) e trabalhadores treinados para os sinais de hipotermia e congelamento']}
+    'Velocidade do ar medida no posto (m/s); em câmara frigorífica, a ACGIH recomenda no máximo 1 m/s no local de trabalho',
+    'Índice de sensação térmica do vento (Wind Chill Temperature, WCT) obtido da tabela da ACGIH quando há medição de vento',
+    'Tempo de permanência no frio por entrada e na jornada descrito',
+    'Termometria no local abaixo de 16 °C; abaixo de −1 °C, temperatura do ar medida e registrada ao menos a cada 4 h']},
+   {g:'Proteção adequada: critérios de referência da ACGIH (TLVs 2026, estresse por frio)', itens:[
+    'Objetivo do TLV: impedir que a temperatura interna do corpo caia abaixo de 36 °C e prevenir o congelamento das extremidades',
+    'Vestimenta para o corpo inteiro com isolamento compatível com a temperatura do ar e o ritmo de trabalho (figura de isolamento em clo da ACGIH), em camadas; camada externa impermeável se houver umidade e corta-vento se houver vento',
+    'Vestimenta úmida (suor ou condensação) trocada por roupa seca antes de entrar ou voltar ao frio; meias e palmilhas trocadas diariamente',
+    'Calçado adequado à condição (impermeável em local úmido; bota específica abaixo de −18 °C)',
+    'Proteção das mãos: luvas abaixo de 16 °C em trabalho sedentário, de 4 °C em trabalho leve e de −7 °C em trabalho moderado (sem exigência de destreza fina); mitenes a −17,5 °C ou menos',
+    'Trabalho manual fino sem luvas por mais de 10 a 20 min abaixo de 16 °C: há meio de manter as mãos aquecidas (jato de ar quente, aquecedor radiante, placa aquecida)',
+    'Cabos de ferramentas e barras de controle metálicos isolados termicamente abaixo de −1 °C; aviso contra o contato da pele nua com superfícies abaixo de −7 °C',
+    'Trabalho contínuo com WCT de −7 °C ou menos: abrigo aquecido próximo, com uso em intervalos regulares',
+    'Com WCT de −12 °C ou menos: observação constante (dupla ou supervisão), ritmo que não cause suor intenso, adaptação gradual de novos empregados, pausas que evitem ficar parado por longo tempo e assentos metálicos sem proteção',
+    'Treinamento: reaquecimento e primeiros socorros, uso da vestimenta, alimentação e hidratação, sinais de congelamento e de hipotermia, práticas seguras de trabalho',
+    'Câmara frigorífica: vestimenta corta-vento compatível com a velocidade do ar existente',
+    'Controle médico: afastamento do frio a −1 °C ou menos de quem tem doença ou usa medicamento que prejudica a regulação da temperatura; aptidão médica para exposição habitual abaixo de −24 °C (vento até 2 m/s) ou abaixo de −18 °C (vento acima de 2 m/s)']}
   ],
-  notas:['A NR-15 não fixa limite de tolerância para o frio: o Anexo 9 é qualitativo. Os critérios da ACGIH (TLV para estresse por frio) são referência técnica para avaliar a "proteção adequada" e as "condições similares"; confira os valores e a tabela de trabalho e aquecimento na edição vigente dos TLVs da ACGIH.','Previdenciário: o frio só enquadra até 05/03/1997 (temperatura inferior a 12 °C, de fonte artificial).'],
+  notas:['A NR-15 não fixa limite de tolerância para o frio: o Anexo 9 é qualitativo. Os critérios da ACGIH são referência técnica para avaliar a "proteção adequada" e as "condições similares". Fonte: ACGIH, TLVs and BEIs 2026, Thermal Stress, Cold Stress (documentação de 2018), p. 223–235. A edição atual não traz mais a tabela de regime de trabalho e aquecimento para turno de 4 h nem o limite de −32 °C de temperatura equivalente de resfriamento das edições antigas: o risco de congelamento é avaliado pela tabela de WCT e o regime de aquecimento pelos patamares de −7 °C e −12 °C de WCT.','Previdenciário: o frio só enquadra até 05/03/1997 (temperatura inferior a 12 °C, de fonte artificial).'],
   fonte:'arquivos/normas-regulamentadoras/nr-15-anexo-09.pdf'
  },
  '10': {
