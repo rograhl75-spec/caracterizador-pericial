@@ -390,3 +390,17 @@ test('LINACH: padrão só para agentes do Grupo 1; parciais começam pela avalia
   assert.equal(X.agente('niquel').linach, true);
   assert.equal(X.modoQuim(X.agente('cloro'), {modo:'linach'}), 'linach');
 });
+
+test('20 anos só até 05/03/1997 nas atividades dos decretos antigos', () => {
+  const X = carregar();
+  const ch = X.agente('chumbo');
+  assert.ok(ch.t20 && /1\.2\.4/.test(ch.t20));
+  assert.equal(X.tempoSeg({tempo:20}, ch, {ini:'1990-01-01'}), 20);
+  assert.equal(X.tempoSeg({tempo:20}, ch, {ini:'1997-03-06'}), 25);
+  assert.equal(X.tempoSeg({tempo:20}, X.agente('asbestos'), {ini:'2000-01-01'}), 20);
+  const row = {empresa:'T', funcao:'T', ini:'1990-01-01', fim:'2000-12-31', agente:'chumbo', tempo:20, epi:false, d:{modo:'qual', cond:true}};
+  const t = X.totais({sexo:'H', rows:[row]});
+  const segs = X.avaliar(row, ch).segs.filter(s => s.perito.st === 'E');
+  const esp = segs.reduce((n, s) => n + X.diasConv(s) * ((s.ini > '1997-03-05' ? 1.40 : 1.75) - 1), 0);
+  assert.equal(t.perito.conv, Math.round(esp));
+});
