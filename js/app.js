@@ -1,6 +1,6 @@
 /* ===== Interface ===== */
 /* versão do app: mude junto com VERSAO em sw.js a cada publicação (o teste confere) */
-const APP_VERSAO = {n:46, data:'2026-12-01', hora:'18:52'}; /* hora de Brasília da publicação */
+const APP_VERSAO = {n:47, data:'2026-12-02', hora:'22:14'}; /* hora de Brasília da publicação */
 const versaoTxt = () => 'versão '+APP_VERSAO.n+' de '+APP_VERSAO.data.split('-').reverse().join('/')+(APP_VERSAO.hora?', '+APP_VERSAO.hora:'');
 const $ = (s,el=document)=>el.querySelector(s);
 const esc = s => String(s??'').replace(/[&<>"]/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -846,6 +846,34 @@ function a13Lista(){
   if(s.g==='proibido') return h+'<div class="verdict v-c"><b>Exposição proibida</b><p>'+esc(s.t)+': nenhuma exposição ou contato é permitido; processo não hermetizado é risco grave e iminente.</p></div>';
   return h+resultado(true,s.g,esc(s.ag.charAt(0)+s.ag.slice(1).toLowerCase())+': '+s.t);
 }
+/* Anexos qualitativos da NR-15 (dados/nr15-quali.js): texto da norma, critérios do próprio texto e resultado com o item */
+function qualiTexto(an){ const Q=typeof QUALI15!=='undefined'&&QUALI15[String(an.n)]; if(!Q) return '';
+  return '<details class="qtexto" open><summary>Texto da norma (NR-15, Anexo '+esc(an.n)+')</summary><dl class="qtx">'+Q.texto.map(([i,t])=>'<dt>'+esc(i)+'</dt><dd>'+esc(t)+'</dd>').join('')+'</dl><p class="fine">Transcrição dos textos oficiais (anexo pelo PDF do MTE), conferida em 02/12/2026. <a href="'+esc(NR15_BASE_URL+Q.fonte)+'" target="_blank" rel="noopener">Abrir o PDF oficial ↗</a></p></details>'; }
+function qualiNotas(an){ const Q=QUALI15[String(an.n)]; return Q&&Q.notas&&Q.notas.length?'<ul class="qnotas">'+Q.notas.map(n=>'<li>'+esc(n)+'</li>').join('')+'</ul>':''; }
+function quali15Html(an){
+  const Q=typeof QUALI15!=='undefined'&&QUALI15[String(an.n)], g=an.g==='máximo'?'máximo':'médio';
+  if(!Q) return icb('q'+an.n,'Condição constatada em inspeção (laudo qualitativo)')+resultado(insv('q'+an.n,false),g,'Caracterização qualitativa.');
+  let h=qualiTexto(an);
+  if(Q.dose){ /* Anexo 5: limites de dose da CNEN NN-3.01 */
+    const n=k=>num(insv(k,'')); const m5=n('d5m'), a1=n('d1a'), cr=n('dcr'), pe=n('dpe'), ex=n('dex');
+    h+='<p class="small"><b>Doses do histórico de dosimetria (mSv):</b></p>'+iin('d5m','Dose efetiva média anual em 5 anos consecutivos (mSv)','')+iin('d1a','Maior dose efetiva em um único ano (mSv)','')+iin('dcr','Dose equivalente anual no cristalino (mSv) · opcional','')+iin('dpe','Dose equivalente anual na pele (mSv) · opcional','')+iin('dex','Dose equivalente anual nas extremidades (mSv) · opcional','');
+    const acima=[]; if(m5!==null&&m5>20) acima.push('média de '+brn(m5)+' mSv/ano > 20 mSv'); if(a1!==null&&a1>50) acima.push(brn(a1)+' mSv em um ano > 50 mSv'); if(cr!==null&&cr>20) acima.push('cristalino '+brn(cr)+' > 20 mSv'); if(pe!==null&&pe>500) acima.push('pele '+brn(pe)+' > 500 mSv'); if(ex!==null&&ex>500) acima.push('extremidades '+brn(ex)+' > 500 mSv');
+    const algum=[m5,a1,cr,pe,ex].some(v=>v!==null);
+    return h+resultado(algum?acima.length>0:null,g,algum?(acima.length?'Acima do limite da CNEN NN-3.01 ('+acima.join('; ')+'): Anexo 5 e item 15.1.1.':'Doses informadas dentro dos limites da CNEN NN-3.01: não caracteriza pelo Anexo 5.'):'Informe as doses do histórico de dosimetria para comparar com os limites da CNEN NN-3.01.')+qualiNotas(an);
+  }
+  const C=Q.criterios||[];
+  h+='<fieldset class="qcrit"><legend>Critérios do anexo constatados</legend>'+C.map(c=>icb('q'+an.n+'_'+c.k, esc(c.rot)+' <small>(item '+esc(c.item)+')</small>')).join('')+'</fieldset>';
+  const v=c=>!!insv('q'+an.n+'_'+c.k,false), req=C.filter(c=>c.tipo==='req'), ou=C.filter(c=>c.tipo==='ou'), exc=C.filter(c=>c.tipo==='exc'&&v(c));
+  const algum=C.some(v);
+  let ok=null, txt='Marque os critérios constatados na inspeção.';
+  if(algum){
+    if(exc.length){ ok=false; txt='Não caracteriza: '+exc.map(c=>c.rot.charAt(0).toLowerCase()+c.rot.slice(1)+' (item '+c.item+')').join('; ')+'.'; }
+    else if(ou.length){ const s=ou.filter(v); ok=s.length>0; txt=ok?'Caracteriza: '+s.map(c=>c.rot.charAt(0).toLowerCase()+c.rot.slice(1)+' (item '+c.item+')').join('; ')+'.':'Nenhuma das atividades do anexo foi marcada.'; }
+    else { const falta=req.filter(c=>!v(c)); ok=!falta.length; const itens=[...new Set(req.flatMap(c=>String(c.item).split(/\s+e\s+|;\s*/)))]; txt=ok?'Caracteriza: todos os requisitos do anexo foram constatados (itens '+itens.join(', ')+').':'Não caracteriza pelos dados informados. Não foi constatado: '+falta.map(c=>'“'+c.rot+'” (item '+c.item+')').join('; ')+'.'; }
+    const inf=C.filter(c=>c.tipo==='info'&&v(c)); if(ok&&inf.length) txt+=' '+inf.map(c=>c.rot+' ('+c.item+'): o EPI não afasta o adicional.').join(' ');
+  }
+  return h+resultado(ok,g,txt)+qualiNotas(an);
+}
 function renderInsal(){
   const an=NR15.find(x=>String(x.n)===String(S.a15))||NR15[0];
   let h='<section class="intro"><div><p class="eyebrow">NR-15 · Trabalhista</p><h2>Insalubridade</h2><p class="muted">Adicional de 40%, 20% ou 10% conforme o grau (item 15.2). Com mais de um agente, vale só o de grau mais elevado (item 15.3). Base: salário mínimo, salvo norma coletiva (Súmula Vinculante 4).</p></div></section>';
@@ -854,8 +882,8 @@ function renderInsal(){
   const wide = an.n===11||an.n===13;
   h+='<div class="grid2 '+(wide?'one':'wide-l')+'"><section class="panel" id="pinsal"><div class="ph"><div class="fhead"><p class="eyebrow">Anexo '+an.n+' · grau '+esc(an.g)+'</p><span class="btns">'+favBtn('a15:'+an.n,'NR-15, Anexo '+an.n+' — '+an.t)+linkBtn('a15:'+an.n)+'<button class="printbtn" data-print="insal">Imprimir / PDF</button></span></div><h3>'+esc(an.t)+'</h3><p>'+esc(an.s)+'</p></div><div class="calcbox" id="calcbox">';
   if(an.tipo==='calc') h+=calcIns(an);
-  else if(an.tipo==='quali' && an.n==='13-A'){ const g=insv('g13a',''); h+=icb('q13-A','Exposição ao benzeno constatada em inspeção')+isel('g13a','Grau adotado pelo profissional','',[['','Escolher…'],['máximo','Máximo'],['médio','Médio'],['mínimo','Mínimo']])+'<p class="fine">O Anexo 13-A não fixa grau. A escolha é do profissional, por analogia com o Anexo 13 (hidrocarbonetos e outros compostos de carbono); a ferramenta não presume grau.</p>'+(insv('q13-A',false)&&!g?resultado(null,'médio','Escolha o grau atribuído no laudo.'):resultado(insv('q13-A',false),g||'médio','Caracterização qualitativa (Anexo 13-A).')); }
-  else if(an.tipo==='quali') h+=icb('q'+an.n,'Condição constatada em inspeção (laudo qualitativo)')+resultado(insv('q'+an.n,false),an.g==='máximo'?'máximo':'médio','Caracterização qualitativa.');
+  else if(an.tipo==='quali' && an.n==='13-A'){ const g=insv('g13a',''); h+=qualiTexto(an)+qualiNotas(an); h+=icb('q13-A','Exposição ao benzeno constatada em inspeção')+isel('g13a','Grau adotado pelo profissional','',[['','Escolher…'],['máximo','Máximo'],['médio','Médio'],['mínimo','Mínimo']])+'<p class="fine">O Anexo 13-A não fixa grau. A escolha é do profissional, por analogia com o Anexo 13 (hidrocarbonetos e outros compostos de carbono); a ferramenta não presume grau.</p>'+(insv('q13-A',false)&&!g?resultado(null,'médio','Escolha o grau atribuído no laudo.'):resultado(insv('q13-A',false),g||'médio','Caracterização qualitativa (Anexo 13-A).')); }
+  else if(an.tipo==='quali') h+=quali15Html(an);
   else if(an.tipo==='lista' && an.lista==='a14'){ const k=insv('a14',''); h+='<div class="opts">'+A14.map((x,j)=>'<label class="opt" for="a14-'+j+'"><input type="radio" name="a14" id="a14-'+j+'" data-ins="a14" value="'+j+'"'+(String(k)===String(j)?' checked':'')+'><span><em class="g-'+(x.g==='máximo'?'max':'med')+'">'+x.g+'</em> '+esc(x.t)+'<span class="sr"> — grau '+x.g+'</span></span></label>').join('')+'</div>'+(k!==''?'<p><button class="ghost sm" data-insclr="a14">Limpar escolha</button></p>':'')+(k===''?resultado(null,'médio','Escolha a atividade.'):resultado(true,A14[k].g,'Contato permanente na atividade listada. Para insalubridade, o Anexo 14 se aplica; para aposentadoria especial, não (código 3.0.1).')); }
   else if(an.tipo==='lista' && an.lista==='a13') h+=a13Lista();
   else h+='<p class="muted">Anexo revogado. Não gera adicional.</p>';
@@ -1140,7 +1168,7 @@ function instrPara(z,c){
     const e=(agById(S.ag)||{}).engine; return INSTR_SIM[e]||INSTR_SIM[e==='ate97'||e==='quali'?'outro':'outro']; }
   if(z.k==='caso') return 'Lance o período como está no PPP: datas da exposição (campo 15.1), o agente (15.3) e a medição (15.4). Um agente por linha; se o PPP traz dois agentes no mesmo período, inclua duas linhas: a sobreposição conta uma vez.';
   if(z.k==='casohead') return 'Dê um nome ao caso e informe o segurado (homem ou mulher muda os fatores de conversão). Depois, adicione os períodos.';
-  if(z.k==='ins'){ const n=String(S.a15); return INSTR_INS[n]||'Marque a condição constatada na inspeção do local (avaliação qualitativa).'; }
+  if(z.k==='ins'){ const n=String(S.a15); return INSTR_INS[n]||(n==='5'?'Informe as doses do histórico de dosimetria individual (média anual em 5 anos, maior dose anual e, se houver, cristalino, pele e extremidades).':'Leia o texto da norma acima e marque os critérios constatados na inspeção do local: o resultado aponta o item que enquadra ou o que falta.'); }
   if(z.k==='per') return 'Marque as atividades constatadas na inspeção, a frequência da exposição e, se quiser o valor do adicional, o salário-base.';
   return '';
 }
