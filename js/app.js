@@ -639,6 +639,20 @@ function rsDocumentar(){
 }
 /* eSocial, Tabela 24: código do agente no S-2240 (sugestão do benchmarking) */
 function esocialChip(a){ const L=typeof ESOCIAL24!=='undefined'&&ESOCIAL24[a.id]; return 'eSocial: '+(L?L.map(x=>x[0]).join(', '):'09.01.001 ou 05.01.001'); }
+/* Saúde por agente químico (dados/saude.js): vias, órgãos-alvo, efeitos, doenças com CID-10, IARC e vigilância. Informação de consulta, não diagnóstico. */
+function saudeHtml(a){
+  if(typeof SAUDE==='undefined') return ''; const s=SAUDE[a.id]; if(!s) return '';
+  const lst=v=>Array.isArray(v)?v.filter(Boolean):(v?[v]:[]);
+  const linha=(rot,v)=>{ const L=lst(v); return L.length?'<tr><th>'+rot+'</th><td>'+L.map(x=>esc(String(x))).join('; ')+'</td></tr>':''; };
+  const doen=lst(s.doencas).map(d=>Array.isArray(d)?esc(d[0])+(d[1]?' <span class="mono">('+esc(d[1])+')</span>':''):esc(String(d)));
+  const fontes=lst(s.fontes).map(f=>Array.isArray(f)?(f[1]?'<a href="'+esc(f[1])+'" target="_blank" rel="noopener">'+esc(f[0])+' ↗</a>':esc(f[0])):esc(String(f)));
+  return '<details class="saude"><summary>Saúde: vias de absorção, órgãos-alvo, efeitos e doenças (CID-10)</summary><div class="scrollx"><table class="pt kvt"><tbody>'+
+   linha('Vias de absorção',s.vias)+linha('Órgãos-alvo',s.orgaos)+linha('Efeitos',s.efeitos)+
+   (doen.length?'<tr><th>Doenças relacionadas</th><td>'+doen.join('; ')+'</td></tr>':'')+
+   linha('IARC',s.iarc)+linha('LINACH',s.linach)+linha('Vigilância da saúde',s.vigilancia)+
+   '</tbody></table></div>'+(lst(s.notas).length?'<p class="small">'+lst(s.notas).map(x=>esc(String(x))).join(' ')+'</p>':'')+
+   '<p class="fine">Informação de consulta, resumida de fontes técnicas: não é diagnóstico nem estabelece nexo causal, que dependem de avaliação médica. Para a lista de doenças relacionadas ao trabalho, veja a Portaria GM/MS nº 1.999/2023 (LDRT).'+(fontes.length?' Fontes: '+fontes.join(' · ')+'.':'')+'</p></details>';
+}
 function esocialHtml(a){
   const L=ESOCIAL24[a.id], F=ESOCIAL24_FONTE, fonte='<p class="fine">Fonte: <a href="'+esc(F.url)+'" target="_blank" rel="noopener">'+esc(F.rot)+' ↗</a>, conferida em '+brData(F.conf)+'.</p>';
   const corpo=!L?'<p>Agente fora do Anexo IV do Decreto 3.048/99: não tem código próprio na Tabela 24. Use <b>05.01.001</b> só se o agente foi incluído por decisão judicial ou administrativa; sem isso, o código é <b>09.01.001</b> (ausência de agente nocivo do Anexo IV).</p>'
@@ -688,7 +702,7 @@ function renderAgentes(){
   if(a.comp) f+='<h3>Decreto × IN × Manual do INSS</h3><div class="scrollx"><table class="pt cmp"><thead><tr>'+a.comp.cols.map(c=>'<th>'+c+'</th>').join('')+'</tr></thead><tbody>'+a.comp.rows.map(r=>'<tr>'+r.map((c,k)=>'<td'+(k===0?' class="mono"':'')+'>'+esc(c)+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>';
   if(a.id==='vibracao') f+='<h3>Referências ISO para 06/03/1997 a 12/08/2014</h3><div class="isogrid">'+ISO_VIB.map(x=>'<div class="iso"><b>'+esc(x.rot)+'</b>'+(x.v!==null?'<span class="isov">'+String(x.v).replace('.',',')+' '+x.un+(x.vdv?' · VDV '+String(x.vdv).replace('.',',')+' m/s¹·⁷⁵':'')+'</span>':'<span class="isov">sem LT</span>')+'<p>'+esc(x.nota)+'</p></div>').join('')+'</div><p class="fine">A IN 128/2022 não diz qual edição ou qual valor da ISO usar. Na simulação de enquadramento, escolha a referência no campo "Referência ISO"; o padrão é o limite superior da zona de cautela da ISO 2631-1:1997.</p>';
   if(a.art&&a.art.length) f+='<details class="lit"><summary>Texto literal da IN PRES/INSS 128/2022 — art. '+a.art.join(', ')+'</summary>'+a.art.map(n=>(IN128[n]||[]).map((p,k)=>'<p'+(k===0?' class="art0"':'')+'>'+esc(p)+'</p>').join('')).join('<hr>')+(a.art.includes('293')?'<p class="fine">Redação dada pela IN PRES/INSS 141/2022.</p>':'')+'<p class="fine">Abrir no texto navegável: '+a.art.map(n=>'<a href="#biblioteca/textos/in128/'+n+'">art. '+n+'</a>').join(', ')+'</p></details>';
-  f+=esocialHtml(a)+quesitosHtml(a.id,'Roteiro de quesitos — aposentadoria especial');
+  f+=saudeHtml(a)+esocialHtml(a)+quesitosHtml(a.id,'Roteiro de quesitos — aposentadoria especial');
   f+='<h3>Texto das normas</h3><p class="fine">Toque no decreto para abrir o texto. Na impressão, os textos saem abertos.</p>'+(leg||'<p class="muted">Sem texto cadastrado.</p>')+'<p class="fine">Textos transcritos das normas e do Manual do INSS. Confira sempre a redação oficial na fonte indicada.</p></article>';
   return '<div class="agwrap">'+list+comVerTambem(f,'ag:'+a.id)+'</div>';
 }

@@ -964,3 +964,8 @@ table.calc input[data-vib][data-col="0"]{min-width:12ch}
 .trab table.trabt td input{ width:100%; min-width:140px; }
 .trab table.trabt td small{ display:block; max-width:46ch; }
 .trabadd{ margin-top:8px; align-items:center; }
+
+/* Ficha do agente: seção Saúde */
+details.saude table.kvt th{ text-align:left; width:22%; vertical-align:top; white-space:normal; }
+details.saude table.kvt td{ vertical-align:top; }
+@media (max-width:700px){ details.saude table.kvt th{ width:auto; } }

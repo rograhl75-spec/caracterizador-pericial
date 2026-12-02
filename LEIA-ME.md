@@ -4,6 +4,12 @@
 
 Site estático (HTML, CSS e JavaScript), sem servidor e sem banco de dados. Funciona no GitHub Pages, no Netlify ou aberto direto no navegador.
 
+## Pasta de legislação de referência
+
+Cópias da legislação usada na conferência (decretos, NRs, instruções normativas) ficam na pasta do OneDrive:
+<https://1drv.ms/f/c/a738093afe3b4216/IgAWQjv-Ogk4IICnrloBAAAAAZ7Orl_Z130TNUxpTs4Q7UY?e=QSfZuk>.
+Ao atualizar um texto legal no site, confira primeiro a redação oficial (Planalto, DOU, MTE) e use essa pasta como apoio.
+
 ## Pastas e arquivos
 
 | Arquivo | O que contém | Quando mexer |
@@ -17,6 +23,7 @@ Site estático (HTML, CSS e JavaScript), sem servidor e sem banco de dados. Func
 | `dados/nr15-anexo13.js` | Anexo 13 completo e Quadro 2 do Anexo 3 | Atualização da NR-15 |
 | `dados/nr16.js` | NR-16 completa, anexo por anexo | Atualização da NR-16 |
 | `dados/in128-artigos.js` | Texto literal da IN 128/2022 (arts. 286–302) | Nova IN alterando esses artigos |
+| `dados/saude.js` | Saúde por agente químico: vias de absorção, órgãos-alvo, efeitos, doenças (CID-10), IARC e vigilância (NR-07) | Nova monografia IARC, mudança na NR-07 |
 | `dados/biblioteca.js` | Quadros dos decretos, LINACH e textos das planilhas | Raramente |
 | `dados/fontes.js` | Fontes oficiais: versão considerada no app, data da conferência e o que o robô vigia | Depois de revisar uma alteração |
 | `dados/novidades.js` | Novidades na base (o que mudou, quando e onde consultar), exibidas no Início | A cada atualização da base |
