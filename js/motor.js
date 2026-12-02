@@ -256,6 +256,7 @@ function avaliar(row, agent){
           const pDec = a>='2013-10-17', iIns = a>='2014-10-08', pos2020 = a>='2020-07-01';
           base='Anexo IV ('+agent.cIV+') · LINACH Grupo 1';
           p = pDec ? R(v?'E':'N', v?'Cancerígeno LINACH: avaliação qualitativa (art. 68, §4º).':'Sem exposição.') : (agent.modo==='quant'?quant():qual());
+          if(pDec&&!iIns&&v) p=R(p.st,p.txt+' Atenção: a LINACH só foi publicada em 08/10/2014 (Portaria Interministerial nº 9, de 07/10/2014); neste trecho (17/10/2013 a 07/10/2014) o critério de cancerígeno é interpretação: o INSS aplica só desde 08/10/2014 (IN 128, art. 298) e a TNU (Tema 170) admite aplicar a períodos anteriores.');
           i = iIns ? R(v?'E':'N', v?'Cancerígeno LINACH com CAS: qualitativo (art. 298).':'Sem exposição.') : (agent.modo==='quant'?quant():qual());
           if(pos2020){
             p = aplicaEPI(p,row,seg); if(row.epi&&p.st==='N'&&v) p=R('N',p.txt.replace('(STJ, Tema 1090)','(Dec. 10.410/20: medidas que eliminem a nocividade descaracterizam; STJ, Tema 1090)'));
