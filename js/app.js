@@ -1,6 +1,6 @@
 /* ===== Interface ===== */
 /* versão do app: mude junto com VERSAO em sw.js a cada publicação (o teste confere) */
-const APP_VERSAO = {n:51, data:'2026-12-01', hora:'22:59'}; /* hora de Brasília da publicação */
+const APP_VERSAO = {n:52, data:'2026-12-01', hora:'23:04'}; /* hora de Brasília da publicação */
 const versaoTxt = () => 'versão '+APP_VERSAO.n+' de '+APP_VERSAO.data.split('-').reverse().join('/')+(APP_VERSAO.hora?', '+APP_VERSAO.hora:'');
 const $ = (s,el=document)=>el.querySelector(s);
 const esc = s => String(s??'').replace(/[&<>"]/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -635,19 +635,23 @@ function rsDocumentar(){
    '<h3>O laudo deve trazer</h3><ul>'+['Norma e versão seguidas, com fator q, critério e limiar do dosímetro','Tempo de medição, jornada (Te) e por que a amostra representa a jornada','Resultado na grandeza do período (Lavg até 18/11/2003; NEN depois), a 0,1 dB','Calibração antes e depois, com o desvio','Maior nível observado e sua frequência','EPI informado e a observação de que não altera a conclusão para ruído','Períodos por similaridade, com o critério de semelhança'].map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul>'+esocialHtml(agById('ruido'))+quesitosHtml('ruido','Roteiro de quesitos — aposentadoria especial');
 }
 /* eSocial, Tabela 24: código do agente no S-2240 (sugestão do benchmarking) */
+function esocialChip(a){ const L=typeof ESOCIAL24!=='undefined'&&ESOCIAL24[a.id]; return 'eSocial: '+(L?L.map(x=>x[0]).join(', '):'09.01.001 ou 05.01.001'); }
 function esocialHtml(a){
-  if(typeof ESOCIAL24==='undefined') return '';
   const L=ESOCIAL24[a.id], F=ESOCIAL24_FONTE, fonte='<p class="fine">Fonte: <a href="'+esc(F.url)+'" target="_blank" rel="noopener">'+esc(F.rot)+' ↗</a>, conferida em '+brData(F.conf)+'.</p>';
-  if(!L) return '<h3>eSocial (S-2240): Tabela 24</h3><p>Agente fora do Anexo IV do Decreto 3.048/99: não tem código próprio na Tabela 24. Use <b>05.01.001</b> só se o agente foi incluído por decisão judicial ou administrativa; sem isso, o código é <b>09.01.001</b> (ausência de agente nocivo do Anexo IV).</p>'+fonte;
-  return '<h3>eSocial (S-2240): Tabela 24</h3><div class="scrollx"><table class="pt"><thead><tr><th>Código</th><th>Descrição</th></tr></thead><tbody>'+L.map(([c,d])=>'<tr><td class="mono">'+esc(c)+'</td><td>'+esc(d)+'</td></tr>').join('')+'</tbody></table></div><p class="fine">Use o código que corresponde ao agente e à atividade descritos no LTCAT, não só pela semelhança do nome. O código no S-2240 informa a exposição; não comprova, sozinho, o direito à aposentadoria especial.</p>'+fonte;
+  const corpo=!L?'<p>Agente fora do Anexo IV do Decreto 3.048/99: não tem código próprio na Tabela 24. Use <b>05.01.001</b> só se o agente foi incluído por decisão judicial ou administrativa; sem isso, o código é <b>09.01.001</b> (ausência de agente nocivo do Anexo IV).</p>'
+    :'<div class="scrollx"><table class="pt"><thead><tr><th>Código</th><th>Descrição</th></tr></thead><tbody>'+L.map(([c,d])=>'<tr><td class="mono">'+esc(c)+'</td><td>'+esc(d)+'</td></tr>').join('')+'</tbody></table></div><p class="fine">Use o código que corresponde ao agente e à atividade descritos no LTCAT, não só pela semelhança do nome. O código no S-2240 informa a exposição; não comprova, sozinho, o direito à aposentadoria especial.</p>';
+  return '<details class="esoc"><summary>eSocial (S-2240): Tabela 24 — descrição e como usar o código</summary>'+corpo+fonte+'</details>';
 }
 /* roteiro de quesitos (dados/quesitos.js): lista numerada com botão de copiar */
 function quesitosLista(k){ if(typeof QUESITOS==='undefined') return []; if(k==='ins') return QUESITOS.ins; if(k==='per') return QUESITOS.per; const a=agById(k); const e=a?a.engine:'outro', m=QUESITOS.ap[e]||QUESITOS.ap[e==='ate97'||e==='quali'||e==='categoria'?'outro':'outro']; return QUESITOS.ap_geral.concat(m); }
-function quesitosHtml(k, titulo){ const L=quesitosLista(k); if(!L.length) return ''; return '<details class="quesitos"><summary>'+esc(titulo||'Roteiro de quesitos')+'</summary><ol>'+L.map(q=>'<li>'+esc(q)+'</li>').join('')+'</ol><div class="btns"><button type="button" class="ghost sm" data-copyq="'+esc(k)+'">Copiar quesitos</button></div><p class="fine">Roteiro de consulta para perito, assistente técnico e advogado: adapte ao caso. Não é modelo de laudo nem de petição.</p></details>'; }
+function quesitosHtml(k, titulo){ const L=quesitosLista(k); if(!L.length) return '';
+  const nG=(k==='ins'||k==='per'||typeof QUESITOS==='undefined')?0:QUESITOS.ap_geral.length, esp=L.slice(nG), ger=L.slice(0,nG);
+  const ol=(xs,ini)=>'<ol start="'+ini+'">'+xs.map(q=>'<li>'+esc(q)+'</li>').join('')+'</ol>';
+  return '<details class="quesitos"><summary>'+esc(titulo||'Roteiro de quesitos')+'</summary>'+(nG?'<p class="small"><b>Quesitos próprios deste agente</b></p>'+ol(esp,nG+1)+'<details class="qger"><summary>Quesitos gerais da aposentadoria especial (iguais para todos os agentes)</summary>'+ol(ger,1)+'</details>':ol(L,1))+'<div class="btns"><button type="button" class="ghost sm" data-copyq="'+esc(k)+'">Copiar quesitos'+(nG?' (gerais e do agente)':'')+'</button></div><p class="fine">Roteiro de consulta para perito, assistente técnico e advogado: adapte ao caso. Não é modelo de laudo nem de petição.</p></details>'; }
 function rsHtml(a){
   const cur=rsStep(), i=RS_STEPS.findIndex(s=>s[0]===cur);
   const body = cur==='criterio'?rsCriterio(a): cur==='campo'?rsCampo(): cur==='metodo'?rsMetodo(): cur==='simular'?rsSimular(a): rsDocumentar();
-  return '<article class="ficha rs"><header><div class="fhead"><p class="eyebrow">Físicos · em 5 passos</p><span class="btns">'+favBtn('ag:ruido','Ruído — ficha do agente')+linkBtn('ag:ruido')+'<button class="printbtn" data-print="ficha">Imprimir / PDF</button></span></div><h2>Ruído contínuo ou intermitente</h2><div class="codes"><span>53.831: 1.1.6</span><span>83.080: 1.1.5</span><span>Anexo IV: 2.0.1</span><span>25 anos</span></div></header>'+
+  return '<article class="ficha rs"><header><div class="fhead"><p class="eyebrow">Físicos · em 5 passos</p><span class="btns">'+favBtn('ag:ruido','Ruído — ficha do agente')+linkBtn('ag:ruido')+'<button class="printbtn" data-print="ficha">Imprimir / PDF</button></span></div><h2>Ruído contínuo ou intermitente</h2><div class="codes"><span>53.831: 1.1.6</span><span>83.080: 1.1.5</span><span>Anexo IV: 2.0.1</span><span>'+esc(esocialChip(a))+'</span><span>25 anos</span></div></header>'+
    rsNav(cur)+'<section class="rsbody"><p class="eyebrow">Passo '+(i+1)+' de 5</p><h3 class="rsq">'+RS_STEPS[i][2]+'</h3>'+body+'</section>'+rsPager(cur)+'</article>';
 }
 
@@ -657,21 +661,19 @@ function renderAgentes(){
   const aq=normTxt(S.agq||''); const vis=x=>!aq||normTxt(x.nome+' '+(x.kw||[]).join(' ')+' '+x.c53.join(' ')+' '+(x.cIV||'')).includes(aq);
   let list='<nav class="aglist" aria-label="Agentes"><label class="f" for="agq"><span>Filtrar agentes</span><input id="agq" type="search" data-st="agq" value="'+esc(S.agq||'')+'" placeholder="Ex.: solda, amianto, 1.0.19"></label><label class="f agsel" for="agsel"><span>Agente</span><select id="agsel" data-agsel="1">'+GRUPOS.map(g=>'<optgroup label="'+g+'">'+AGENTS.filter(x=>x.grupo===g&&vis(x)).map(x=>'<option value="'+x.id+'"'+(x.id===a.id?' selected':'')+'>'+esc(x.nome)+'</option>').join('')+'</optgroup>').join('')+'</select></label>'+GRUPOS.map(g=>{ const xs=AGENTS.filter(x=>x.grupo===g&&vis(x)); return xs.length?'<div class="agg"><p>'+g+'</p>'+xs.map(x=>'<button data-ag="'+x.id+'" class="'+(x.id===a.id?'on':'')+'" aria-pressed="'+(x.id===a.id)+'"><span>'+esc(x.nome)+'</span><small>'+esc(x.cIV?x.cIV.split(' / ')[0]:(x.c53[0]||''))+'</small></button>').join('')+'</div>':''; }).join('')+(AGENTS.some(vis)?'':'<p class="agempty">Nenhum agente encontrado.</p>')+'</nav>';
   if(a.id==='ruido') return '<div class="agwrap">'+list+comVerTambem(rsHtml(a),'ag:ruido')+'</div>';
-  const codes=[...(a.c53.length?['53.831: '+a.c53.join(', ')]:[]),...(a.c83.length?['83.080: '+a.c83.join(', ')]:[]),(a.cIV?'Anexo IV: '+a.cIV:'Fora do Anexo IV'),'NR-15: '+a.nr15];
+  const codes=[...(a.c53.length?['53.831: '+a.c53.join(', ')]:[]),...(a.c83.length?['83.080: '+a.c83.join(', ')]:[]),(a.cIV?'Anexo IV: '+a.cIV:'Fora do Anexo IV'),'NR-15: '+a.nr15, esocialChip(a)];
   let f='<article class="ficha"><header><div class="fhead"><p class="eyebrow">'+a.grupo+'</p><span class="btns">'+favBtn('ag:'+a.id,a.nome+' — ficha do agente')+linkBtn('ag:'+a.id)+'<button class="printbtn" data-print="ficha">Imprimir / PDF</button></span></div><h2>'+esc(a.nome)+'</h2><div class="codes">'+codes.map(c=>'<span>'+esc(c)+'</span>').join('')+'<span>'+a.tempo+' anos</span></div></header>';
   /* faixas do próprio agente (ex.: calor muda em 11/12/2019), com o tipo de avaliação da era em que cada faixa começa */
   const eraDe=p=>{ const i=faixa(p[0])[0]; return !i||i<='1997-03-05'?0: i<='2003-11-18'?1: i<='2019-11-13'?2:3; };
   const mxTxt=k=>(a.mx[k]==='X'&&MXX[a.id]?esc(MXX[a.id].rot):MX[a.mx[k]][0]);
-  f+='<p class="mxtit">Como se comprova a exposição em cada período <span class="fine">(qualitativo: basta a atividade descrita · limite: exige medição acima do LT)</span></p><div class="mxrow">'+a.periodos.map(p=>{ const k=eraDe(p); return '<div><span>'+esc(p[0])+'</span><b class="mxc mx-'+MX[a.mx[k]][1]+'">'+mxTxt(k)+'</b><small>'+esc(p[1])+'</small></div>'; }).join('')+'</div>'+(a.mx.includes('X')&&MXX[a.id]?'<p class="mxnote"><b>Por que "'+esc(MXX[a.id].rot)+'"?</b> '+esc(MXX[a.id].nota)+'</p>':'');
-  f+='<h3>Enquadramento por período</h3><div class="scrollx"><table class="pt"><thead><tr><th>Período</th><th>Norma</th><th>Critério</th></tr></thead><tbody>'+a.periodos.map(p=>'<tr><td class="mono">'+esc(p[0])+'</td><td>'+esc(p[1])+'</td><td>'+esc(p[2])+'</td></tr>').join('')+'</tbody></table></div>';
-  f+=esocialHtml(a)+quesitosHtml(a.id,'Roteiro de quesitos — aposentadoria especial');
+  f+='<h3>Enquadramento por período</h3><p class="fine">Avaliação: qualitativo, basta a atividade descrita; limite, exige medição acima do LT.</p><div class="scrollx"><table class="pt"><thead><tr><th>Período</th><th>Avaliação</th><th>Norma</th><th>Critério</th></tr></thead><tbody>'+a.periodos.map(p=>{ const k=eraDe(p); return '<tr><td class="mono">'+esc(p[0])+'</td><td><b class="mxc mx-'+MX[a.mx[k]][1]+'">'+mxTxt(k)+'</b></td><td>'+esc(p[1])+'</td><td>'+esc(p[2])+'</td></tr>'; }).join('')+'</tbody></table></div>'+(a.mx.includes('X')&&MXX[a.id]?'<p class="mxnote"><b>Por que "'+esc(MXX[a.id].rot)+'"?</b> '+esc(MXX[a.id].nota)+'</p>':'');
   f+=simHtml(a);
   if(a.id==='ruido') f+=liHtml()+cmpHtml();
   const jur=(a.juris||[]).map(j=>TESES[j.slice(2)]).filter(Boolean);
   f+='<h3>Três leituras</h3><div class="tri"><section class="col perito"><h4>Nota do especialista</h4><ul>'+a.perito.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul></section><section class="col inss"><h4>INSS · IN 128/2022</h4><ul>'+a.inss.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul></section><section class="col juris"><h4>Jurisprudência</h4>'+(jur.length?'<ul>'+jur.map(t=>'<li><b>'+t.trib+', '+t.num+'</b> — '+esc(t.tese)+'</li>').join('')+'</ul>':'<p class="muted">Sem tese específica cadastrada.</p>')+'</section></div>';
   /* textos legais */
   let leg='';
-  const blk=(tit,rows,cols)=>rows.length?'<details open><summary>'+tit+'</summary>'+rows.map(r=>'<div class="lt"><span class="cd">'+esc(r[0])+'</span><div>'+cols.map(k=>r[k]?'<p>'+esc(r[k])+'</p>':'').join('')+'</div></div>').join('')+'</details>':'';
+  const blk=(tit,rows,cols)=>rows.length?'<details class="legtx"><summary>'+tit+'</summary>'+rows.map(r=>'<div class="lt"><span class="cd">'+esc(r[0])+'</span><div>'+cols.map(k=>r[k]?'<p>'+esc(r[k])+'</p>':'').join('')+'</div></div>').join('')+'</details>':'';
   if(a.id==='categoria'){ leg+=blk('Decreto 53.831/64 — atividades profissionais (2.x)',LIB.d53831_at,[1,2,4]); leg+=blk('Decreto 83.080/79 — Anexo II',LIB.d83080_II,[1,2]); }
   else { leg+=blk('Decreto 53.831/64',libRows('d53831_ag',a.c53),[1,2,3,4,5]); leg+=blk('Decreto 83.080/79 — Anexo I',libRows('d83080_I',a.c83),[1,2,3]);
     const civ=a.cIV?a.cIV.split(' / '):[]; leg+=blk('Decreto 2.172/97 — Anexo IV',libRows('d2172_IV',civ),[1,2]); leg+=blk('Decreto 3.048/99 — Anexo IV',libRows('d3048_IV',civ),[1,2]); }
@@ -681,7 +683,8 @@ function renderAgentes(){
   if(a.comp) f+='<h3>Decreto × IN × Manual do INSS</h3><div class="scrollx"><table class="pt cmp"><thead><tr>'+a.comp.cols.map(c=>'<th>'+c+'</th>').join('')+'</tr></thead><tbody>'+a.comp.rows.map(r=>'<tr>'+r.map((c,k)=>'<td'+(k===0?' class="mono"':'')+'>'+esc(c)+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>';
   if(a.id==='vibracao') f+='<h3>Referências ISO para 06/03/1997 a 12/08/2014</h3><div class="isogrid">'+ISO_VIB.map(x=>'<div class="iso"><b>'+esc(x.rot)+'</b>'+(x.v!==null?'<span class="isov">'+String(x.v).replace('.',',')+' '+x.un+(x.vdv?' · VDV '+String(x.vdv).replace('.',',')+' m/s¹·⁷⁵':'')+'</span>':'<span class="isov">sem LT</span>')+'<p>'+esc(x.nota)+'</p></div>').join('')+'</div><p class="fine">A IN 128/2022 não diz qual edição ou qual valor da ISO usar. Na simulação de enquadramento, escolha a referência no campo "Referência ISO"; o padrão é o limite superior da zona de cautela da ISO 2631-1:1997.</p>';
   if(a.art&&a.art.length) f+='<details class="lit"><summary>Texto literal da IN PRES/INSS 128/2022 — art. '+a.art.join(', ')+'</summary>'+a.art.map(n=>(IN128[n]||[]).map((p,k)=>'<p'+(k===0?' class="art0"':'')+'>'+esc(p)+'</p>').join('')).join('<hr>')+(a.art.includes('293')?'<p class="fine">Redação dada pela IN PRES/INSS 141/2022.</p>':'')+'<p class="fine">Abrir no texto navegável: '+a.art.map(n=>'<a href="#biblioteca/textos/in128/'+n+'">art. '+n+'</a>').join(', ')+'</p></details>';
-  f+='<h3>Texto das normas</h3>'+(leg||'<p class="muted">Sem texto cadastrado.</p>')+'<p class="fine">Textos transcritos das normas e do Manual do INSS. Confira sempre a redação oficial na fonte indicada.</p></article>';
+  f+=esocialHtml(a)+quesitosHtml(a.id,'Roteiro de quesitos — aposentadoria especial');
+  f+='<h3>Texto das normas</h3><p class="fine">Toque no decreto para abrir o texto. Na impressão, os textos saem abertos.</p>'+(leg||'<p class="muted">Sem texto cadastrado.</p>')+'<p class="fine">Textos transcritos das normas e do Manual do INSS. Confira sempre a redação oficial na fonte indicada.</p></article>';
   return '<div class="agwrap">'+list+comVerTambem(f,'ag:'+a.id)+'</div>';
 }
 
@@ -1344,6 +1347,7 @@ function fallbackCopy(txt,b){ let ta=document.getElementById('copyarea'); if(!ta
 const hoje = () => new Date().toLocaleDateString('pt-BR');
 function freeze(node){
   const c=node.cloneNode(true);
+  c.querySelectorAll('details.legtx').forEach(d=>d.setAttribute('open',''));
   c.querySelectorAll('button.gl').forEach(b=>b.replaceWith(document.createTextNode(b.textContent)));
   c.querySelectorAll('.printbtn, .btns, button, .a11wrap, .fine.a11n, .vtb, .txidx, .txdocs').forEach(e=>e.remove());
   c.querySelectorAll('table.t16 tbody tr').forEach(tr=>{ const i=tr.querySelector('input'); if(i && !i.checked) tr.remove(); });
