@@ -1,6 +1,6 @@
 /* ===== Interface ===== */
 /* versão do app: mude junto com VERSAO em sw.js a cada publicação (o teste confere) */
-const APP_VERSAO = {n:54, data:'2026-12-01', hora:'23:08'}; /* hora de Brasília da publicação */
+const APP_VERSAO = {n:55, data:'2026-12-01', hora:'23:12'}; /* hora de Brasília da publicação */
 const versaoTxt = () => 'versão '+APP_VERSAO.n+' de '+APP_VERSAO.data.split('-').reverse().join('/')+(APP_VERSAO.hora?', '+APP_VERSAO.hora:'');
 const $ = (s,el=document)=>el.querySelector(s);
 const esc = s => String(s??'').replace(/[&<>"]/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -665,8 +665,10 @@ function renderAgentes(){
   let f='<article class="ficha"><header><div class="fhead"><p class="eyebrow">'+a.grupo+'</p><span class="btns">'+favBtn('ag:'+a.id,a.nome+' — ficha do agente')+linkBtn('ag:'+a.id)+'<button class="printbtn" data-print="ficha">Imprimir / PDF</button></span></div><h2>'+esc(a.nome)+'</h2><div class="codes">'+codes.map(c=>'<span>'+esc(c)+'</span>').join('')+'<span>'+a.tempo+' anos</span></div></header>';
   /* faixas do próprio agente (ex.: calor muda em 11/12/2019), com o tipo de avaliação da era em que cada faixa começa */
   const eraDe=p=>{ const i=faixa(p[0])[0]; return !i||i<='1997-03-05'?0: i<='2003-11-18'?1: i<='2019-11-13'?2:3; };
-  const mxTxt=k=>(a.mx[k]==='X'&&MXX[a.id]?esc(MXX[a.id].rot):MX[a.mx[k]][0]);
-  f+='<h3>Enquadramento por período</h3><p class="fine">Avaliação: qualitativo, basta a atividade descrita; limite, exige medição acima do LT.</p><div class="scrollx"><table class="pt"><thead><tr><th>Período</th><th>Avaliação</th><th>Norma</th><th>Critério</th></tr></thead><tbody>'+a.periodos.map(p=>{ const k=eraDe(p); return '<tr><td class="mono">'+esc(p[0])+'</td><td><b class="mxc mx-'+MX[a.mx[k]][1]+'">'+mxTxt(k)+'</b></td><td>'+esc(p[1])+'</td><td>'+esc(p[2])+'</td></tr>'; }).join('')+'</tbody></table></div>'+(a.mx.includes('X')&&MXX[a.id]?'<p class="mxnote"><b>Por que "'+esc(MXX[a.id].rot)+'"?</b> '+esc(MXX[a.id].nota)+'</p>':'');
+  /* selo de cada faixa: mxp (por faixa da ficha) quando existe; senão, a época em que a faixa começa */
+  const mxDe=(p,j)=>(a.mxp&&a.mxp[j])||a.mx[eraDe(p)], selos=a.periodos.map(mxDe);
+  const mxTxt=m=>(m==='X'&&MXX[a.id]?esc(MXX[a.id].rot):MX[m][0]);
+  f+='<h3>Enquadramento por período</h3><p class="fine">Avaliação: qualitativo, basta a atividade descrita; limite, exige medição acima do LT.</p><div class="scrollx"><table class="pt"><thead><tr><th>Período</th><th>Avaliação</th><th>Norma</th><th>Critério</th></tr></thead><tbody>'+a.periodos.map((p,j)=>{ const m=selos[j]; return '<tr><td class="mono">'+esc(p[0])+'</td><td><b class="mxc mx-'+MX[m][1]+'">'+mxTxt(m)+'</b></td><td>'+esc(p[1])+'</td><td>'+esc(p[2])+'</td></tr>'; }).join('')+'</tbody></table></div>'+(selos.includes('X')&&MXX[a.id]?'<p class="mxnote"><b>Por que "'+esc(MXX[a.id].rot)+'"?</b> '+esc(MXX[a.id].nota)+'</p>':'');
   f+=simHtml(a);
   if(a.id==='ruido') f+=liHtml()+cmpHtml();
   const jur=(a.juris||[]).map(j=>TESES[j.slice(2)]).filter(Boolean);

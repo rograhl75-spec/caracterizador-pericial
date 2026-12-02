@@ -346,8 +346,16 @@ test('Sílica e asbesto: qualitativos como cancerígenos LINACH a partir de 2013
   const M = await carregar();
   for (const id of ['silica', 'asbestos']) {
     const a = M.AGENTS.find(x => x.id === id);
-    assert.equal(a.mx.join(''), 'QLQQ', id);
+    assert.equal(a.mx.join(''), 'QLXQ', id); assert.equal(a.mxp.join(''), 'QLQQ', id);
     const r = M.avaliar({ empresa: 'T', funcao: 'T', ini: '2015-01-01', fim: '2015-12-31', agente: id, tempo: 25, epi: false, d: { cond: true } }, a);
     assert.equal(r.segs.map(s => s.perito.st + '/' + s.inss.st).join(' '), 'E/E', id);
   }
+});
+
+test('Selos por faixa da ficha (mxp): vibração, categoria, sílica e asbesto', async () => {
+  const M = await carregar(); const ag = id => M.AGENTS.find(x => x.id === id);
+  for (const a of M.AGENTS) if (a.mxp) assert.equal(a.mxp.length, a.periodos.length, a.id);
+  assert.equal(ag('vibracao').mxp.join(''), 'QXXL');
+  assert.equal(ag('categoria').mxp.join(''), 'PN');
+  assert.equal(ag('calor').mx[0], 'X');
 });
