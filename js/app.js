@@ -1,6 +1,6 @@
 /* ===== Interface ===== */
 /* versão do app: mude junto com VERSAO em sw.js a cada publicação (o teste confere) */
-const APP_VERSAO = {n:62, data:'2026-12-02', hora:'17:57'}; /* hora de Brasília da publicação */
+const APP_VERSAO = {n:63, data:'2026-12-02', hora:'17:59'}; /* hora de Brasília da publicação */
 const versaoTxt = () => 'versão '+APP_VERSAO.n+' de '+APP_VERSAO.data.split('-').reverse().join('/')+(APP_VERSAO.hora?', '+APP_VERSAO.hora:'');
 const $ = (s,el=document)=>el.querySelector(s);
 const esc = s => String(s??'').replace(/[&<>"]/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -1082,20 +1082,29 @@ function hlTerms(s,terms){ /* destaque sem acento */ return marcar(s, terms.filt
 const AREAS_BUSCA=[['ferr','Ferramentas'],['prev','Aposentadoria especial'],['funcao','Funções'],['nr15','NR-15'],['nr16','NR-16'],['teses','Teses'],['textos','Textos legais'],['bib','Biblioteca'],['nov','Novidades']];
 function areaBusca(sec){ return /^Ferramentas/.test(sec)?'ferr': /^Aposentadoria|^Marcos/.test(sec)?'prev': /^Consulta por função/.test(sec)?'funcao': /^NR-15/.test(sec)?'nr15': /^NR-16/.test(sec)?'nr16': /^Teses/.test(sec)?'teses': /^Textos legais/.test(sec)?'textos': /^Biblioteca/.test(sec)?'bib':'nov'; }
 document.addEventListener('click', ev=>{ const b=ev.target.closest('[data-gf]'); if(!b) return; S.gf=b.dataset.gf; render(); const f=document.querySelector('.gfilt [data-gf="'+S.gf+'"]'); if(f) f.focus(); });
+/* radical simples: hospitais/hospital → hospit; óleos/óleo → oleo; minerais/mineral → miner */
+function radicalBusca(t){ const r=t.replace(/(oes|aes|ais|eis|ois|ao|is|es|s|al|el)$/,''); return r.length>=4&&r!==t?r:''; }
+/* sinônimos de campo: o termo do dia a dia leva ao anexo certo */
+const SIN_BUSCA={graxa:['hidrocarboneto','oleos minerais'], graxas:['hidrocarboneto','oleos minerais'], lubrificante:['oleos minerais','hidrocarboneto'], lubrificantes:['oleos minerais','hidrocarboneto'], hospital:['hospitais','estabelecimentos destinados aos cuidados'], clinica:['hospitais','estabelecimentos destinados aos cuidados'], enfermagem:['hospitais','enfermagem'], motoboy:['motocicleta','motociclista'], barulho:['ruido'], poeira:['poeiras'], fumos:['fumos metalicos','fumos'], radiacao:['radiacoes'], choque:['eletricidade','energia eletrica'], gasolina:['inflamaveis','combustivel'], diesel:['inflamaveis','hidrocarboneto']};
+const ORDEM_AREA={ferr:0,funcao:1,nr15:2,nr16:3,prev:4,teses:5,textos:6,bib:7,nov:8};
 function renderBusca(){
   const q=(S.gq||'').trim(); const terms=normTxt(q).split(/\s+/).filter(Boolean);
   let h='<section class="intro"><div><p class="eyebrow">Pesquisa geral</p><h2>'+(q.length>=2?'Resultados para "'+esc(q)+'"':'Pesquise em todas as abas')+'</h2><p class="muted">Agentes nocivos, Anexos 11, 13 e 14 da NR-15, NR-16, teses, marcos legais e a biblioteca de decretos. Com mais de uma palavra a busca fica mais precisa.</p></div></section>';
   if(terms.length===0||q.length<2) return h+'<div class="chips">'+['tolueno','solda','martelete','coleta de lixo','caldeira','frentista','galvanoplastia','benzeno','EPI'].map(x=>'<button class="ghost sm" data-gq="'+x+'">'+x+'</button>').join('')+'</div>';
   IDX = IDX || buildIndex();
   /* primeiro as palavras que começam pelo termo (NEN não casa com "permanente"); se nada, busca em qualquer parte */
-  const inicio=terms.map(t=>new RegExp('(^|[^a-z0-9])'+t.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')));
-  let hits=IDX.filter(e=>inicio.every(re=>re.test(e.n)));
-  if(!hits.length) hits=IDX.filter(e=>terms.every(t=>e.n.includes(t)));
+  /* cada termo aceita a palavra, o radical (singular/plural) e sinônimos de campo */
+  const alts=terms.map(t=>[t, radicalBusca(t), ...(SIN_BUSCA[t]||[])].filter((x,i,a)=>x&&a.indexOf(x)===i));
+  const inicio=alts.map(l=>l.map(t=>new RegExp('(^|[^a-z0-9])'+t.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'))));
+  let hits=IDX.filter(e=>inicio.every(l=>l.some(re=>re.test(e.n))));
+  if(!hits.length) hits=IDX.filter(e=>alts.every(l=>l.some(t=>e.n.includes(t))));
   if(!hits.length) return h+'<p class="empty">Nada encontrado. Tente um sinônimo (ex.: "toluol", "amianto") ou menos palavras.</p>';
   const contagem={}; hits.forEach(e=>{ const a=areaBusca(e.sec); contagem[a]=(contagem[a]||0)+1; });
   const gf=contagem[S.gf]?S.gf:'todas'; const total=hits.length;
   if(gf!=='todas') hits=hits.filter(e=>areaBusca(e.sec)===gf);
   h+='<div class="filt gfilt" role="group" aria-label="Filtrar por área">'+[['todas','Tudo',total]].concat(AREAS_BUSCA.filter(([k])=>contagem[k]).map(([k,t])=>[k,t,contagem[k]])).map(([k,t,n])=>'<button data-gf="'+k+'" class="'+(gf===k?'on':'')+'" aria-pressed="'+(gf===k)+'">'+t+' <span class="n">'+n+'</span></button>').join('')+'</div>';
+  if(!/^[\d.\s]+$/.test(q)){ const nq=normTxt(q), tit=e=>{ const t=normTxt(e.t); return t===nq?0:t.startsWith(nq)?1:2; };
+    hits=hits.map((e,i)=>[e,i]).sort((x,y)=>(ORDEM_AREA[areaBusca(x[0].sec)]-ORDEM_AREA[areaBusca(y[0].sec)])||(tit(x[0])-tit(y[0]))||x[1]-y[1]).map(x=>x[0]); }
   const groups={}; hits.forEach(e=>(groups[e.sec]=groups[e.sec]||[]).push(e));
   h+='<p class="muted small">'+plural(hits.length,'resultado','resultados')+' em '+plural(Object.keys(groups).length,'seção','seções')+'.</p><div class="sres">';
   const lim=gf==='todas'?12:60;
