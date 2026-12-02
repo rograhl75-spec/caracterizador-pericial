@@ -109,9 +109,9 @@ const A1_QUADRO = [[85,480],[86,420],[87,360],[88,300],[89,270],[90,240],[91,210
 /* nota do especialista: óleos minerais e diesel → só 1.0.17 */
 (function(){
   const P=AGENTS.find(a=>a.id==='petroleo'), C=AGENTS.find(a=>a.id==='carvao'), I=AGENTS.find(a=>a.id==='iodo');
-  const n='Óleos minerais (lubrificantes, de corte, graxas, óleo queimado), diesel e parafina são derivados de petróleo: enquadram-se só no código 1.0.17 do Anexo IV, não no 1.0.7 (carvão mineral).';
+  const n='Óleos minerais (lubrificantes, de corte, graxas, óleo queimado) e parafinas: o Anexo IV cita expressamente a “extração, produção e utilização de óleos minerais e parafinas” no código 1.0.7, alínea b, que é o enquadramento literal. Como são derivados de petróleo, também cabe o código 1.0.17 quando a exposição ocorre em unidades de extração, plantas petrolíferas e petroquímicas ou com misturas asfálticas (alíneas a e b). Escolha o código conforme a atividade e informe o mesmo no PPP.';
   if(P){ P.perito=(Array.isArray(P.perito)?P.perito:[P.perito||PERITO_PADRAO]).filter(x=>x!==PERITO_PADRAO).concat([n]); }
-  if(C){ C.perito=(Array.isArray(C.perito)?C.perito:[C.perito||PERITO_PADRAO]).filter(x=>x!==PERITO_PADRAO).concat(['O código 1.0.7 cobre carvão mineral e seus derivados (alcatrão, breu, betume, piche, creosoto). Óleos minerais e diesel vão para o 1.0.17.']); }
+  if(C){ C.perito=(Array.isArray(C.perito)?C.perito:[C.perito||PERITO_PADRAO]).filter(x=>x!==PERITO_PADRAO).concat(['O código 1.0.7 cobre carvão mineral e seus derivados (alcatrão, breu, betume, piche) e, pela alínea b, a extração, produção e utilização de óleos minerais e parafinas: é o enquadramento literal para quem utiliza óleo mineral (lubrificante, de corte, graxa). Quando a atividade ocorre em unidades de extração, plantas petrolíferas ou petroquímicas, ou envolve misturas asfálticas, também cabe o código 1.0.17.']); }
   if(I){ I.inss=(I.inss||[]).concat(['Iodo não consta dos Anexos 11 e 13 da NR-15: após 05/03/1997, o enquadramento depende de demonstrar exposição nociva (as atividades listadas para agentes químicos no Anexo IV são exemplificativas: IN 128/2022, art. 287, §4º).']); }
 })();
 /* Contexto histórico de exposição (auditoria de 01/12/2026): notas do especialista para períodos de 20 a 40 anos atrás */
