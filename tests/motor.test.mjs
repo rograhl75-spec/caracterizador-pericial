@@ -333,3 +333,11 @@ test('NR-15: check-lists de caracterização; sem art. 253 da CLT; 13-A só info
   assert.ok(QUALI15['13-A'].info && !QUALI15['13-A'].criterios);
   assert.match(JSON.stringify(QUALI15['9'].checklist), /ACGIH/);
 });
+
+test('NR-15: referência da ACGIH em todos os anexos qualitativos, como informação técnica', async () => {
+  const { createRequire } = await import('node:module'); const { QUALI15 } = createRequire(import.meta.url)('../dados/nr15-quali.js');
+  for (const n of ['5', '6', '7', '9', '10', '13', '13-A', '14']) assert.ok(QUALI15[n].acgih && QUALI15[n].acgih.length >= 2, n);
+  const app = (await import('node:fs')).readFileSync(new URL('../js/app.js', import.meta.url), 'utf8');
+  assert.match(app, /Quem define a insalubridade é a NR-15/);
+  assert.match(app, /não são critério legal/);
+});
