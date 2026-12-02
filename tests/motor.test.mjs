@@ -469,3 +469,12 @@ test('saúde: benzeno com reticulócitos e postos no Anexo IV da NR-20', async (
   assert.match(s, /Anexo IV da NR-20/);
   assert.match(s, /Portaria GM\/MS 5\.674\/2024/);
 });
+
+test('celular: barra de navegação inferior com "Mais"', async () => {
+  const fs = await import('node:fs');
+  const app = fs.readFileSync(new URL('../js/app.js', import.meta.url), 'utf8');
+  const css = fs.readFileSync(new URL('../css/estilo.css', import.meta.url), 'utf8');
+  assert.match(app, /BNAV_PRI=\['inicio','aposentadoria','insalubridade','periculosidade'\]/);
+  assert.match(app, /id="bnmais" aria-expanded="false"/);
+  assert.match(css, /@media \(max-width:700px\)\{\s*\.bnav\{display:grid/);
+});
