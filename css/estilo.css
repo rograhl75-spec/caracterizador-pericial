@@ -79,10 +79,10 @@ main{display:flex; flex-direction:column; gap:20px; padding-block:24px 40px}
 /* linha do tempo */
 svg.tl{width:100%; min-width:640px; height:auto; display:block}
 svg.tl .grid{stroke:var(--line); stroke-width:1}
-svg.tl .tick{fill:var(--muted); font-size:12px}
+svg.tl .tick{fill:var(--muted); font-size:14px}
 svg.tl .marco{stroke:var(--gold); stroke-width:1.5; stroke-dasharray:4 3}
-svg.tl .mlab{fill:var(--gold); font-size:11.5px; font-weight:600}
-svg.tl .lane{fill:var(--ink); font:700 14px var(--f-disp)}
+svg.tl .mlab{fill:var(--gold); font-size:13px; font-weight:600}
+svg.tl .lane{fill:var(--ink); font:700 15px var(--f-disp)}
 svg.tl rect.seg.st-E{fill:var(--e)} svg.tl rect.seg.st-N{fill:var(--n)} svg.tl rect.seg.st-C{fill:var(--c)} svg.tl rect.seg.st-I{fill:var(--i)}
 svg.tl rect.seg{opacity:.9} svg.tl rect.seg:hover{opacity:1; stroke:var(--ink); stroke-width:1}
 
@@ -643,9 +643,9 @@ table.cmpag .sit{font:600 .8rem/1 var(--f-body); padding:3px 6px; border-radius:
 .tlpanel .tscroll{overflow-x:auto}
 svg.tlv{width:100%; min-width:720px; display:block; font-family:var(--f-body)}
 .tl-e1{fill:var(--gold-soft)} .tl-e2{fill:var(--i-bg)} .tl-e3{fill:var(--e-bg)}
-.tl-era{font-size:11px; fill:var(--ink); font-weight:600}
+.tl-era{font-size:12px; fill:var(--ink); font-weight:600}
 .tl-eixo{stroke:var(--line); stroke-width:2} .tl-tick{stroke:var(--muted)}
-.tl-ano{font-size:10px; fill:var(--muted); text-anchor:middle}
+.tl-ano{font-size:12px; fill:var(--muted); text-anchor:middle}
 .tl-m circle{fill:var(--band); stroke:var(--surface); stroke-width:2; cursor:pointer}
 .tl-m:hover circle,.tl-m:focus circle{fill:var(--gold-line); r:8}
 .tl-m:focus{outline:none}
@@ -971,3 +971,10 @@ details.saude table.kvt td{ vertical-align:top; }
 @media (max-width:700px){ details.saude table.kvt th{ width:auto; } }
 .qacgih.off{ border-style:dashed; }
 .qacgih .acgtog{ margin:0; }
+
+/* Mapa de enquadramento: coluna do agente fixa ao rolar para o lado */
+.mx th:first-child,.mx td:first-child{position:sticky; left:0; background:var(--surface); z-index:1}
+.mx tr.grp td{position:static}
+.mx td:first-child{box-shadow:1px 0 0 var(--line)}
+.mx tr.grp .grpl{position:sticky; left:8px}
+@media (max-width:700px){ svg.tl{min-width:900px} }
