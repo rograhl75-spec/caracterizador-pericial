@@ -51,10 +51,12 @@ const MXX = {
   };
   v.juris=['T:stj1307','T:stj1090'];
 
+  /* LINACH: só o que está de fato no Grupo 1 (decisão do especialista, 12/2026) */
+  AGENTS.forEach(a=>{ if(a.id==='fosforo') a.linach=false; if(['cloro','cromo','carvao','petroleo','outras'].includes(a.id)) a.linachParcial=true; if(a.id==='niquel'){ a.linach=true; a.linachParcial=true; } });
   /* QUÍMICOS / LINACH — Decreto 10.410/2020 */
   AGENTS.filter(a=>a.engine==='quimico').forEach(a=>{
+    a.periodos = a.periodos.filter(p=>!p[0].startsWith('a partir de 17/10/2013'));
     if(a.linach){
-      a.periodos = a.periodos.filter(p=>!p[0].startsWith('a partir de 17/10/2013'));
       a.periodos.push(['17/10/2013 a 30/06/2020','Dec. 3.048/99, art. 68, §4º (red. Dec. 8.123/13) + LINACH Grupo 1','Cancerígeno: a presença com possibilidade de exposição basta; EPI não descaracteriza']);
       a.periodos.push(['a partir de 01/07/2020','Dec. 3.048/99, art. 68, §4º (red. Dec. 10.410/20)','Avaliação qualitativa, mas medidas de controle que eliminem a nocividade descaracterizam a exposição']);
     }
@@ -126,9 +128,13 @@ const A1_QUADRO = [[85,480],[86,420],[87,360],[88,300],[89,270],[90,240],[91,210
    eletricidade:'Para a prova técnica de períodos posteriores a 05/03/1997, as áreas de risco elétrico eram definidas pelo Decreto 93.412/1986, que regulamentou a Lei 7.369/1985 (revogada pela Lei 12.740/2012), e, desde 2014, pelo Anexo 4 da NR-16 (Portaria MTE 1.078/2014).',
    ruido:'Em períodos antigos, formulários e laudos costumam registrar medições pontuais com decibelímetro, sem dosimetria da jornada; a NHO-01 da Fundacentro é de 2001.',
    iodo:'O código 1.2.11 do Decreto 83.080/79 cita flúor, cloro e bromo, e não o iodo: até 05/03/1997, o enquadramento do iodo por esse código é feito por analogia.',
-   cloro:'O cloro elementar não está no Grupo 1 da LINACH: a regra de cancerígenos vale só para compostos listados, como o cloreto de vinila e o PCB-126.',
-   niquel:'Os "compostos de níquel" constam do Grupo 1 da LINACH sem número CAS: o INSS não aplica a regra de cancerígenos (IN 128/2022, art. 298, I); a aplicação pelo art. 68, §4º, do Decreto 3.048/99 depende de interpretação.',
-   fosforo:'O fósforo elementar não está no Grupo 1 da LINACH: a regra de cancerígenos vale só para o composto listado (fósforo-32, como fosfato).'
+   cloro:'O cloro elementar não está no Grupo 1 da LINACH: a regra de cancerígenos vale só para compostos listados, como o cloreto de vinila, o éter bis(clorometílico) e as bifenilas policloradas (PCB). Por isso a forma de avaliação começa como quantitativa; escolha “Cancerígeno LINACH” só quando o composto listado estiver identificado, com CAS.',
+   cromo:'Só os compostos de cromo hexavalente (Cr VI) estão no Grupo 1 da LINACH; cromo metálico e cromo trivalente (Cr III) não. Escolha “Cancerígeno LINACH” só quando a exposição a Cr VI estiver identificada (galvanoplastia com ácido crômico, cromatos, solda de aço inoxidável).',
+   carvao:'Estão no Grupo 1 da LINACH: breu e destilação do alcatrão de hulha, produção de coque, gaseificação de carvão, fuligem e óleos minerais não tratados ou pouco tratados. Óleos minerais altamente refinados não estão. Escolha “Cancerígeno LINACH” conforme o produto identificado.',
+   petroleo:'Estão no Grupo 1 da LINACH: óleos de xisto, óleos minerais não tratados ou pouco tratados e a exaustão de motor diesel (o benzeno tem ficha própria). Derivados refinados não estão. Escolha “Cancerígeno LINACH” conforme o produto identificado.',
+   outras:'O código 1.0.19 reúne substâncias diversas: só algumas estão no Grupo 1 da LINACH (ex.: 1,3-butadieno, cloreto de vinila, benzidina, 4-aminobifenila, 2-naftilamina, orto-toluidina, óxido de etileno, formaldeído, tricloroetileno, MOCA). Escolha “Cancerígeno LINACH” quando a substância listada estiver identificada, com CAS.',
+   niquel:'Os "compostos de níquel" constam do Grupo 1 da LINACH sem número CAS (o níquel metálico não): o INSS não aplica a regra de cancerígenos (IN 128/2022, art. 298, I); a aplicação pelo art. 68, §4º, do Decreto 3.048/99 depende de interpretação. A opção “Cancerígeno LINACH” fica disponível, mas não é o padrão.',
+   fosforo:'O fósforo e seus compostos não estão no Grupo 1 da LINACH. O único listado é o fósforo-32 (como fosfato), que é radioativo: essa exposição se avalia como radiação ionizante (código 2.0.3), não por este código.'
   };
   AGENTS.forEach(a=>{ const h=HIST[a.id]; if(!h) return; a.perito=(Array.isArray(a.perito)?a.perito:[a.perito||PERITO_PADRAO]).concat([h]); });
 })();
