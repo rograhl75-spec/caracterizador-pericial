@@ -369,3 +369,14 @@ test('botão de sugestão: fichas e rodapé abrem o WhatsApp da GRAHL', async ()
   assert.match(app, /https:\/\/wa\.me\/'\+SUG_WA/);
   assert.match(idx, /data-sug="" class="sugrod"/);
 });
+
+test('insalubridade: exemplo sinalizado, vocabulário trabalhista e dados salvos', async () => {
+  const fs = await import('node:fs');
+  const app = fs.readFileSync(new URL('../js/app.js', import.meta.url), 'utf8');
+  assert.match(app, /function insExemplo\(\)\{ return !S\.ins\['_t'\+S\.a15\]; \}/);
+  assert.match(app, /'EXEMPLO · '/);
+  assert.match(app, /Caracteriza insalubridade em grau /);
+  assert.match(app, /Caracteriza periculosidade pelos itens marcados/);
+  assert.match(app, /localStorage\.setItem\('caracterizador:campo'/);
+  assert.doesNotMatch(app, /Enquadra no grau /);
+});

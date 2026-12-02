@@ -1,6 +1,6 @@
 /* ===== Interface ===== */
 /* versão do app: mude junto com VERSAO em sw.js a cada publicação (o teste confere) */
-const APP_VERSAO = {n:61, data:'2026-12-02', hora:'17:55'}; /* hora de Brasília da publicação */
+const APP_VERSAO = {n:62, data:'2026-12-02', hora:'17:57'}; /* hora de Brasília da publicação */
 const versaoTxt = () => 'versão '+APP_VERSAO.n+' de '+APP_VERSAO.data.split('-').reverse().join('/')+(APP_VERSAO.hora?', '+APP_VERSAO.hora:'');
 const $ = (s,el=document)=>el.querySelector(s);
 const esc = s => String(s??'').replace(/[&<>"]/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -20,6 +20,7 @@ const EXEMPLO = {nome:'Caso exemplo (fictício) — operador de produção', sex
 
 const plural=(n,um,varios)=>Number(n).toLocaleString('pt-BR')+' '+(n===1?um:varios);
 let S = {gq:'', agq:'', tq:'', tab:'inicio', caso:JSON.parse(JSON.stringify(EXEMPLO)), ag:'ruido', a15:1, a16:'a2', tf:'todos', lib:'d3048_IV', q:'', ins:{}, per:{}};
+try{ const c=JSON.parse(localStorage.getItem('caracterizador:campo')||'null'); if(c&&typeof c==='object'){ if(c.ins&&typeof c.ins==='object') S.ins=c.ins; if(c.per&&typeof c.per==='object') S.per=c.per; } }catch(e){}
 /* ===== Casos salvos (vários) — ficam só neste navegador ===== */
 const STORE='caracterizador:v2', STORE_PERFIL='caracterizador:perfil';
 const decodificar=x=>{ try{ return decodeURIComponent(x); }catch(e){ return x; } };
@@ -692,6 +693,9 @@ function renderAgentes(){
 
 /* ---------- INSALUBRIDADE ---------- */
 const GRAU = {máximo:40, médio:20, mínimo:10};
+function insExemplo(){ return !S.ins['_t'+S.a15]; }
+function insToque(){ S.ins['_t'+S.a15]=true; salvarCampo(); }
+function salvarCampo(){ try{ localStorage.setItem('caracterizador:campo', JSON.stringify({ins:S.ins, per:S.per, a15:S.a15, a16:S.a16})); }catch(e){} }
 function insv(k,def){ const v=S.ins[k]; return v===undefined?def:v; }
 /* valores de exemplo das calculadoras: aparecem no campo e entram no cálculo (antes apareciam, mas o cálculo os ignorava) */
 const INS_PADRAO={te1:480, tm1:480, pico:132, ib:29.5, m:300, ar:1.2, qz:10};
@@ -701,7 +705,7 @@ function icb(k,lab){ return '<label class="cb" for="i-'+k+'"><input id="i-'+k+'"
 function resultado(ok,grau,txt){
   const pct=GRAU[grau]; const base=num(insv('base',''),true)||0;
   const val= ok&&pct&&base ? ' · R$ '+(base*pct/100).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2})+' por mês' : '';
-  return '<div class="verdict '+(ok===null?'v-i':ok?'v-e':'v-n')+'" aria-live="polite"><b>'+(ok===null?'Dados insuficientes':ok?'Enquadra no grau '+grau+(pct?' ('+pct+'%)':'')+' pelos dados informados':'Não enquadra pelos dados informados')+val+'</b><p>'+txt+'</p></div>';
+  return '<div class="verdict '+(ok===null?'v-i':ok?'v-e':'v-n')+'" aria-live="polite"><b>'+(insExemplo()&&ok!==null?'EXEMPLO · ':'')+(ok===null?'Dados insuficientes':ok?'Caracteriza insalubridade em grau '+grau+(pct?' ('+pct+'%)':'')+' pelos dados informados':'Não caracteriza insalubridade pelos dados informados')+val+'</b><p>'+txt+'</p>'+(insExemplo()&&ok!==null?'<p class="exnota"><b>Valores de exemplo, ainda não digitados por você.</b> Substitua pelos dados medidos antes de usar o resultado.</p>':'')+'</div>';
 }
 /* protetor auditivo na insalubridade (Anexo 1): nível protegido = nível − NRRsf (ANSI S12.6, método B, subtraído do dB(A)) */
 function protAud(Dprot, Lprot){
@@ -864,7 +868,8 @@ function qualiCriteriosHtml(an){ const Q=QUALI15[String(an.n)], C=(Q&&Q.criterio
 function qualiChecklistHtml(an){ const Q=QUALI15[String(an.n)], L=(Q&&Q.checklist)||[]; if(!L.length) return '';
   let tot=0, feitos=0; const grupos=L.map((g,gi)=>'<fieldset class="qchk"><legend>'+esc(g.g)+'</legend>'+g.itens.map((t,ii)=>{ const k='q'+an.n+'_c'+gi+'_'+ii; tot++; if(insv(k,false)) feitos++; return icb(k, esc(t)); }).join('')+'</fieldset>').join('');
   return '<div class="qlista"><p class="qlt"><b>Check-list de caracterização</b> <span class="small">'+feitos+' de '+tot+' itens verificados · roteiro de inspeção baseado no anexo; não muda o resultado e sai na folha de consulta</span></p>'+grupos+'</div>'; }
-function qualiAvalia(an){
+function qualiAvalia(an){ const r=qualiAvalia0(an); if(r.ok===true) r.txt+=' Antes de concluir, avalie a neutralização (NR-15, item 15.4.1): EPC ou EPI que elimine ou neutralize a exposição afasta o adicional.'; return r; }
+function qualiAvalia0(an){
   const Q=QUALI15[String(an.n)], C=(Q&&Q.criterios)||[], v=c=>!!insv('q'+an.n+'_'+c.k,false);
   if(!C.some(v)) return {ok:null, txt:'Marque os critérios do anexo constatados na inspeção.'};
   const req=C.filter(c=>c.tipo==='req'), ou=C.filter(c=>c.tipo==='ou'), exc=C.filter(c=>c.tipo==='exc'&&v(c));
@@ -956,11 +961,11 @@ function avaliaPeric(an){
   else if(an.id==='a4'){ const abc=atv.filter(x=>x[0]!=='d'), d=atv.some(x=>x[0]==='d'); base=abc.length>0||(d&&sep.length>0); atv.forEach(x=>why.push('Item 1, alínea '+x[0]+') '+x[2])); sep.forEach(x=>why.push('Quadro I, atividade '+x[0])); if(!base) falta= d?'Para o SEP (alínea d), marque a atividade e a área do Quadro I.':'Marque a hipótese do item 1.'; }
   else { base=atv.length>0; atv.forEach(x=>why.push((an.id==='ar'?'Atividade ':'Item ')+x[0]+': '+x[1])); if(!base) falta='Marque a atividade ou operação do anexo.'; }
   const fr=pget(an.id+':fr',''); const frOk = fr==='perm'||fr==='int';
-  if(!base) return {st:'I', b:'Dados insuficientes para o enquadramento', p:falta};
-  if(!fr&&!exc.length) return {st:'I', b:'Dados insuficientes para o enquadramento', p:'Informe a frequência da exposição (permanente, intermitente, eventual ou por tempo extremamente reduzido).'};
-  if(exc.length) return {st:'N', b:'Não enquadra pelos itens marcados', p:'Hipótese de exclusão: '+exc.map(x=>x[0]+' — '+x[1]).join('; ')+'.'};
-  if(!frOk) return {st:'N', b:'Não enquadra pelos itens marcados', p:'Contato eventual ou habitual por tempo extremamente reduzido (Súmula 364'+(an.id==='a4'?'; Anexo 4, item 3':'')+').'};
-  return {st:'E', b:'Enquadra na NR-16 pelos itens marcados (adicional de 30%)', p:why.join(' · ')+(fr==='int'?' Exposição intermitente: adicional integral (Súmula 364'+(an.id==='a4'?'; Anexo 4, item 3':'')+').':'')};
+  if(!base) return {st:'I', b:'Dados insuficientes para a caracterização', p:falta};
+  if(!fr&&!exc.length) return {st:'I', b:'Dados insuficientes para a caracterização', p:'Informe a frequência da exposição (permanente, intermitente, eventual ou por tempo extremamente reduzido).'};
+  if(exc.length) return {st:'N', b:'Não caracteriza periculosidade pelos itens marcados', p:'Hipótese de exclusão: '+exc.map(x=>x[0]+' — '+x[1]).join('; ')+'.'};
+  if(!frOk) return {st:'N', b:'Não caracteriza periculosidade pelos itens marcados', p:'Contato eventual ou habitual por tempo extremamente reduzido (Súmula 364'+(an.id==='a4'?'; Anexo 4, item 3':'')+').'};
+  return {st:'E', b:'Caracteriza periculosidade pelos itens marcados (adicional de 30%)', p:why.join(' · ')+(fr==='int'?' Exposição intermitente: adicional integral (Súmula 364'+(an.id==='a4'?'; Anexo 4, item 3':'')+').':'')};
 }
 function renderPeric(){
   const an=NR16.find(x=>x.id===S.a16)||NR16[0], sal=num(pget('sal',''),true);
@@ -1221,14 +1226,14 @@ const ONDE=[
  [/^Temperatura do local/,'laudo da época ou especificação da câmara'],
  [/^Concentração/,'PPP, campo 15.4, ou relatório de amostragem'],
  [/^(Média das amostras|Maior amostra)/,'relatório de amostragem do laudo'],
- [/^LT( do Quadro 1| \(mesma)/,'Quadro 1 do Anexo 11 da NR-15'],
+ [/^LT( do Quadro 1| \(mesma)/,'Quadro 1 do Anexo 11 da NR-15 (químicos) ou fórmula do Anexo 12 (sílica, asbesto e manganês)'],
  [/^% de quartzo/,'análise da amostra pelo laboratório'],
  [/^Nível de pico/,'laudo de ruído de impacto'],
  [/^Quantidade armazenada/,'licença ou inventário do depósito'],
  [/^Distância/,'medição no local ou planta baixa'],
  [/^(Salário-base|Base de cálculo)/,'contracheque ou norma coletiva']];
 let ONDE_N=0;
-function marcaOnde(raiz){ if(instrOff()) return; raiz.querySelectorAll('label.f').forEach(l=>{ const sp=l.querySelector(':scope > span'); if(!sp||l.dataset.ondev) return; const t=sp.textContent.trim(), o=ONDE.find(([re])=>re.test(t)); if(!o) return; l.dataset.ondev='1'; const inp=l.querySelector('input,select,textarea'); const id='onde-'+(++ONDE_N); (inp||sp).insertAdjacentHTML('afterend','<small class="onde" id="'+id+'" aria-hidden="true">Onde encontrar: '+esc(o[1])+'</small>'); if(inp){ const db=inp.getAttribute('aria-describedby'); inp.setAttribute('aria-describedby',(db?db+' ':'')+id); } }); }
+function marcaOnde(raiz){ if(instrOff()) return; raiz.querySelectorAll('label.f').forEach(l=>{ const sp=l.querySelector(':scope > span'); if(!sp||l.dataset.ondev) return; const t=sp.textContent.trim(), o0=ONDE.find(([re])=>re.test(t)); if(!o0) return; const o=[o0[0], l.closest('#pinsal')?o0[1].replace(/PPP, campo 15\.4, ou /,'medição do perito ou ').replace(/^PPP, campo 15\.4$/,'medição do perito'):o0[1]]; l.dataset.ondev='1'; const inp=l.querySelector('input,select,textarea'); const id='onde-'+(++ONDE_N); (inp||sp).insertAdjacentHTML('afterend','<small class="onde" id="'+id+'" aria-hidden="true">Onde encontrar: '+esc(o[1])+'</small>'); if(inp){ const db=inp.getAttribute('aria-describedby'); inp.setAttribute('aria-describedby',(db?db+' ':'')+id); } }); }
 function zonear(){
   const main=document.getElementById('main'); if(!main) return;
   for(const z of ZONAS) main.querySelectorAll(z.sel).forEach(c=>{
@@ -1289,14 +1294,14 @@ document.addEventListener('input', ev=>{
     if(f==='tempo') v=+v;
     setPath(row,f,v); if(!isSim) save(); refreshCaso(i); return; }
   if(t.dataset.c){ S.caso[t.dataset.c]=t.value; save(); if(t.dataset.c==='sexo'){ const tb=$('#totbar'); if(tb) tb.innerHTML=totBar(); } return; }
-  if(t.dataset.ins!==undefined){ const k=t.dataset.ins; S.ins[k]= t.type==='checkbox'?t.checked:t.value;
+  if(t.dataset.ins!==undefined){ const k=t.dataset.ins; S.ins[k]= t.type==='checkbox'?t.checked:t.value; insToque();
     if(k==='q2sel' && t.value) S.ins.m=t.value.split('|')[0];
     if(k==='un'){ /* troca de unidade mantém a substância */ }
     if(k==='m'&&t.type==='text') S.ins.q2sel=''; /* M digitado à mão: o select do Quadro 2 volta a "Escolher" */
     const id=t.id; render(); refocus(id); return; }
-  if(t.dataset.vib!==undefined){ const tp=insv('vt','vci'); const rows=insv('vib', tp==='vci'?[['Pá carregadeira','0,7','5'],['Caminhão','0,5','2']]:[['Martelete','8','1'],['Esmerilhadeira','4','2']]).map(r=>r.slice()); rows[+t.dataset.vib][+t.dataset.col]=t.value; S.ins.vib=rows; const id=t.getAttribute('aria-label'), cp=CARET; render(); const el=document.querySelector('[aria-label="'+id+'"]'); if(el){ el.focus(); try{ const L=el.value.length, p=(cp===null||cp>L)?L:cp; el.setSelectionRange(p,p); }catch(e){} } return; }
-  if(t.dataset.nps!==undefined){ const rows=insv('nps',[[88,240],[92,120],[80,120]]).map(r=>r.slice()); rows[+t.dataset.nps][+t.dataset.col]=t.value; S.ins.nps=rows; const id=t.getAttribute('aria-label'), cp=CARET; render(); const el=document.querySelector('[aria-label="'+id+'"]'); if(el){ el.focus(); try{ const L=el.value.length, p=(cp===null||cp>L)?L:cp; el.setSelectionRange(p,p); }catch(e){} } return; }
-  if(t.dataset.per!==undefined){ S.per[t.dataset.per]= t.type==='checkbox'?t.checked:t.value; const id=t.id; render(); refocus(id); return; }
+  if(t.dataset.vib!==undefined){ insToque(); const tp=insv('vt','vci'); const rows=insv('vib', tp==='vci'?[['Pá carregadeira','0,7','5'],['Caminhão','0,5','2']]:[['Martelete','8','1'],['Esmerilhadeira','4','2']]).map(r=>r.slice()); rows[+t.dataset.vib][+t.dataset.col]=t.value; S.ins.vib=rows; const id=t.getAttribute('aria-label'), cp=CARET; render(); const el=document.querySelector('[aria-label="'+id+'"]'); if(el){ el.focus(); try{ const L=el.value.length, p=(cp===null||cp>L)?L:cp; el.setSelectionRange(p,p); }catch(e){} } return; }
+  if(t.dataset.nps!==undefined){ insToque(); const rows=insv('nps',[[88,240],[92,120],[80,120]]).map(r=>r.slice()); rows[+t.dataset.nps][+t.dataset.col]=t.value; S.ins.nps=rows; const id=t.getAttribute('aria-label'), cp=CARET; render(); const el=document.querySelector('[aria-label="'+id+'"]'); if(el){ el.focus(); try{ const L=el.value.length, p=(cp===null||cp>L)?L:cp; el.setSelectionRange(p,p); }catch(e){} } return; }
+  if(t.dataset.per!==undefined){ S.per[t.dataset.per]= t.type==='checkbox'?t.checked:t.value; salvarCampo(); const id=t.id; render(); refocus(id); return; }
   if(t.dataset.st){ S[t.dataset.st]=t.value; const id=t.id; render(); refocus(id); return; }
   if(t.dataset.q){ S.q=t.value; clearTimeout(window.__libq); window.__libq=setTimeout(()=>{ render(); refocus('lib-q'); },220); return; }
   if(t.dataset.lib){ S.lib=t.value; render(); return; }
@@ -1318,8 +1323,8 @@ document.addEventListener('click', ev=>{
   if(b.dataset.rckclr){ S.rck={}; render(); return; }
   if(b.dataset.copyq){ const L=quesitosLista(b.dataset.copyq); copiar(L.map((q,i)=>(i+1)+'. '+q).join('\n'),'Quesitos copiados.'); return; }
   if(b.dataset.instr!==undefined){ try{ localStorage.setItem(INSTR_KEY, b.dataset.instr); }catch(e){} render(); { const o=document.querySelector('[data-instr]'); if(o) o.focus(); } avisar(b.dataset.instr==='0'?'Instruções ocultadas. Para ver de novo, use "Mostrar instruções".':'Instruções visíveis.'); return; }
-  if(b.dataset.insset){ S.ins[b.dataset.insset]=String(b.dataset.v); render(); const el=document.getElementById('i-'+b.dataset.insset); if(el) el.focus(); avisar('IBUTG '+String(b.dataset.v).replace('.',',')+' °C aplicado.'); return; }
-  if(b.dataset.insclr){ S.ins[b.dataset.insclr]=''; render(); const f=document.querySelector('#pinsal input[type=radio]'); if(f) f.focus(); return; }
+  if(b.dataset.insset){ insToque(); S.ins[b.dataset.insset]=String(b.dataset.v); render(); const el=document.getElementById('i-'+b.dataset.insset); if(el) el.focus(); avisar('IBUTG '+String(b.dataset.v).replace('.',',')+' °C aplicado.'); return; }
+  if(b.dataset.insclr){ insToque(); S.ins[b.dataset.insclr]=''; render(); const f=document.querySelector('#pinsal input[type=radio]'); if(f) f.focus(); return; }
   if(b.dataset.usarcalor){ const box=b.closest('[id^="calcalor-"]'), k=box.id.slice(9), row=k==='s'?simRow():S.caso.rows[+k]; row.d=row.d||{}; row.d[b.dataset.usarcalor]=String(b.dataset.v); if(k!=='s') save(); render(); const el=document.getElementById('r'+k+'-d-'+b.dataset.usarcalor); if(el){ el.focus(); } avisar((b.dataset.usarcalor==='tef'?'TE':'IBUTG')+' '+String(b.dataset.v).replace('.',',')+' °C aplicado ao período.'); return; }
   if(b.dataset.relink){ const row=simRow(); row.manual=false; uSync(uCalc()); render(); const f=document.getElementById('rs-d-lavg'); if(f) f.focus(); return; }
   if(b.dataset.useg){ uState()[b.dataset.useg]=b.dataset.v; render(); const f=document.querySelector('[data-useg="'+b.dataset.useg+'"][data-v="'+b.dataset.v+'"]'); if(f) f.focus(); return; }
@@ -1341,14 +1346,14 @@ document.addEventListener('click', ev=>{
     try{ navigator.clipboard.writeText(txt).then(done, ()=>fallbackCopy(txt,b)); }catch(e){ fallbackCopy(txt,b); } return; }
   if(b.dataset.a15){ S.a15=b.dataset.a15; render(); irAoAnexo('pinsal'); return; }
   if(b.dataset.a16){ S.a16=b.dataset.a16; render(); irAoAnexo('pperic'); return; }
-  if(b.dataset.perclr){ Object.keys(S.per).forEach(k=>{ if(k.startsWith(b.dataset.perclr+':')) delete S.per[k]; }); render(); return; }
+  if(b.dataset.perclr){ Object.keys(S.per).forEach(k=>{ if(k.startsWith(b.dataset.perclr+':')) delete S.per[k]; }); salvarCampo(); render(); return; }
   if(b.dataset.tf){ S.tf=b.dataset.tf; render(); return; }
   if(b.dataset.tsit){ S.tsit=b.dataset.tsit; render(); return; }
   if(b.dataset.cite){ copiar(citacao(b.dataset.cite),'Citação copiada.'); return; }
   if(b.dataset.tlink){ copiar(location.href.split('#')[0]+'#teses/'+b.dataset.tlink,'Link da tese copiado.'); return; }
-  if(b.dataset.vibAdd||b.dataset.vibDel){ const tp=insv('vt','vci'); const rows=insv('vib', tp==='vci'?[['Pá carregadeira','0,7','5'],['Caminhão','0,5','2']]:[['Martelete','8','1'],['Esmerilhadeira','4','2']]).map(r=>r.slice()); if(b.dataset.vibAdd) rows.push(['','','']); else if(rows.length>1) rows.pop(); S.ins.vib=rows; render(); { const l=document.querySelectorAll('[data-vib][data-col="0"]'); if(l.length) (b.dataset.vibAdd?l[l.length-1]:document.querySelector('[data-vib-del]')).focus(); } return; }
-  if(b.dataset.npsAdd){ const rows=insv('nps',[[88,240],[92,120],[80,120]]).map(r=>r.slice()); rows.push([85,60]); S.ins.nps=rows; render(); { const l=document.querySelectorAll('[data-nps][data-col="0"]'); if(l.length) l[l.length-1].focus(); } return; }
-  if(b.dataset.npsDel){ const rows=insv('nps',[[88,240],[92,120],[80,120]]).map(r=>r.slice()); if(rows.length>1) rows.pop(); S.ins.nps=rows; render(); return; }
+  if(b.dataset.vibAdd||b.dataset.vibDel){ insToque(); const tp=insv('vt','vci'); const rows=insv('vib', tp==='vci'?[['Pá carregadeira','0,7','5'],['Caminhão','0,5','2']]:[['Martelete','8','1'],['Esmerilhadeira','4','2']]).map(r=>r.slice()); if(b.dataset.vibAdd) rows.push(['','','']); else if(rows.length>1) rows.pop(); S.ins.vib=rows; render(); { const l=document.querySelectorAll('[data-vib][data-col="0"]'); if(l.length) (b.dataset.vibAdd?l[l.length-1]:document.querySelector('[data-vib-del]')).focus(); } return; }
+  if(b.dataset.npsAdd){ insToque(); const rows=insv('nps',[[88,240],[92,120],[80,120]]).map(r=>r.slice()); rows.push([85,60]); S.ins.nps=rows; render(); { const l=document.querySelectorAll('[data-nps][data-col="0"]'); if(l.length) l[l.length-1].focus(); } return; }
+  if(b.dataset.npsDel){ insToque(); const rows=insv('nps',[[88,240],[92,120],[80,120]]).map(r=>r.slice()); if(rows.length>1) rows.pop(); S.ins.nps=rows; render(); return; }
 });
 document.addEventListener('keydown', ev=>{ if(ev.key==='/' && !/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)){ ev.preventDefault(); $('#gq').focus(); } });
 /* na pesquisa: Enter ou seta para baixo vão ao primeiro resultado; Esc limpa e volta à tela anterior */

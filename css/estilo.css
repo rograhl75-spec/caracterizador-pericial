@@ -957,3 +957,4 @@ table.calc input[data-vib][data-col="0"]{min-width:12ch}
 .pt td.mono{white-space:nowrap}
 /* unidades nos cabeçalhos de tabela não vão para maiúsculas (dB, mg/m³) */
 .un{text-transform:none; letter-spacing:0}
+.exnota{margin-top:6px; padding:6px 10px; border-left:4px solid var(--c); background:var(--c-bg); color:var(--ink); font-size:.9rem}
