@@ -4,7 +4,7 @@
    - texto: itens literais do anexo e a linha do quadro "Graus de insalubridade" da NR-15;
    - criterios: requisitos do próprio texto que decidem o resultado ('req' necessário, 'ou' alternativo, 'exc' excludente);
    - checklist: roteiro de inspeção para a caracterização (não muda o resultado; sai na folha de consulta);
-   - acgih: referência técnica da ACGIH (TLVs and BEIs 2026), só para entender o risco; não é critério legal e não muda o resultado;
+   - acgih: referência técnica da ACGIH (valores-limite de exposição, edição 2026), só para entender o risco; não é critério legal e não muda o resultado;
    - notas, fonte. info:true = anexo sem caracterização de insalubridade (só consulta). */
 var NR15_BASE_URL = 'https://www.gov.br/trabalho-e-emprego/pt-br/acesso-a-informacao/participacao-social/conselhos-e-orgaos-colegiados/comissao-tripartite-partitaria-permanente/';
 var QUALI15 = {
@@ -21,7 +21,7 @@ var QUALI15 = {
    'Periculosidade: a exposição a radiações ionizantes ou substâncias radioativas nas atividades da Portaria MTE 518/2003 gera adicional de periculosidade (OJ 345 da SDI-1 do TST). Os adicionais não se acumulam (TST, IRR Tema 17).'
   ],
   acgih:[
-   'TLV para radiação ionizante (documentação de 2021): a ACGIH adota as diretrizes do NCRP e da ICRP; princípios de justificação, otimização (ALARA) e limite de dose',
+   'Valor-limite para radiação ionizante (documentação de 2021): a ACGIH adota as diretrizes do Conselho Nacional de Proteção Radiológica dos EUA e da Comissão Internacional de Proteção Radiológica; princípios de justificação, otimização (doses tão baixas quanto razoavelmente exequível) e limite de dose',
    'Para os efeitos estocásticos (câncer) não há limiar de dose identificado: qualquer dose acrescenta risco, por isso a ênfase é manter as doses tão baixas quanto razoavelmente exequível, bem abaixo do limite',
    'Limites da ACGIH: dose efetiva de até 50 mSv por ano e acumulada de até 10 mSv vezes a idade em anos; cristalino até 50 mGy por ano; pele e extremidades até 500 mGy por ano',
    'Radônio entra na dose anual quando a concentração no ar passar de 300 Bq/m³ após as medidas de mitigação',
@@ -58,7 +58,7 @@ var QUALI15 = {
   ],
   notas:['O anexo define a insalubridade pela própria atividade (item 15.1.3): basta a atividade descrita, sem medição. O restante do anexo (itens 1.3.1 a 1.3.18 e 2.2 a 2.13) trata de procedimentos, tabelas de descompressão e obrigações do contratante.'],
   acgih:[
-   'A ACGIH não tem TLV para pressão hiperbárica: o tema está na lista de assuntos em estudo da edição 2026',
+   'A ACGIH não tem valor-limite para pressão hiperbárica: o tema está na lista de assuntos em estudo da edição 2026',
    'Não há, portanto, critério da ACGIH a aplicar: a NR-15 caracteriza a insalubridade pela própria atividade (ar comprimido ou mergulho), sem medição'
   ],
   fonte:'normas-regulamentadora/normas-regulamentadoras-vigentes/nr-15-anexo-6-trabalho-sob-condicoes-hiperbaricas.pdf'
@@ -90,12 +90,12 @@ var QUALI15 = {
   ],
   notas:['A radiação solar não gera o adicional (OJ 173, I, da SDI-1 do TST: falta de previsão legal).','O anexo não fixa limite de exposição: a conclusão depende da inspeção e da avaliação da proteção.'],
   acgih:[
-   'Ultravioleta (180 a 400 nm, documentação de 2023): o TLV protege contra efeitos agudos (eritema da pele e fotoceratite, a “queimadura” da córnea); fontes citadas: arco de solda, lâmpadas germicidas, de descarga e fluorescentes, e o sol',
+   'Ultravioleta (180 a 400 nm, documentação de 2023): o valor-limite protege contra efeitos agudos (eritema da pele e fotoceratite, a “queimadura” da córnea); fontes citadas: arco de solda, lâmpadas germicidas, de descarga e fluorescentes, e o sol',
    'Dose efetiva diária de UV actínico (ponderada pela curva de eficácia espectral, pico em 270 nm) de até 3 mJ/cm²; para UV-A (315 a 400 nm), até 1.000 mJ/cm² em menos de 1.000 s ou 1,0 mW/cm² em exposições mais longas',
-   'O risco de câncer de pele depende da dose acumulada e da suscetibilidade individual; substâncias fotossensibilizantes (alguns medicamentos, derivados de alcatrão, corantes) causam reação abaixo do TLV',
+   'O risco de câncer de pele depende da dose acumulada e da suscetibilidade individual; substâncias fotossensibilizantes (alguns medicamentos, derivados de alcatrão, corantes) causam reação abaixo do valor-limite',
    'Laser (documentação de 2020): o controle segue a classe do equipamento informada na etiqueta do fabricante; medidas de controle valem para todas as classes, exceto a Classe 1, e normalmente não é preciso medir',
-   'Micro-ondas e radiofrequência (30 kHz a 300 GHz, documentação de 2016): o TLV limita o aquecimento dos tecidos (acima de 0,1 MHz) e a eletroestimulação (abaixo); de 3 a 300 GHz, densidade de potência de 100 W/m² (10 mW/cm²); a tabela da ACGIH dá os valores por frequência e o tempo de média',
-   'Portadores de marca-passo ou outros implantes eletrônicos podem não estar protegidos pelos TLVs de campos eletromagnéticos'
+   'Micro-ondas e radiofrequência (30 kHz a 300 GHz, documentação de 2016): o valor-limite restringe o aquecimento dos tecidos (acima de 0,1 MHz) e a eletroestimulação (abaixo); de 3 a 300 GHz, densidade de potência de 100 W/m² (10 mW/cm²); a tabela da ACGIH dá os valores por frequência e o tempo de média',
+   'Portadores de marca-passo ou outros implantes eletrônicos podem não estar protegidos pelos valores-limite de campos eletromagnéticos'
   ],
   fonte:'arquivos/normas-regulamentadoras/nr-15-anexo-07.pdf'
  },
@@ -115,12 +115,12 @@ var QUALI15 = {
     'Câmara frigorífica ou local com condições similares identificado (temperatura mantida por meio artificial)',
     'Temperatura do ar medida no posto de trabalho (°C), com o instrumento e o horário',
     'Velocidade do ar medida no posto (m/s); em câmara frigorífica, a ACGIH recomenda no máximo 1 m/s no local de trabalho',
-    'Índice de sensação térmica do vento (Wind Chill Temperature, WCT) obtido da tabela da ACGIH quando há medição de vento',
+    'Índice de sensação térmica do vento (WCT, sigla em inglês de temperatura de sensação do vento) obtido da tabela da ACGIH quando há medição de vento',
     'Tempo de permanência no frio por entrada e na jornada descrito',
     'Termometria no local abaixo de 16 °C; abaixo de −1 °C, temperatura do ar medida e registrada ao menos a cada 4 h']},
-   {g:'Proteção adequada à luz da ACGIH (TLVs 2026, estresse por frio; referência técnica, não critério legal)', itens:[
-    'Objetivo do TLV: impedir que a temperatura interna do corpo caia abaixo de 36 °C e prevenir o congelamento das extremidades',
-    'Vestimenta para o corpo inteiro com isolamento compatível com a temperatura do ar e o ritmo de trabalho (figura de isolamento em clo da ACGIH), em camadas; camada externa impermeável se houver umidade e corta-vento se houver vento',
+   {g:'Proteção adequada à luz da ACGIH (valores-limite de 2026 para estresse por frio; referência técnica, não critério legal)', itens:[
+    'Objetivo do valor-limite: impedir que a temperatura interna do corpo caia abaixo de 36 °C e prevenir o congelamento das extremidades',
+    'Vestimenta para o corpo inteiro com isolamento compatível com a temperatura do ar e o ritmo de trabalho (figura da ACGIH com o isolamento da vestimenta, em clo), em camadas; camada externa impermeável se houver umidade e corta-vento se houver vento',
     'Vestimenta úmida (suor ou condensação) trocada por roupa seca antes de entrar ou voltar ao frio; meias e palmilhas trocadas diariamente',
     'Calçado adequado à condição (impermeável em local úmido; bota específica abaixo de −18 °C)',
     'Proteção das mãos: luvas abaixo de 16 °C em trabalho sedentário, de 4 °C em trabalho leve e de −7 °C em trabalho moderado (sem exigência de destreza fina); mitenes a −17,5 °C ou menos',
@@ -132,10 +132,10 @@ var QUALI15 = {
     'Câmara frigorífica: vestimenta corta-vento compatível com a velocidade do ar existente',
     'Controle médico: afastamento do frio a −1 °C ou menos de quem tem doença ou usa medicamento que prejudica a regulação da temperatura; aptidão médica para exposição habitual abaixo de −24 °C (vento até 2 m/s) ou abaixo de −18 °C (vento acima de 2 m/s)']}
   ],
-  notas:['A NR-15 não fixa limite de tolerância para o frio: o Anexo 9 é qualitativo. Os critérios da ACGIH são referência técnica para avaliar a "proteção adequada" e as "condições similares"; não são critério legal. Fonte: ACGIH, TLVs and BEIs 2026, Thermal Stress, Cold Stress (documentação de 2018), p. 223–235. A edição atual não traz mais a tabela de regime de trabalho e aquecimento para turno de 4 h nem o limite de −32 °C de temperatura equivalente de resfriamento das edições antigas: o risco de congelamento é avaliado pela tabela de WCT e o regime de aquecimento pelos patamares de −7 °C e −12 °C de WCT.','Previdenciário: o frio só enquadra até 05/03/1997 (temperatura inferior a 12 °C, de fonte artificial).'],
+  notas:['A NR-15 não fixa limite de tolerância para o frio: o Anexo 9 é qualitativo. Os critérios da ACGIH são referência técnica para avaliar a "proteção adequada" e as "condições similares"; não são critério legal. Fonte: ACGIH, livro de valores-limite de exposição (TLVs) e índices biológicos (BEIs) de 2026, capítulo de estresse térmico, seção de estresse por frio (documentação de 2018), p. 223–235. A edição atual não traz mais a tabela de regime de trabalho e aquecimento para turno de 4 h nem o limite de −32 °C de temperatura equivalente de resfriamento das edições antigas: o risco de congelamento é avaliado pela tabela de WCT e o regime de aquecimento pelos patamares de −7 °C e −12 °C de WCT.','Previdenciário: o frio só enquadra até 05/03/1997 (temperatura inferior a 12 °C, de fonte artificial).'],
   acgih:[
-   'O TLV para estresse por frio visa impedir que a temperatura interna do corpo caia abaixo de 36 °C (hipotermia começa abaixo de 35 °C) e prevenir o congelamento das extremidades, que só ocorre com o ar abaixo de 0 °C',
-   'Frio, umidade e vento juntos são a condição de maior risco de hipotermia; o vento acelera o resfriamento da pele exposta (índice WCT)',
+   'O valor-limite para estresse por frio visa impedir que a temperatura interna do corpo caia abaixo de 36 °C (hipotermia começa abaixo de 35 °C) e prevenir o congelamento das extremidades, que só ocorre com o ar abaixo de 0 °C',
+   'Frio, umidade e vento juntos são a condição de maior risco de hipotermia; o vento acelera o resfriamento da pele exposta (índice de sensação térmica do vento, WCT)',
    'Lesão por frio não congelante pode ocorrer com a pele molhada ou imersa por longo tempo entre 0 e 15 °C',
    'Fatores individuais de risco: inatividade, cansaço, doenças endócrinas, idade, lesões de pele, neuropatias, álcool e drogas; fenômeno de Raynaud e medicamentos vasoconstritores para o congelamento',
    'Os critérios de proteção da ACGIH estão no check-list acima'
@@ -166,8 +166,8 @@ var QUALI15 = {
   ],
   notas:['O anexo não fixa limite: a conclusão depende da inspeção. EPI que elimine o contato com a água, com uso efetivo, pode neutralizar (Súmulas 80 e 289 do TST).','Previdenciário: a umidade só enquadra até 05/03/1997 (Decreto 53.831/64, código 1.1.3).'],
   acgih:[
-   'A ACGIH não tem TLV para umidade',
-   'No TLV para estresse por frio, a ACGIH registra que a pele molhada ou imersa por longo tempo em temperatura de 0 a 15 °C pode causar lesão por frio não congelante (por exemplo, o “pé de imersão”), e que a pele molhada perde calor mais depressa',
+   'A ACGIH não tem valor-limite para umidade',
+   'No valor-limite para estresse por frio, a ACGIH registra que a pele molhada ou imersa por longo tempo em temperatura de 0 a 15 °C pode causar lesão por frio não congelante (por exemplo, o “pé de imersão”), e que a pele molhada perde calor mais depressa',
    'A tabela de imersão em água fria da ACGIH mostra que a imersão por mais de 6 horas aumenta muito o risco dessa lesão; em água de 10 a 12 °C, o tempo até a temperatura interna de 35,5 °C é de cerca de 13 h com água na altura do joelho e menos de 2 h na cintura',
    'Esses critérios ajudam a avaliar o “dano à saúde” exigido pelo anexo, sobretudo em água fria; a NR-15 não fixa temperatura nem tempo'
   ],
@@ -195,10 +195,10 @@ var QUALI15 = {
   ],
   notas:['O Anexo 13 é qualitativo: não há medição. O grau é o do item da lista. A eliminação da insalubridade por EPI depende de prova da neutralização (Súmulas 80 e 289 do TST).','Produtos de limpeza de uso doméstico diluídos não se equiparam aos álcalis cáusticos do anexo (TST, Tema 180).'],
   acgih:[
-   'Para os agentes químicos, a ACGIH publica TLVs (TWA, STEL e teto) por substância; a NR-15 já usa o limite de tolerância nos Anexos 11 e 12, e o Anexo 13 é qualitativo (não há comparação com TLV)',
+   'Para os agentes químicos, a ACGIH publica valores-limite por substância (média ponderada de 8 h, limite de curta duração de 15 min e valor teto); a NR-15 já usa o limite de tolerância nos Anexos 11 e 12, e o Anexo 13 é qualitativo (não há comparação com valor-limite)',
    'Classificação de carcinogenicidade da ACGIH: A1 cancerígeno humano confirmado; A2 suspeito; A3 cancerígeno animal de relevância desconhecida para humanos; A4 não classificável; A5 não suspeito',
-   'Para cancerígenos A1 sem TLV, a exposição deve ser eliminada tanto quanto possível; para A1 com TLV e para A2 e A3, controlada por todas as vias no menor nível possível abaixo do TLV',
-   'A notação Skin indica que a absorção pela pele (inclusive mucosas e olhos) contribui de forma importante para a dose: pode haver superexposição por contato com líquidos e aerossóis mesmo com o ar abaixo do TLV — reforça a importância da luva e da vestimenta adequadas',
+   'Para cancerígenos A1 sem valor-limite, a exposição deve ser eliminada tanto quanto possível; para A1 com valor-limite e para A2 e A3, controlada por todas as vias no menor nível possível abaixo do valor-limite',
+   'A notação de pele (“Skin”) indica que a absorção pela pele (inclusive mucosas e olhos) contribui de forma importante para a dose: pode haver superexposição por contato com líquidos e aerossóis mesmo com o ar abaixo do valor-limite — reforça a importância da luva e da vestimenta adequadas',
    'Os índices biológicos de exposição (BEI) da ACGIH ajudam a confirmar a absorção, quando houver monitoração biológica'
   ],
   fonte:'arquivos/normas-regulamentadoras/nr-15-anexo-13.pdf'
@@ -214,9 +214,9 @@ var QUALI15 = {
   ],
   notas:['O Anexo 13-A não caracteriza insalubridade: é um anexo de prevenção da exposição ao benzeno (cadastro, programa de prevenção, vigilância, VRT-MPT). Ele não consta do quadro "Graus de insalubridade" da NR-15, e o VRT-MPT é valor de referência tecnológica, não limite de tolerância.','A caracterização da insalubridade por exposição ao benzeno e a outros hidrocarbonetos é feita pelo Anexo 13 (hidrocarbonetos e outros compostos de carbono), por inspeção.','Postos de combustíveis: o item 2.1 exclui o anexo; vale o Anexo 2 da NR-9 (Portaria MTb 1.109/2016).'],
   acgih:[
-   'ACGIH 2026: benzeno com TLV-TWA de 0,02 ppm (revisão de 2023), notações Skin (absorção pela pele), A1 (cancerígeno humano confirmado) e BEI; efeitos de base: síndrome mielodisplásica, leucemia mieloide aguda, efeitos hematológicos e dano cromossômico',
-   'BEI do benzeno no fim da jornada: ácido S-fenilmercaptúrico na urina de 25 µg/g de creatinina e ácido trans,trans-mucônico de 500 µg/g de creatinina',
-   'O TLV é 50 vezes menor que o VRT-MPT de 1 ppm do Anexo 13-A: o VRT-MPT é valor de referência tecnológica, não um nível seguro'
+   'ACGIH 2026: benzeno com valor-limite (média de 8 h) de 0,02 ppm (revisão de 2023), com notação de absorção pela pele, classificação A1 (cancerígeno humano confirmado) e índice biológico de exposição; efeitos considerados: síndrome mielodisplásica, leucemia mieloide aguda, efeitos hematológicos e dano cromossômico',
+   'Índices biológicos de exposição ao benzeno, no fim da jornada: ácido S-fenilmercaptúrico na urina de 25 µg/g de creatinina e ácido trans,trans-mucônico de 500 µg/g de creatinina',
+   'O valor-limite da ACGIH é 50 vezes menor que o VRT-MPT de 1 ppm do Anexo 13-A: o VRT-MPT é valor de referência tecnológica, não um nível seguro'
   ],
   fonte:'normas-regulamentadora/normas-regulamentadoras-vigentes/nr-15-atualizada-2025.pdf'
  },
@@ -244,7 +244,7 @@ var QUALI15 = {
   ],
   notas:['O EPI raramente neutraliza o risco biológico, porque o contato com o agente é inerente à atividade; a eliminação depende de prova (Súmulas 80 e 289 do TST).','Para aposentadoria especial vale o código 3.0.1 do Anexo IV do Decreto 3.048/99, e não o Anexo 14.'],
   acgih:[
-   'A ACGIH não tem TLVs para a grande maioria dos agentes biológicos; só há TLV para algumas substâncias definidas de origem biológica (por exemplo, subtilisinas e alguns gases)',
+   'A ACGIH não tem valores-limite para a grande maioria dos agentes biológicos; só há valor-limite para algumas substâncias definidas de origem biológica (por exemplo, subtilisinas e alguns gases)',
    'Segundo a ACGIH, a medição da concentração de bioaerossóis no ar não permite concluir se há risco à saúde; a avaliação recomendada é a inspeção do local, a identificação das fontes e o julgamento profissional',
    'Isso coincide com a lógica do Anexo 14: a caracterização é qualitativa, pela atividade e pelo contato, e não por medição'
   ],
