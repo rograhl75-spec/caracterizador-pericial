@@ -478,3 +478,11 @@ test('celular: barra de navegação inferior com "Mais"', async () => {
   assert.match(app, /id="bnmais" aria-expanded="false"/);
   assert.match(css, /@media \(max-width:700px\)\{\s*\.bnav\{display:grid/);
 });
+
+test('saúde: xilenos em g/g (Portaria 567/2022) e estibina', async () => {
+  const fs = await import('node:fs');
+  const s = fs.readFileSync(new URL('../dados/saude.js', import.meta.url), 'utf8');
+  assert.match(s, /ácido metilhipúrico na urina 1,5 g\/g creat\., FJ\)/);
+  assert.doesNotMatch(s, /como publicado/);
+  assert.match(s, /estibina, o hidreto de antimônio/);
+});
