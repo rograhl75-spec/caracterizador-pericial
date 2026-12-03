@@ -511,3 +511,10 @@ test('Anexo 11: separador de milhar e alerta de poucas amostras no resultado', a
   assert.match(app, /amL=amTok\.map\(v=>num\(v,true\)\)/);
   assert.match(app, /txt\+=' Atenção: só '/);
 });
+
+test('termos e privacidade sem a caixa de minuta', async () => {
+  const fs = await import('node:fs');
+  for (const f of ['termos.html', 'privacidade.html']) {
+    assert.doesNotMatch(fs.readFileSync(new URL('../' + f, import.meta.url), 'utf8'), /<p class="minuta">/);
+  }
+});
