@@ -437,8 +437,8 @@ test('saúde: todos os agentes químicos têm dados, sem ACGIH', async () => {
   const { SAUDE } = (await import('node:vm')).runInNewContext(src + ';({SAUDE})');
   for (const a of X.AGENTS.filter(a => a.engine === 'quimico')) {
     const s = SAUDE[a.id]; assert.ok(s, a.id);
-    assert.ok(s.vias && s.efeitos.length && s.doencas.length && s.fontes.length, a.id);
-    for (const d of s.doencas) assert.match(d[1], /^[A-Z]\d{2}(\.\d)?$/, a.id + ' ' + d[0]);
+    assert.ok(s.vias && s.vigilancia.length && s.fontes.length, a.id);
+    assert.ok(!s.doencas && !s.efeitos && !s.orgaos, a.id + ': sem doenças, efeitos nem órgãos');
   }
   assert.doesNotMatch(src, /ACGIH|a confirmar/i);
   const idx = fs.readFileSync(new URL('../index.html', import.meta.url), 'utf8');
@@ -479,12 +479,11 @@ test('celular: barra de navegação inferior com "Mais"', async () => {
   assert.match(css, /@media \(max-width:700px\)\{\s*\.bnav\{display:grid/);
 });
 
-test('saúde: xilenos em g/g (Portaria 567/2022) e estibina', async () => {
+test('saúde: xilenos em g/g (Portaria 567/2022)', async () => {
   const fs = await import('node:fs');
   const s = fs.readFileSync(new URL('../dados/saude.js', import.meta.url), 'utf8');
   assert.match(s, /ácido metilhipúrico na urina 1,5 g\/g creat\., FJ\)/);
   assert.doesNotMatch(s, /como publicado/);
-  assert.match(s, /estibina, o hidreto de antimônio/);
 });
 
 test('primeiro uso: termos acima da barra do celular, versão de testes e sugerir correção em todas as telas', async () => {
@@ -530,12 +529,19 @@ test('acabamentos: filtro de embargos, unidade no Anexo 11, tutorial com atalhos
   assert.doesNotMatch(fs.readFileSync(new URL('../dados/normas-base.js', import.meta.url), 'utf8'), /Anexo 13 \(caracterização\) e 13-A \(prevenção\)/);
 });
 
-test('pendentes: Caplan no carvão, pressão desde 1968 e 83.080 em vigor em 01/03/1979', async () => {
+test('pendentes: pressão desde 1968 e 83.080 em vigor em 01/03/1979', async () => {
   const fs = await import('node:fs');
   const s = fs.readFileSync(new URL('../dados/saude.js', import.meta.url), 'utf8');
   const nb = fs.readFileSync(new URL('../dados/normas-base.js', import.meta.url), 'utf8');
   const at = fs.readFileSync(new URL('../dados/atualizacoes.js', import.meta.url), 'utf8');
-  assert.match(s, /síndrome de Caplan, poeira de carvão/);
+  assert.doesNotMatch(s, /'[A-Z]\d{2}(\.\d)?'/);
   assert.match(at, /Dec\. 63\.230\/68, Quadro I, cód\. 1\.1\.6 \(desde 17\/09\/1968\)/);
   assert.match(nb, /\{d:'1979-03-01', t:'Decreto 83\.080\/79/);
+});
+
+test('saúde enxuta: sem doenças nem CID; remete à LDRT oficial e ao nexo médico', async () => {
+  const fs = await import('node:fs');
+  const app = fs.readFileSync(new URL('../js/app.js', import.meta.url), 'utf8');
+  assert.match(app, /o Caracterizador não lista doenças nem códigos CID\. Diagnóstico e nexo causal são atribuição médica/);
+  assert.doesNotMatch(app, /Doenças relacionadas<\/th>/);
 });
