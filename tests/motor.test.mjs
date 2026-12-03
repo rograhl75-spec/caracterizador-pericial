@@ -529,3 +529,13 @@ test('acabamentos: filtro de embargos, unidade no Anexo 11, tutorial com atalhos
   assert.match(css, /\.trab table\.trabt td\[data-l\]::before/);
   assert.doesNotMatch(fs.readFileSync(new URL('../dados/normas-base.js', import.meta.url), 'utf8'), /Anexo 13 \(caracterização\) e 13-A \(prevenção\)/);
 });
+
+test('pendentes: Caplan no carvão, pressão desde 1968 e 83.080 em vigor em 01/03/1979', async () => {
+  const fs = await import('node:fs');
+  const s = fs.readFileSync(new URL('../dados/saude.js', import.meta.url), 'utf8');
+  const nb = fs.readFileSync(new URL('../dados/normas-base.js', import.meta.url), 'utf8');
+  const at = fs.readFileSync(new URL('../dados/atualizacoes.js', import.meta.url), 'utf8');
+  assert.match(s, /síndrome de Caplan, poeira de carvão/);
+  assert.match(at, /Dec\. 63\.230\/68, Quadro I, cód\. 1\.1\.6 \(desde 17\/09\/1968\)/);
+  assert.match(nb, /\{d:'1979-03-01', t:'Decreto 83\.080\/79/);
+});
