@@ -1,11 +1,11 @@
 /* ===== Ajuda: tutorial de primeiro acesso e "Como usar esta tela" =====
    AJUDA_TELA: chave = aba ou aba/sub-aba; cada item é uma dica curta. */
 const TUTORIAL = [
- {t:'Pesquise em tudo', d:'O campo no topo procura em agentes, substâncias da NR-15, atividades, anexos da NR-16, teses, glossário e biblioteca. Aceita sinônimos, como "toluol" ou "amianto". Atalho: tecla /.'},
+ {t:'Pesquise em tudo', d:'O campo no topo procura em agentes, substâncias da NR-15, atividades, anexos da NR-16, teses, glossário e biblioteca. Aceita sinônimos, como "toluol" ou "amianto". No computador, atalho: tecla /.'},
  {t:'Escolha a área ou a função', d:'Em "Por função", veja o que investigar numa atividade (soldador, frentista, enfermagem…). Aposentadoria especial, Insalubridade e Periculosidade têm legislação própria. Em cada ficha você vê a regra de cada período, a nota do especialista e o critério do INSS lado a lado.'},
- {t:'Caracterize com os seus dados', d:'Na Insalubridade, informe as medições do anexo (ruído, calor, vibração, químicos) ou marque os critérios constatados na inspeção; na Periculosidade, marque as atividades, a área de risco e a frequência; na Aposentadoria especial, lance os períodos do PPP. O resultado diz se caracteriza, por qual item, e o que falta medir ou provar. Imprima ou gere o PDF com a sua identificação.'},
+ {t:'Aplique o critério aos seus dados', d:'Na Insalubridade, informe as medições do anexo (ruído, calor, vibração, químicos) ou marque os critérios constatados na inspeção; na Periculosidade, marque as atividades, a área de risco e a frequência; na Aposentadoria especial, lance os períodos do PPP. O resultado diz se caracteriza, por qual item, e o que falta medir ou provar. Imprima ou gere o PDF com a sua identificação. Em Insalubridade e Periculosidade, “Adicionar ao resumo trabalhista” junta os resultados numa folha, com o maior grau e a não acumulação dos adicionais.'},
  {t:'Consulte a regra e as teses como apoio', d:'Em Aposentadoria especial → Regra na data, veja o que valia num dia específico. Em Teses, confira a situação de cada tema antes de citar.'},
- {t:'Guarde e leve com você', d:'Marque como favoritos fichas, teses e anexos, com anotações. Instale o app no celular para consultar sem internet. Tudo fica salvo só no seu navegador.'}
+ {t:'Guarde e leve com você', d:'Marque como favoritos fichas, teses e anexos, com anotações. Instale o app no celular para consultar sem internet. Tudo fica salvo só no seu navegador. Esta é uma versão de testes: se achar um erro, use “Sugerir correção”, presente em todas as telas, para enviar pelo WhatsApp.'}
 ];
 const AJUDA_TELA = {
  'inicio':[
