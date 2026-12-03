@@ -1000,3 +1000,15 @@ details.saude table.kvt td{ vertical-align:top; }
 /* termos de uso acima da barra inferior do celular */
 #termos{z-index:45}
 body:has(#termos) .bnav{display:none}
+/* celular: resumo trabalhista em cartões e alvos de toque maiores */
+@media (max-width:700px){
+  .trab table.trabt thead{display:none}
+  .trab table.trabt, .trab table.trabt tbody, .trab table.trabt tr, .trab table.trabt td{display:block; width:auto}
+  .trab table.trabt tr{border:1px solid var(--line); border-radius:8px; padding:8px 10px; margin-bottom:10px; background:var(--surface)}
+  .trab table.trabt td{border:0; padding:4px 0}
+  .trab table.trabt td[data-l]::before{content:attr(data-l); display:block; font-size:.8rem; font-weight:600; color:var(--muted)}
+  .trab table.trabt td small{max-width:none}
+  .trab table.trabt td input{min-width:0}
+  .instr .oc, .tese .uso a, footer a, .sugfim .sugbtn{display:inline-flex; align-items:center; min-height:40px; padding-block:6px}
+  .tese .uso{line-height:2.4}
+}

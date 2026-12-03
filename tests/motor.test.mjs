@@ -518,3 +518,14 @@ test('termos e privacidade sem a caixa de minuta', async () => {
     assert.doesNotMatch(fs.readFileSync(new URL('../' + f, import.meta.url), 'utf8'), /<p class="minuta">/);
   }
 });
+
+test('acabamentos: filtro de embargos, unidade no Anexo 11, tutorial com atalhos, resumo em cartões', async () => {
+  const fs = await import('node:fs');
+  const app = fs.readFileSync(new URL('../js/app.js', import.meta.url), 'utf8');
+  const css = fs.readFileSync(new URL('../css/estilo.css', import.meta.url), 'utf8');
+  assert.match(app, /\['embargos','Embargos pendentes \('/);
+  assert.match(app, /'LT '\+brn\(lt\)\+uS\+'\./);
+  assert.match(app, /data-tutgo=/);
+  assert.match(css, /\.trab table\.trabt td\[data-l\]::before/);
+  assert.doesNotMatch(fs.readFileSync(new URL('../dados/normas-base.js', import.meta.url), 'utf8'), /Anexo 13 \(caracterização\) e 13-A \(prevenção\)/);
+});
