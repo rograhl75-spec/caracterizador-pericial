@@ -995,3 +995,8 @@ details.saude table.kvt td{ vertical-align:top; }
   #toast{bottom:calc(76px + env(safe-area-inset-bottom))}
 }
 @media print{ .bnav{display:none!important} body{padding-bottom:0} }
+.sugfim{margin:4px 0 0; font-size:.9rem; color:var(--muted); display:flex; gap:10px; align-items:center; flex-wrap:wrap}
+@media print{ .sugfim{display:none} }
+/* termos de uso acima da barra inferior do celular */
+#termos{z-index:45}
+body:has(#termos) .bnav{display:none}

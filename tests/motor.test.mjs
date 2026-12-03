@@ -486,3 +486,13 @@ test('saúde: xilenos em g/g (Portaria 567/2022) e estibina', async () => {
   assert.doesNotMatch(s, /como publicado/);
   assert.match(s, /estibina, o hidreto de antimônio/);
 });
+
+test('primeiro uso: termos acima da barra do celular, versão de testes e sugerir correção em todas as telas', async () => {
+  const fs = await import('node:fs');
+  const app = fs.readFileSync(new URL('../js/app.js', import.meta.url), 'utf8');
+  const css = fs.readFileSync(new URL('../css/estilo.css', import.meta.url), 'utf8');
+  assert.match(css, /body:has\(#termos\) \.bnav\{display:none\}/);
+  assert.match(app, /<b>Versão de testes\.<\/b>/);
+  assert.match(app, /if\(!m\.querySelector\('\.sugbtn'\)\)/);
+  assert.match(app, /soma C\/T '\+\(r1\(D\*100\)>100\?'acima da unidade':'igual ou abaixo da unidade'\)/);
+});
