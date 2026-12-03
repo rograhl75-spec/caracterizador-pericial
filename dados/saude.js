@@ -9,8 +9,12 @@
  *    Os códigos CID-10 seguem a LDRT, que usa em geral 3 caracteres (ex.: C92, não C92.0).
  *  - LINACH: Portaria Interministerial MTE/MS/MPS 9/2014 (DOU 08/10/2014, Seção 1, p. 140-142).
  * Formato de doencas: [nome, CID-10, 'LDRT' quando consta da Lista A da LDRT 2023, ou ''].
- * Regras gerais da NR-07: exames dos Quadros 1 e 2 a cada 6 meses (item 7.5.13); Quadro 1 não
- * obrigatório no admissional, retorno, mudança de risco e demissional (item 7.5.15).
+ * Regras gerais da NR-07: exames do Anexo I obrigatórios quando a exposição excede o nível de ação da
+ * NR-09 ou o PGR indicar (item 7.5.12); Quadros 1 e 2 a cada 6 meses, antecipáveis ou postergáveis em
+ * até 45 dias com justificativa (7.5.13), ou anual em atividade sazonal (7.5.14); Quadro 1 não
+ * obrigatório no admissional, retorno, mudança de risco e demissional (7.5.15).
+ * Xilenos: vale 1,5 g/g creat. (Portaria MTP 567/2022, DOU 01/04/2022); o PDF consolidado do gov.br
+ * ainda mostra mg/g, erro de consolidação.
  */
 const SAUDE = {
   arsenio: {
@@ -34,10 +38,10 @@ const SAUDE = {
       ['Hipertensão portal', 'K76.6', 'LDRT'],
       ['Efeito tóxico do arsênico e seus compostos', 'T57.0', 'LDRT']
     ],
-    iarc: 'Grupo 1 (arsênio e compostos inorgânicos); arsenobetaína e compostos orgânicos não metabolizados: Grupo 3',
+    iarc: 'Grupo 1 (arsênio e compostos inorgânicos); arsenobetaína e compostos orgânicos não metabolizados: Grupo 3; ácido dimetilarsínico (DMA) e ácido monometilarsônico (MMA): Grupo 2B',
     linach: 'Grupo 1 (arsênio e compostos inorgânicos)',
     vigilancia: [
-      'IBE/EE (NR-07, Anexo I, Quadro 1): arsênico inorgânico + metabólitos metilados na urina, 35 µg/L, coleta após 4 ou 5 jornadas consecutivas (FS); EPNE. Não se aplica a arsina e arsenato de gálio',
+      'IBE/EE (NR-07, Anexo I, Quadro 1), arsênico elementar e compostos inorgânicos solúveis (exceto arsina e arsenato de gálio): arsênico inorgânico + metabólitos metilados na urina, 35 µg/L, coleta após 4 ou 5 jornadas consecutivas (FS); EPNE',
       'Agente cancerígeno: NR-07 Anexo V (prontuário por 40 anos; exames obrigatórios se exposição > 10% do LEO ou sem avaliação ambiental)',
       'Exame clínico dirigido a pele, septo nasal e sistema nervoso periférico'
     ],
@@ -71,7 +75,7 @@ const SAUDE = {
       ['Neoplasia maligna de ovário', 'C56', 'LDRT']
     ],
     iarc: 'Grupo 1 (todas as formas, inclusive crisotila)',
-    linach: 'Grupo 1',
+    linach: 'Grupo 1 (todas as formas; minerais que contenham amianto, como talco ou vermiculita, também são considerados cancerígenos)',
     vigilancia: [
       'Sem IBE na NR-07',
       'RX de tórax padrão OIT com periodicidade pelo Quadro 1 do Anexo III da NR-07 (conforme LSC em relação ao LEO; sem avaliação quantitativa: a cada 2 anos até 15 anos de exposição e anual após)',
@@ -438,10 +442,10 @@ const SAUDE = {
       ['Bronquite não especificada como aguda ou crônica', 'J40', 'LDRT'],
       ['Efeito tóxico do fósforo e seus compostos', 'T57.1', 'LDRT']
     ],
-    iarc: 'Fósforo elementar e compostos inorgânicos: não avaliados. Fósforo-32 (radioativo): Grupo 1. Organofosforados: malation, diazinon e glifosato Grupo 2A; paration e tetraclorvinfós Grupo 2B',
-    linach: '',
+    iarc: 'Fósforo elementar e compostos inorgânicos: não avaliados. Fósforo-32 (radioativo): Grupo 1. Organofosforados: malation, diazinon e glifosato (herbicida, não anticolinesterásico) Grupo 2A; paration, tetraclorvinfós e diclorvós Grupo 2B',
+    linach: 'Fósforo elementar não listado. Grupo 1: fósforo-32, como fosfato (radioativo); Grupo 2B: diclorvós (organofosforado). Malation, diazinon, glifosato, paration e tetraclorvinfós não constam (LINACH de 2014, anterior ao Vol. 112 da IARC)',
     vigilancia: [
-      'IBE/SC (NR-07, Anexo I, Quadro 2), inseticidas inibidores da colinesterase: acetilcolinesterase eritrocitária (alteração com 70% da atividade basal) ou butilcolinesterase no plasma ou soro (60% da basal), final de jornada; basal pré-ocupacional após 30 dias sem exposição',
+      'IBE/SC (NR-07, Anexo I, Quadro 2), inseticidas inibidores da colinesterase: atividade da acetilcolinesterase eritrocitária igual ou inferior a 70% da basal, ou da butilcolinesterase no plasma ou soro igual ou inferior a 60% da basal; coleta no final da jornada (FJ); NE; basal pré-ocupacional após 30 dias sem exposição',
       'Fósforo elementar: sem IBE na NR-07; exame odontológico e RX de mandíbula a critério médico (item 7.5.18)',
       'Função hepática a critério médico'
     ],
@@ -619,15 +623,16 @@ const SAUDE = {
     iarc: 'Refino de petróleo (exposição ocupacional): Grupo 2A. Gasolina automotiva: Grupo 1 (Vol. 138, 2025). Exaustão de motor diesel: Grupo 1. Óleos minerais não tratados ou pouco tratados: Grupo 1. Petróleo bruto: Grupo 3. Gás natural: não avaliado',
     linach: 'Grupo 1 (óleos minerais não tratados ou pouco tratados; óleos de xisto; exaustão de motor diesel; benzeno); Grupo 2A (refino de petróleo); Grupo 2B (gasolina e escape de motor a gasolina — LINACH de 2014, anterior à reclassificação da IARC)',
     vigilancia: [
-      'Seguir os IBE dos componentes (NR-07, Anexo I, Quadro 1): benzeno (S-PMA 45 µg/g creat. ou TTMA 750 µg/g creat.); n-hexano (2,5-hexanodiona sem hidrólise 0,5 mg/L, FJ); tolueno (tolueno no sangue 0,02 mg/L no início da última jornada da semana, tolueno na urina 0,03 mg/L ou orto-cresol 0,3 mg/g creat.); xilenos (ácido metilhipúrico na urina 1,5 mg/g creat., FJ, como publicado)',
+      'Seguir os IBE dos componentes (NR-07, Anexo I, Quadro 1): benzeno (S-PMA 45 µg/g creat. ou TTMA 750 µg/g creat.); n-hexano (2,5-hexanodiona sem hidrólise 0,5 mg/L, FJ); tolueno (tolueno no sangue 0,02 mg/L no início da última jornada da semana, tolueno na urina 0,03 mg/L (FJ) ou orto-cresol com hidrólise 0,3 mg/g creat. (FJ; EPNE)); xilenos (ácido metilhipúrico na urina 1,5 g/g creat., FJ); etilbenzeno (soma dos ácidos mandélico e fenilglioxílico 0,15 g/g creat., FJ; NE)',
       'Exposição a benzeno: vigilância do NR-07 Anexo V, item 4.2.1 (IN SSST nº 2/1995 e PC MS nº 5/2017, Anexos LXVIII a LXXI), com hemograma completo, plaquetas e reticulócitos',
       'Exame dermatológico; audiometria quando houver solventes ototóxicos associados a ruído (a critério médico)'
     ],
-    notas: 'O texto da NR-07 (Anexo I, Quadro 1, na redação da Portaria MTP nº 567/2022) traz o ácido metilhipúrico com "1,5 mg/g creat."; a literatura técnica usa 1,5 g/g creat., o que sugere erro de unidade na publicação. Para o benzeno em combustíveis, aplicar também a NR-15 Anexo 13-A e, em postos revendedores, o Anexo IV da NR-20 (Portaria MTP nº 427/2021; antes, Anexo 2 da NR-09, Portaria MTb 1.109/2016).',
+    notas: 'A Portaria MTP nº 567/2022 (DOU 01/04/2022) corrigiu o IBE dos xilenos para 1,5 g/g creat. de ácido metilhipúrico (Nota Técnica SEI nº 50284/2021/ME); o PDF consolidado da NR-07 no gov.br ainda mostra "1,5 mg/g creat.", erro de consolidação. Para o benzeno em combustíveis, aplicar também a NR-15 Anexo 13-A e, em postos revendedores, o Anexo IV da NR-20 (Portaria MTP nº 427/2021; antes, Anexo 2 da NR-09, Portaria MTb 1.109/2016).',
     fontes: [
       'https://www.cdc.gov/niosh/npg/npgd0299.html',
       'https://wwwn.cdc.gov/TSP/ToxFAQs/ToxFAQsDetails.aspx?faqid=423&toxid=75',
       'https://monographs.iarc.who.int/news-events/volume-138-automotive-gasoline-and-some-oxygenated-gasoline-additives',
+      'https://www.gov.br/trabalho-e-emprego/pt-br/assuntos/inspecao-do-trabalho/seguranca-e-saude-no-trabalho/sst-portarias/2022/portaria-no-567-de-10-de-marco-de-2022-alteracoes-na-nr-7.pdf',
       'https://www.gov.br/trabalho-e-emprego/pt-br/acesso-a-informacao/participacao-social/conselhos-e-orgaos-colegiados/comissao-tripartite-partitaria-permanente/normas-regulamentadora/normas-regulamentadoras-vigentes/nr-07-atualizada-2022-1.pdf',
       'https://pesquisa.in.gov.br/imprensa/jsp/visualiza/index.jsp?data=29/11/2023&jornal=515&pagina=99'
     ]
@@ -691,11 +696,11 @@ const SAUDE = {
       ['Neoplasia maligna da nasofaringe (formaldeído)', 'C11', 'LDRT'],
       ['Asma (formaldeído, aminas aromáticas, cloreto de vinila)', 'J45', 'LDRT']
     ],
-    iarc: 'Grupo 1: 1,3-butadieno, cloreto de vinila, formaldeído, benzidina, 2-naftilamina, 4-aminobifenila, orto-toluidina, óxido de etileno, acrilonitrila (2024). Grupo 2A: estireno (2018)',
+    iarc: 'Grupo 1: 1,3-butadieno, cloreto de vinila, formaldeído, benzidina, 2-naftilamina, 4-aminobifenila, orto-toluidina, 4,4\'-metileno-bis(2-cloroanilina) (MOCA), óxido de etileno, acrilonitrila (2024). Grupo 2A: estireno (2018), anilina (2020)',
     linach: 'Grupo 1 (1,3-butadieno, cloreto de vinila, formaldeído, benzidina, 2-naftilamina, 4-aminobifenila, orto-toluidina, óxido de etileno, MOCA); Grupo 2B (estireno, acrilonitrila — LINACH de 2014, anterior às reclassificações da IARC)',
     vigilancia: [
-      'IBE/EE (NR-07, Anexo I, Quadro 1): estireno — soma dos ácidos mandélico e fenilglioxílico 400 mg/g creat. (FJ) ou estireno na urina 40 µg/L (FJ); 1,3-butadieno — 1,2-di-hidroxi-4-(N-acetilcisteína)butano (DHBMA) na urina 2,5 mg/L (FJ)',
-      'Quadro 1: anilina — p-aminofenol 50 mg/L ou metemoglobina 1,5% (FJ); indutores de metemoglobina — metemoglobina 1,5%; óxido de etileno — adutos HEV 5.000 pmol/g Hb',
+      'IBE/EE (NR-07, Anexo I, Quadro 1): estireno — soma dos ácidos mandélico e fenilglioxílico 400 mg/g creat. (FJ) ou estireno na urina 40 µg/L (FJ); 1,3-butadieno — 1,2-di-hidroxi-4-(N-acetilcisteína)butano (DHBMA) na urina 2,5 mg/L (FJ); EPNE',
+      'Quadro 1: anilina — p-aminofenol 50 mg/L ou metemoglobina 1,5% (FJ); indutores de metemoglobina — metemoglobina 1,5%; óxido de etileno — adutos N-(2-hidroxietil)valina (HEV) na hemoglobina 5.000 pmol/g Hb, coleta não crítica (NC); NE',
       'Cloreto de vinila e formaldeído: sem IBE na NR-07; função hepática (cloreto de vinila) a critério médico',
       'Agentes cancerígenos: NR-07 Anexo V (prontuário por 40 anos; exames se > 10% do LEO ou sem avaliação ambiental)'
     ],
@@ -752,7 +757,7 @@ const SAUDE = {
       'efeitos dependem do agente: irritação respiratória e ocular (flúor, selênio, vanádio)',
       'fluorose esquelética (flúor e fluoretos)',
       'neuropatia, encefalopatia e alopecia (tálio)',
-      'anemia hemolítica (antimônio, arsina)',
+      'anemia hemolítica (arsina; estibina, o hidreto de antimônio)',
       'arritmias e doença pulmonar por metal duro (cobalto)',
       'hipóxia celular (cianetos)'
     ],
@@ -766,7 +771,7 @@ const SAUDE = {
       ['Afecções respiratórias crônicas devidas a produtos químicos (selênio; flúor)', 'J68.4', 'LDRT'],
       ['Arritmias cardíacas, outras (cobalto)', 'I49', 'LDRT']
     ],
-    iarc: 'Varia por agente; classificar caso a caso. Ex.: cobalto metálico com carbeto de tungstênio Grupo 2A; cianetos e tálio não avaliados pela IARC',
+    iarc: 'Varia por agente; classificar caso a caso. Ex.: cobalto metálico (com ou sem carbeto de tungstênio) e sais solúveis de cobalto(II) Grupo 2A; antimônio trivalente Grupo 2A; pentóxido de vanádio Grupo 2B; selênio e compostos Grupo 3; cianetos e tálio não avaliados pela IARC',
     linach: 'Varia por agente (ex.: cobalto metálico com carbeto de tungstênio Grupo 2A; cobalto e compostos Grupo 2B)',
     vigilancia: [
       'IBE/SC (NR-07, Anexo I, Quadro 2): flúor, ácido fluorídrico e fluoretos inorgânicos — fluoreto urinário 2 mg/L, antes da jornada com no mínimo 48 h sem exposição',
