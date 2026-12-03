@@ -1,7 +1,7 @@
 /* ===== Base normativa curada ===== */
 const MARCOS = [
   {d:'1964-03-25', t:'Decreto 53.831/64', s:'Quadro anexo: agentes (1.x) e categorias profissionais (2.x).'},
-  {d:'1979-01-24', t:'Decreto 83.080/79', s:'Anexos I (agentes) e II (grupos profissionais).'},
+  {d:'1979-03-01', t:'Decreto 83.080/79 (de 24/01/1979; vigência em 01/03/1979, art. 4º)', s:'Anexos I (agentes) e II (grupos profissionais).'},
   {d:'1995-04-28', t:'Lei 9.032/95 (véspera: 28/04/1995)', s:'Fim do enquadramento por categoria profissional; exige exposição permanente, não ocasional nem intermitente.'},
   {d:'1996-10-14', t:'MP 1.523/96', s:'LTCAT passa a fundamentar os formulários; informação sobre EPC.'},
   {d:'1997-03-05', t:'Último dia dos Decretos 53.831 e 83.080', s:'A partir de 06/03/1997 vale o Anexo IV do Decreto 2.172/97.'},
@@ -97,7 +97,7 @@ const AGENTS = [
 
 {id:'pressao', nome:'Pressão atmosférica anormal', grupo:'Físicos', engine:'quali', tempo:25, c53:['1.1.7'], c83:['1.1.6'], cIV:'2.0.5', sheet:'PRESSÃO', nr15:'Anexo 6', mx:['Q','Q','Q','Q'],
  periodos:[
-  ['até 05/03/1997','Dec. 53.831/64 (1.1.7) e 83.080/79 (1.1.6 — 20 anos)','Escafandristas, mergulhadores, caixões e tubulões pneumáticos'],
+  ['até 05/03/1997','Dec. 53.831/64 (1.1.7 — 25 anos) e, desde 17/09/1968, Dec. 63.230/68 (Quadro I, 1.1.6 — 20 anos), sucedido pelo Dec. 83.080/79 (Anexo I, 1.1.6 — 20 anos); até 05/03/1997 os anexos do 53.831 e do 83.080 se aplicam juntos (Dec. 611/92, art. 292), prevalecendo o mais favorável','Escafandristas, mergulhadores, caixões e tubulões pneumáticos'],
   ['a partir de 06/03/1997','Dec. 2.172/97 e 3.048/99 (2.0.5)','Caixões ou câmaras hiperbáricas; tubulões ou túneis sob ar comprimido; mergulho']],
  perito:[PERITO_PADRAO],
  inss:['IN 128/2022, art. 300: até 05/03/1997, códigos 1.1.7 (53.831) ou 1.1.6 (83.080); depois, atividades do código 2.0.5.'],

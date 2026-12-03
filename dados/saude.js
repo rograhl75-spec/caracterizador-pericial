@@ -4,8 +4,10 @@
  *  - NR-07, Anexo I, Quadros 1 (IBE/EE) e 2 (IBE/SC): redação da Portaria SEPRT 6.734/2020,
  *    com o Anexo I alterado pela Portaria MTP 567/2022 (texto vigente consultado no gov.br).
  *  - NR-07, Anexo III (RX OIT e espirometria) e Anexo V (cancerígenos).
- *  - LDRT: Portaria GM/MS 1.999/2023 (DOU 29/11/2023, Seção 1, p. 99 e seguintes), Lista A,
- *    alterada pela Portaria GM/MS 5.674/2024 (sem mudança nos códigos destes agentes).
+ *  - LDRT: Anexo LXXX da Portaria de Consolidação GM/MS 5/2017, na redação da Portaria GM/MS 5.674/2024
+ *    (DOU 05/11/2024, que substituiu o anexo da Portaria GM/MS 1.999/2023, DOU 29/11/2023, Seção 1, p. 99 e
+ *    seguintes), Lista A. Para os agentes desta base, os códigos são os mesmos nas duas versões (conferido no
+ *    texto oficial do in.gov.br em 03/12/2026). As fichas trazem uma seleção, não a lista completa.
  *    Os códigos CID-10 seguem a LDRT, que usa em geral 3 caracteres (ex.: C92, não C92.0).
  *  - LINACH: Portaria Interministerial MTE/MS/MPS 9/2014 (DOU 08/10/2014, Seção 1, p. 140-142).
  * Formato de doencas: [nome, CID-10, 'LDRT' quando consta da Lista A da LDRT 2023, ou ''].
@@ -254,7 +256,9 @@ const SAUDE = {
       ['Neoplasia maligna da bexiga (alcatrão, fuligem)', 'C67', 'LDRT'],
       ['Hiperpigmentação pela melanina, outras formas', 'L81.4', 'LDRT'],
       ['Dermatite alérgica de contato devida a outros produtos químicos', 'L23.5', 'LDRT'],
-      ['Dermatite de contato por irritantes devida a óleos e gorduras', 'L24.1', 'LDRT']
+      ['Dermatite de contato por irritantes devida a óleos e gorduras', 'L24.1', 'LDRT'],
+      ['Artrite reumatoide com comprometimento de outros órgãos (síndrome de Caplan, poeira de carvão)', 'M05.3', 'LDRT'],
+      ['Transtornos respiratórios em doenças sistêmicas do tecido conjuntivo (síndrome de Caplan, poeira de carvão)', 'J99.1', 'LDRT']
     ],
     iarc: 'Grupo 1: breu de alcatrão de hulha, destilação de alcatrão de hulha, produção de coque, gaseificação de carvão, fuligem, óleos minerais não tratados ou pouco tratados, óleos de xisto, benzo[a]pireno. Grupo 2A: betumes oxidados (impermeabilização). Grupo 2B: betumes duros e de destilação direta. Poeira de carvão mineral: Grupo 3.',
     linach: 'Grupo 1 (breu e destilação de alcatrão de hulha, produção de coque, gaseificação de carvão, fuligem, óleos minerais não tratados ou pouco tratados, óleos de xisto, benzo[a]pireno); Grupo 2A (betumes oxidados); Grupo 2B (betumes duros e de destilação direta)',

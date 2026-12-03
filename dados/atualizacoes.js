@@ -171,7 +171,7 @@ MARCOS.sort((x,y)=>x.d<y.d?-1:1);
   chumbo:'Dec. 53.831/64, cód. 1.2.4 I (fundição, refino, moldagens, trefilação e laminação)',
   fosforo:'Dec. 53.831/64, cód. 1.2.6 I e II (extração e depuração do fósforo branco; fabricação de produtos fosforados)',
   mercurio:'Dec. 53.831/64, cód. 1.2.8 I (extração e tratamento de amálgamas e compostos)',
-  pressao:'Dec. 83.080/79, Anexo I, cód. 1.1.6 (caixões, tubulões, escafandro, mergulho, túneis pressurizados)'};
+  pressao:'Dec. 63.230/68, Quadro I, cód. 1.1.6 (desde 17/09/1968), e Dec. 83.080/79, Anexo I, cód. 1.1.6 (caixões, tubulões, escafandro, mergulho, túneis pressurizados); antes de 17/09/1968 o Dec. 53.831/64 (1.1.7) exigia 25 anos, e os 20 anos dependem da aplicação simultânea dos anexos (Dec. 611/92, art. 292; IN 128/2022, art. 300, I)'};
   AGENTS.forEach(a=>{ if(T20[a.id]) a.t20=T20[a.id]; }); })();
 /* Asbestos: 20 anos só a partir de 06/03/1997 (Anexo IV, 1.0.2); até 05/03/1997, 25 anos fora do subsolo (Dec. 53.831/64, 1.2.10 III; Dec. 83.080/79, 1.2.12) */
 (function(){ const A=AGENTS.find(a=>a.id==='asbestos'); if(A) A.t25ate97='Dec. 53.831/64, cód. 1.2.10 III, e Dec. 83.080/79, Anexo I, cód. 1.2.12'; })();

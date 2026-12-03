@@ -1,6 +1,6 @@
 /* ===== Interface ===== */
 /* versão do app: mude junto com VERSAO em sw.js a cada publicação (o teste confere) */
-const APP_VERSAO = {n:82, data:'2026-12-02', hora:'21:31'}; /* hora de Brasília da publicação */
+const APP_VERSAO = {n:83, data:'2026-12-02', hora:'21:51'}; /* hora de Brasília da publicação */
 const versaoTxt = () => 'versão '+APP_VERSAO.n+' de '+APP_VERSAO.data.split('-').reverse().join('/')+(APP_VERSAO.hora?', '+APP_VERSAO.hora:'');
 const $ = (s,el=document)=>el.querySelector(s);
 const esc = s => String(s??'').replace(/[&<>"]/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -248,6 +248,7 @@ function pontosAtencao(c, soLista){
   const P=[], add=(i,t)=>P.push('<li>'+(i!==null?'<b>Período '+String(i+1).padStart(2,'0')+':</b> ':'')+t+'</li>');
   c.rows.forEach((r,i)=>{ const a=agById(r.agente); if(!a||!r.ini||!r.fim) return; const d=r.d||{};
     if(+r.tempo!==20&&a.t20&&r.ini<='1997-03-05') add(i,'até 05/03/1997, algumas atividades deste agente exigiam 20 anos ('+esc(a.t20)+'): confira a atividade e, se for o caso, escolha "20 anos" no campo Tempo exigido.');
+    if(+r.tempo===20&&a.id==='pressao'&&r.ini<'1968-09-17') add(i,'pressão: antes de 17/09/1968 o Dec. 53.831/64 (1.1.7) exigia 25 anos; os 20 anos nesse trecho decorrem da aplicação simultânea dos anexos (Dec. 611/92, art. 292; IN 128/2022, art. 300, I), entendimento favorável ao segurado. Registre a fundamentação.');
     if(+r.tempo===20&&a.t20&&r.fim>'1997-03-05') add(i,'tempo exigido de 20 anos só até 05/03/1997 ('+esc(a.t20)+'); o trecho a partir de 06/03/1997 conta como 25 anos (Dec. 2.172/97 e 3.048/99).');
     if(a.engine==='ruido'){
       if(r.fim>='2003-11-19'){ const tc=d.tec||'';
@@ -658,7 +659,7 @@ function saudeHtml(a){
    (doen.length?'<tr><th>Doenças relacionadas</th><td>'+cel(doen)+'</td></tr>':'')+
    linha('IARC',s.iarc)+linha('LINACH',s.linach)+linha('Vigilância da saúde',s.vigilancia)+
    '</tbody></table></div>'+(lst(s.notas).length?'<p class="small">'+lst(s.notas).map(x=>esc(String(x))).join(' ')+'</p>':'')+
-   '<p class="fine">Informação de consulta, resumida de fontes técnicas: não é diagnóstico nem estabelece nexo causal, que dependem de avaliação médica. Para a lista de doenças relacionadas ao trabalho, veja a Portaria GM/MS nº 1.999/2023 (LDRT).'+(fontes.length?' Fontes: '+fontes.join(' · ')+'.':'')+'</p></details>';
+   '<p class="fine">Informação de consulta, resumida de fontes técnicas: não é diagnóstico nem estabelece nexo causal, que dependem de avaliação médica. As doenças listadas são uma seleção da Lista A da LDRT (Portaria GM/MS nº 1.999/2023, com o anexo substituído pela Portaria GM/MS nº 5.674/2024); para a lista completa, consulte o texto oficial.'+(fontes.length?' Fontes: '+fontes.join(' · ')+'.':'')+'</p></details>';
 }
 function esocialHtml(a){
   const L=ESOCIAL24[a.id], F=ESOCIAL24_FONTE, fonte='<p class="fine">Fonte: <a href="'+esc(F.url)+'" target="_blank" rel="noopener">'+esc(F.rot)+' ↗</a>, conferida em '+brData(F.conf)+'.</p>';
