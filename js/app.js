@@ -1,6 +1,6 @@
 /* ===== Interface ===== */
 /* versão do app: mude junto com VERSAO em sw.js a cada publicação (o teste confere) */
-const APP_VERSAO = {n:83, data:'2026-12-02', hora:'21:51'}; /* hora de Brasília da publicação */
+const APP_VERSAO = {n:84, data:'2026-12-03', hora:'09:15'}; /* hora de Brasília da publicação */
 const versaoTxt = () => 'versão '+APP_VERSAO.n+' de '+APP_VERSAO.data.split('-').reverse().join('/')+(APP_VERSAO.hora?', '+APP_VERSAO.hora:'');
 const $ = (s,el=document)=>el.querySelector(s);
 const esc = s => String(s??'').replace(/[&<>"]/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -651,15 +651,13 @@ function saudeHtml(a){
   const lst=v=>Array.isArray(v)?v.filter(Boolean):(v?[v]:[]);
   const cel=L=>L.length>1?'<ul class="sm-list">'+L.map(x=>'<li>'+x+'</li>').join('')+'</ul>':L.join('');
   const linha=(rot,v)=>{ const L=lst(v).map(x=>esc(String(x))); return L.length?'<tr><th>'+rot+'</th><td>'+cel(L)+'</td></tr>':''; };
-  const doen=lst(s.doencas).map(d=>Array.isArray(d)?esc(d[0])+(d[1]?' <small>(<span class="mono">'+esc(d[1])+'</span>'+(d[2]?' · '+esc(d[2]):'')+')</small>':''):esc(String(d)));
   const ROT_F=[[/pubchem/,'PubChem'],[/niosh/,'NIOSH'],[/ToxFAQ|atsdr/i,'ATSDR'],[/in\.gov\.br/,'DOU'],[/gov\.br\/trabalho/,'NR-07 (MTE)'],[/iarc/i,'IARC'],[/who\.int/,'OMS']];
   const fontes=lst(s.fontes).map(f=>{ const u=Array.isArray(f)?f[1]:String(f), r=Array.isArray(f)?f[0]:((ROT_F.find(([re])=>re.test(u))||[0,''])[1]||(u.match(/\/\/([^/]+)/)||[0,u])[1]); return /^https:\/\//.test(u)?'<a href="'+esc(u)+'" target="_blank" rel="noopener">'+esc(r)+' ↗</a>':esc(r||u); });
-  return '<details class="saude"><summary>Saúde: vias de absorção, órgãos-alvo, efeitos e doenças (CID-10)</summary><div class="scrollx"><table class="pt kvt"><tbody>'+
-   linha('Vias de absorção',s.vias)+linha('Órgãos-alvo',s.orgaos)+linha('Efeitos',s.efeitos)+
-   (doen.length?'<tr><th>Doenças relacionadas</th><td>'+cel(doen)+'</td></tr>':'')+
+  return '<details class="saude"><summary>Exposição e vigilância: vias de absorção, cancerígenos (IARC e LINACH) e NR-07</summary><div class="scrollx"><table class="pt kvt"><tbody>'+
+   linha('Vias de absorção',s.vias)+
    linha('IARC',s.iarc)+linha('LINACH',s.linach)+linha('Vigilância da saúde',s.vigilancia)+
    '</tbody></table></div>'+(lst(s.notas).length?'<p class="small">'+lst(s.notas).map(x=>esc(String(x))).join(' ')+'</p>':'')+
-   '<p class="fine">Informação de consulta, resumida de fontes técnicas: não é diagnóstico nem estabelece nexo causal, que dependem de avaliação médica. As doenças listadas são uma seleção da Lista A da LDRT (Portaria GM/MS nº 1.999/2023, com o anexo substituído pela Portaria GM/MS nº 5.674/2024); para a lista completa, consulte o texto oficial.'+(fontes.length?' Fontes: '+fontes.join(' · ')+'.':'')+'</p></details>';
+   '<p class="fine"><b>Doenças relacionadas ao trabalho:</b> o Caracterizador não lista doenças nem códigos CID. Diagnóstico e nexo causal são atribuição médica; para as doenças associadas a cada agente, consulte a Lista A da LDRT no <a href="https://in.gov.br/web/dou/-/portaria-gm/ms-n-5.674-de-1-de-novembro-de-2024-594040700" target="_blank" rel="noopener">texto oficial (Portaria GM/MS nº 5.674/2024) ↗</a>. As informações acima são de consulta, resumidas de fontes técnicas e legais.'+(fontes.length?' Fontes: '+fontes.join(' · ')+'.':'')+'</p></details>';
 }
 function esocialHtml(a){
   const L=ESOCIAL24[a.id], F=ESOCIAL24_FONTE, fonte='<p class="fine">Fonte: <a href="'+esc(F.url)+'" target="_blank" rel="noopener">'+esc(F.rot)+' ↗</a>, conferida em '+brData(F.conf)+'.</p>';

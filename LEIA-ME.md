@@ -23,7 +23,7 @@ Ao atualizar um texto legal no site, confira primeiro a redação oficial (Plana
 | `dados/nr15-anexo13.js` | Anexo 13 completo e Quadro 2 do Anexo 3 | Atualização da NR-15 |
 | `dados/nr16.js` | NR-16 completa, anexo por anexo | Atualização da NR-16 |
 | `dados/in128-artigos.js` | Texto literal da IN 128/2022 (arts. 286–302) | Nova IN alterando esses artigos |
-| `dados/saude.js` | Saúde por agente químico: vias de absorção, órgãos-alvo, efeitos, doenças (CID-10), IARC e vigilância (NR-07) | Nova monografia IARC, mudança na NR-07 |
+| `dados/saude.js` | Exposição e vigilância por agente químico: vias de absorção, cancerígenos (IARC e LINACH) e vigilância (NR-07); sem doenças nem CID (nexo é atribuição médica) | Nova monografia IARC, mudança na NR-07 |
 | `dados/biblioteca.js` | Quadros dos decretos, LINACH e textos das planilhas | Raramente |
 | `dados/fontes.js` | Fontes oficiais: versão considerada no app, data da conferência e o que o robô vigia | Depois de revisar uma alteração |
 | `dados/novidades.js` | Novidades na base (o que mudou, quando e onde consultar), exibidas no Início | A cada atualização da base |
