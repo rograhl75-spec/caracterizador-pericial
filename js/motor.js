@@ -175,7 +175,7 @@ function avaliar(row, agent){
         else { const reg=Q1_ORIG[d.regime]||Q1_ORIG.cont, at=['leve','moderada','pesada'].includes(d.ativ)?d.ativ:'moderada'; lt=reg[at]; rot=at+', '+reg.rot.toLowerCase(); base='Anexo 3 original · Quadro 1 · LT '+f1(lt)+' °C'; }
         if(tA===null){ p=i=R('I','Informe o IBUTG.'); }
         else { const sup=(d.regime||'cont')==='q2'?[]:[!d.regime?'regime contínuo':'',!['leve','moderada','pesada'].includes(d.ativ)?'atividade moderada':''].filter(Boolean);
-          const ac=tA>lt, txt='IBUTG '+f1(tA)+(ac?' > ':' ≤ ')+f1(lt)+' °C ('+rot+')'+avTxt+'.'+(sup.length?' Não informado no período: considerado '+sup.join(' e ')+'; confira.':'');
+          const ac=tA>lt, txt='IBUTG '+f1(tA)+(ac?' > ':' ≤ ')+f1(lt)+' °C ('+rot+')'+avTxt+'.'+(sup.length?' Regime de trabalho e/ou tipo de atividade não escolhidos para este período: o cálculo supôs '+sup.join(' e ')+' (LT '+f1(lt)+' °C). O limite muda conforme o laudo (contínuo: leve 30,0 °C; pesada 25,0 °C): escolha os dois campos, mesmo que coincidam com o padrão.':'');
           p=R(ac?'E':'N', txt);
           if(ac && fonte!=='artificial') i=R('N', txt+' A IN 128/2022 exige fonte artificial.');
           else i=R(ac?'E':'N', txt);
@@ -257,7 +257,7 @@ function avaliar(row, agent){
           const pDec = a>='2013-10-17', iIns = a>='2014-10-08', pos2020 = a>='2020-07-01';
           base='Anexo IV ('+agent.cIV+') · LINACH Grupo 1';
           p = pDec ? R(v?'E':'N', v?'Cancerígeno LINACH: avaliação qualitativa (art. 68, §4º).':'Sem exposição.') : (agent.modo==='quant'?quant():qual());
-          if(pDec&&!iIns&&v) p=R(p.st,p.txt+' Atenção: a LINACH só foi publicada em 08/10/2014 (Portaria Interministerial nº 9, de 07/10/2014); neste trecho (17/10/2013 a 07/10/2014) o critério de cancerígeno é interpretação: o INSS aplica só desde 08/10/2014 (IN 128, art. 298) e a TNU (Tema 170) admite aplicar a períodos anteriores.');
+          if(pDec&&!iIns&&v) p=R(p.st,p.txt+' Atenção: a LINACH só foi publicada em 08/10/2014 (Portaria Interministerial nº 9, de 07/10/2014); neste trecho (17/10/2013 a 07/10/2014) o critério de cancerígeno é interpretação: o INSS aplica só desde 08/10/2014 (IN 128, art. 298, §1º); a TNU (Tema 170) admite aplicar a redação do art. 68, §4º (Dec. 8.123/2013) a qualquer período, inclusive anterior a 17/10/2013, sem avaliação quantitativa e sem descaracterização por EPI. Nesta ferramenta, a nota do especialista aplica o critério a partir de 17/10/2013.');
           i = iIns ? R(v?'E':'N', v?'Cancerígeno LINACH com CAS: qualitativo (art. 298).':'Sem exposição.') : (agent.modo==='quant'?quant():qual());
           if(pos2020){
             p = aplicaEPI(p,row,seg); if(row.epi&&p.st==='N'&&v) p=R('N',p.txt.replace('(STJ, Tema 1090)','(Dec. 10.410/20: medidas que eliminem a nocividade descaracterizam; STJ, Tema 1090)'));
@@ -293,7 +293,7 @@ function avaliar(row, agent){
 }
 
 /* Tempo exigido por trecho: atividades de 20 anos nos Dec. 53.831/64 e 83.080/79 (ex.: chumbo, fundição) valem 20 anos só até 05/03/1997; a partir de 06/03/1997 (Dec. 2.172/97 e 3.048/99, Anexo IV) o código é de 25 anos. */
-function tempoSeg(row,ag,seg){ let t=+(row.tempo||ag.tempo); if(!FATORES[t]) t=+ag.tempo in FATORES?+ag.tempo:25; if(t===20&&ag.t20&&seg.ini>'1997-03-05') t=25; return t; }
+function tempoSeg(row,ag,seg){ let t=+(row.tempo||ag.tempo); if(!FATORES[t]) t=+ag.tempo in FATORES?+ag.tempo:25; if(t===20&&ag.t20&&seg.ini>'1997-03-05') t=25; if(t===20&&ag.t25ate97&&seg.ini<='1997-03-05') t=25; return t; }
 function diasConv(seg){ /* dias até 13/11/2019 */
   if(seg.ini > FIM_CONVERSAO) return 0;
   const fim = seg.fim < FIM_CONVERSAO ? seg.fim : FIM_CONVERSAO;

@@ -424,7 +424,7 @@ test('resumo trabalhista: regra 15.3, art. 193 §2º e aviso de fonte de consult
     {tipo:'ins', st:'E', grau:'médio', ref:'NR-15, Anexo 1'},
     {tipo:'ins', st:'E', grau:'máximo', ref:'NR-15, Anexo 13'},
     {tipo:'per', st:'E', ref:'NR-16, Anexo 2'}]);
-  assert.match(L[0], /grau máximo \(40%\), conforme NR-15, Anexo 13\..*item 15\.3/);
+  assert.match(L[0], /maior grau indicado nas consultas é o máximo \(40%\), em NR-15, Anexo 13\..*item 15\.3/);
   assert.match(L[2], /art\. 193, §2º/);
   assert.match(app, /Não redige laudo, não responde quesitos/);
   assert.match(app, /O Caracterizador não responde quesitos/);
@@ -495,4 +495,19 @@ test('primeiro uso: termos acima da barra do celular, versão de testes e sugeri
   assert.match(app, /<b>Versão de testes\.<\/b>/);
   assert.match(app, /if\(!m\.querySelector\('\.sugbtn'\)\)/);
   assert.match(app, /soma C\/T '\+\(r1\(D\*100\)>100\?'acima da unidade':'igual ou abaixo da unidade'\)/);
+});
+
+test('asbestos: 25 anos até 05/03/1997 e 20 anos depois (Anexo IV, 1.0.2)', () => {
+  const X = carregar();
+  const as = X.agente('asbestos');
+  assert.ok(as.t25ate97);
+  assert.equal(X.tempoSeg({tempo:20}, as, {ini:'1990-01-01'}), 25);
+  assert.equal(X.tempoSeg({}, as, {ini:'1997-03-06'}), 20);
+});
+
+test('Anexo 11: separador de milhar e alerta de poucas amostras no resultado', async () => {
+  const fs = await import('node:fs');
+  const app = fs.readFileSync(new URL('../js/app.js', import.meta.url), 'utf8');
+  assert.match(app, /amL=amTok\.map\(v=>num\(v,true\)\)/);
+  assert.match(app, /txt\+=' Atenção: só '/);
 });
