@@ -57,7 +57,7 @@ const MXX = {
   AGENTS.filter(a=>a.engine==='quimico').forEach(a=>{
     a.periodos = a.periodos.filter(p=>!p[0].startsWith('a partir de 17/10/2013'));
     if(a.linach){
-      a.periodos.push(['17/10/2013 a 07/10/2014','Dec. 3.048/99, art. 68, §4º (red. Dec. 8.123/13), antes da publicação da LINACH','Interpretação: a lista LINACH só saiu em 08/10/2014 (Portaria Interministerial nº 9/2014). O INSS aplica o critério de cancerígeno só desde 08/10/2014 (IN 128, art. 298); a TNU (Tema 170) admite aplicar a períodos anteriores']);
+      a.periodos.push(['17/10/2013 a 07/10/2014','Dec. 3.048/99, art. 68, §4º (red. Dec. 8.123/13), antes da publicação da LINACH','Interpretação: a lista LINACH só saiu em 08/10/2014 (Portaria Interministerial nº 9/2014). O INSS aplica o critério de cancerígeno só desde 08/10/2014 (IN 128, art. 298, §1º); a TNU (Tema 170) admite aplicar a redação do art. 68, §4º (Dec. 8.123/2013) a qualquer período, inclusive anterior a 17/10/2013, sem avaliação quantitativa e sem descaracterização por EPI. Nesta ferramenta, a nota do especialista aplica o critério a partir de 17/10/2013']);
       a.periodos.push(['08/10/2014 a 30/06/2020','Dec. 3.048/99, art. 68, §4º (red. Dec. 8.123/13) + LINACH Grupo 1 (Portaria Interministerial nº 9/2014)','Cancerígeno: a presença com possibilidade de exposição basta; EPI não descaracteriza']);
       a.periodos.push(['a partir de 01/07/2020','Dec. 3.048/99, art. 68, §4º (red. Dec. 10.410/20)','Avaliação qualitativa, mas medidas de controle que eliminem a nocividade descaracterizam a exposição']);
       if(a.mxp&&a.mxp.length===a.periodos.length-1){ const k=a.periodos.findIndex(p=>p[0].startsWith('17/10/2013')); a.mxp.splice(k,0,a.mxp[k]); }
@@ -173,3 +173,5 @@ MARCOS.sort((x,y)=>x.d<y.d?-1:1);
   mercurio:'Dec. 53.831/64, cód. 1.2.8 I (extração e tratamento de amálgamas e compostos)',
   pressao:'Dec. 83.080/79, Anexo I, cód. 1.1.6 (caixões, tubulões, escafandro, mergulho, túneis pressurizados)'};
   AGENTS.forEach(a=>{ if(T20[a.id]) a.t20=T20[a.id]; }); })();
+/* Asbestos: 20 anos só a partir de 06/03/1997 (Anexo IV, 1.0.2); até 05/03/1997, 25 anos fora do subsolo (Dec. 53.831/64, 1.2.10 III; Dec. 83.080/79, 1.2.12) */
+(function(){ const A=AGENTS.find(a=>a.id==='asbestos'); if(A) A.t25ate97='Dec. 53.831/64, cód. 1.2.10 III, e Dec. 83.080/79, Anexo I, cód. 1.2.12'; })();

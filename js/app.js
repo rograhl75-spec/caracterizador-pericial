@@ -1,6 +1,6 @@
 /* ===== Interface ===== */
 /* versão do app: mude junto com VERSAO em sw.js a cada publicação (o teste confere) */
-const APP_VERSAO = {n:79, data:'2026-12-02', hora:'21:16'}; /* hora de Brasília da publicação */
+const APP_VERSAO = {n:80, data:'2026-12-02', hora:'21:19'}; /* hora de Brasília da publicação */
 const versaoTxt = () => 'versão '+APP_VERSAO.n+' de '+APP_VERSAO.data.split('-').reverse().join('/')+(APP_VERSAO.hora?', '+APP_VERSAO.hora:'');
 const $ = (s,el=document)=>el.querySelector(s);
 const esc = s => String(s??'').replace(/[&<>"]/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -94,7 +94,7 @@ function renderPainel(){
     card('Acréscimo por conversão até 13/11/2019', fmtDias(t.perito.conv), 'especialista · INSS: '+fmtDias(t.inss.conv))+
   '</div>';
   const sit=situacaoTempo(t), pend=[]; S.caso.rows.forEach((row,i)=>{ const ag=agById(row.agente); if(!ag) return; const r=avaliar(row,ag); if(r.erro&&!r.segs.length) pend.push([i,r.erro]); else r.segs.forEach(sg=>{ if(sg.perito.st==='I'||sg.inss.st==='I') pend.push([i,fmtBR(sg.ini)+' a '+fmtBR(sg.fim)+': '+(sg.perito.st==='I'?sg.perito.txt:sg.inss.txt)]); }); });
-  if(sit) h+='<section class="panel"><div class="ph"><h3>Tempo exigido</h3></div>'+(sit.misto?'<p class="small">Os períodos têm tempos exigidos diferentes ('+sit.tempos.join(', ')+' anos); a comparação com o tempo exigido depende da conversão entre eles, feita pelo profissional.</p>':'<p><b>'+sit.T+' anos</b> · nota do especialista: <b>'+sit.perito+'</b> · INSS: <b>'+sit.inss+'</b>.</p>')+(t.perito.sobrep||t.inss.sobrep?'<p class="small">'+fmtDias(Math.max(t.perito.sobrep,t.inss.sobrep))+' em períodos sobrepostos foram contados uma vez.</p>':'')+'<p class="fine">Compara só o tempo especial simulado; não considera carência, idade mínima, pontos nem regras de transição.</p>'+
+  if(sit) h+='<section class="panel"><div class="ph"><h3>Tempo exigido</h3></div>'+(sit.misto?'<p class="small">Os períodos têm tempos exigidos diferentes ('+sit.tempos.join(', ')+' anos); para comparar com o tempo exigido, converta-os pela tabela do art. 66 do Decreto 3.048/99, considerando a atividade preponderante (ex.: de 20 para 25 anos, × 1,25; de 25 para 20, × 0,80; de 15 para 25, × 1,67). A conversão é feita pelo profissional.</p>':'<p><b>'+sit.T+' anos</b> · nota do especialista: <b>'+sit.perito+'</b> · INSS: <b>'+sit.inss+'</b>.</p>')+(t.perito.sobrep||t.inss.sobrep?'<p class="small">'+fmtDias(Math.max(t.perito.sobrep,t.inss.sobrep))+' em períodos sobrepostos foram contados uma vez.</p>':'')+'<p class="fine">Compara só o tempo especial simulado; não considera carência, idade mínima, pontos nem regras de transição.</p>'+
     (pend.length?'<h4>Trechos sem dados suficientes ('+pend.length+')</h4><ul class="sm-list">'+pend.slice(0,12).map(([i,tx])=>'<li><a href="#aposentadoria/caso" data-irper="'+i+'">Período '+String(i+1).padStart(2,'0')+'</a> · '+esc(tx)+'</li>').join('')+'</ul>':'')+'</section>';
   h+='<section class="panel"><div class="ph"><h3>Linha do tempo do caso</h3><div class="legend">'+['E','N','C','I'].map(s=>'<span><i class="sw st-'+s+'"></i>'+ST[s]+'</span>').join('')+'</div></div><div class="scrollx">'+timelineSVG()+'</div></section>';
   h+='<div class="grid2"><section class="panel"><div class="ph"><h3>Mapa de enquadramento</h3><p class="muted small">Como cada agente é caracterizado em cada fase da legislação. Toque no agente para abrir a ficha.</p></div><div class="scrollx">'+matriz()+'</div></section>';
@@ -215,7 +215,7 @@ function rowCard(row,i){
    '<div class="fields">'+fld(i,'empresa','Empresa',row.empresa,'text')+fld(i,'funcao','Função',row.funcao,'text')+fld(i,'ini','Início',row.ini,'date')+fld(i,'fim','Fim',row.fim,'date')+
    '<label class="f wide" for="r'+i+'-agente"><span>Agente nocivo</span><select id="r'+i+'-agente" data-r="'+i+'" data-f="agente" data-re="1">'+agentSelect(row.agente)+'</select></label>'+
    sel(i,'tempo','Tempo exigido',row.tempo||a.tempo,[['25','25 anos'],['20','20 anos'],['15','15 anos']])+
-   (a.t20?'<p class="fine wide">20 anos só até 05/03/1997, nas atividades do '+esc(a.t20)+'. A partir de 06/03/1997 vale 25 anos (Dec. 2.172/97 e 3.048/99, Anexo IV); a simulação aplica essa troca sozinha.</p>':'')+
+   (a.t25ate97?'<p class="fine wide">Asbestos: 20 anos só a partir de 06/03/1997 (Anexo IV, 1.0.2). Até 05/03/1997 valem 25 anos fora do subsolo ('+esc(a.t25ate97)+'); no subsolo, use o agente "Mineração subterrânea" (15 ou 20 anos). A simulação aplica essa troca sozinha.</p>':'')+(a.t20?'<p class="fine wide">20 anos só até 05/03/1997, nas atividades do '+esc(a.t20)+'. A partir de 06/03/1997 vale 25 anos (Dec. 2.172/97 e 3.048/99, Anexo IV); a simulação aplica essa troca sozinha.</p>':'')+
    (a.engine==='ruido'?'':cb(i,'epi','EPI eficaz informado no PPP/LTCAT',row.epi))+
    '</div><div class="fields ag">'+campos(row,i)+'</div><div class="res" id="res-'+i+'" aria-live="polite">'+resTable(row)+'</div></article>';
 }
@@ -228,7 +228,7 @@ function resTable(row){
 }
 /* tempo exigido: compara o tempo especial simulado com 15, 20 ou 25 anos (só quando todos os períodos têm o mesmo tempo exigido) */
 function situacaoTempo(t){
-  const tempos=[...new Set(S.caso.rows.flatMap(r=>{ const ag=agById(r.agente); const t=+(r.tempo||(ag&&ag.tempo)||25); return (t===20&&ag&&ag.t20&&r.fim>'1997-03-05')?(r.ini<='1997-03-05'?[20,25]:[25]):[t]; }))].sort((a,b)=>a-b);
+  const tempos=[...new Set(S.caso.rows.flatMap(r=>{ const ag=agById(r.agente); const t=+(r.tempo||(ag&&ag.tempo)||25); return (t===20&&ag&&ag.t20&&r.fim>'1997-03-05')?(r.ini<='1997-03-05'?[20,25]:[25]):(t===20&&ag&&ag.t25ate97&&r.ini<='1997-03-05')?(r.fim>'1997-03-05'?[25,20]:[25]):[t]; }))].sort((a,b)=>a-b);
   if(!S.caso.rows.length) return null;
   if(tempos.length!==1) return {misto:true, tempos};
   const T=tempos[0], req=T*365;
@@ -247,6 +247,7 @@ function totBar(){
 function pontosAtencao(c, soLista){
   const P=[], add=(i,t)=>P.push('<li>'+(i!==null?'<b>Período '+String(i+1).padStart(2,'0')+':</b> ':'')+t+'</li>');
   c.rows.forEach((r,i)=>{ const a=agById(r.agente); if(!a||!r.ini||!r.fim) return; const d=r.d||{};
+    if(+r.tempo!==20&&a.t20&&r.ini<='1997-03-05') add(i,'até 05/03/1997, algumas atividades deste agente exigiam 20 anos ('+esc(a.t20)+'): confira a atividade e, se for o caso, escolha "20 anos" no campo Tempo exigido.');
     if(+r.tempo===20&&a.t20&&r.fim>'1997-03-05') add(i,'tempo exigido de 20 anos só até 05/03/1997 ('+esc(a.t20)+'); o trecho a partir de 06/03/1997 conta como 25 anos (Dec. 2.172/97 e 3.048/99).');
     if(a.engine==='ruido'){
       if(r.fim>='2003-11-19'){ const tc=d.tec||'';
@@ -722,14 +723,14 @@ function salvarCampo(){ try{ localStorage.setItem('caracterizador:campo', JSON.s
 let TRAB={id:{},itens:[]}; try{ const t=JSON.parse(localStorage.getItem('caracterizador:trab')||'null'); if(t&&typeof t==='object'){ TRAB.id=(t.id&&typeof t.id==='object'&&!Array.isArray(t.id))?t.id:{}; TRAB.itens=Array.isArray(t.itens)?t.itens.filter(x=>x&&typeof x==='object'&&(x.tipo==='ins'||x.tipo==='per')).slice(0,60):[]; } }catch(e){}
 function salvarTrab(){ try{ localStorage.setItem('caracterizador:trab', JSON.stringify(TRAB)); }catch(e){} }
 const ULT={ins:null, per:null};
-const TRAB_ID=[['processo','Processo'],['trab','Trabalhador (reclamante)'],['emp','Empresa (reclamada)'],['func','Função'],['posto','Posto ou setor de trabalho'],['data','Data da inspeção','date'],['instr','Instrumentos (modelo, nº de série, calibração)']];
+const TRAB_ID=[['processo','Processo'],['trab','Trabalhador (reclamante)'],['emp','Empresa (reclamada)'],['func','Função'],['posto','Posto ou setor de trabalho'],['data','Data da consulta ou da inspeção (opcional)','date'],['instr','Instrumentos (modelo, nº de série, calibração)']];
 const semTag = t => String(t||'').replace(/<[^>]+>/g,' ').replace(/\s+/g,' ').trim();
 function trabConclusao(itens){
   const ins=itens.filter(x=>x.tipo==='ins'&&x.st==='E'&&GRAU[x.grau]), per=itens.filter(x=>x.tipo==='per'&&x.st==='E'), L=[];
-  if(ins.length){ const g=['máximo','médio','mínimo'].find(g=>ins.some(x=>x.grau===g)), top=ins.filter(x=>x.grau===g); L.push('Insalubridade: grau '+g+' ('+GRAU[g]+'%), conforme '+top.map(x=>x.ref).join('; ')+(ins.length>1?'. Com mais de um agente insalubre, considera-se só o de grau mais elevado, sem acumular (NR-15, item 15.3).':'.')); }
-  else if(itens.some(x=>x.tipo==='ins')) L.push('Insalubridade: nenhum dos anexos consultados caracterizou pelos dados informados.');
-  if(per.length) L.push('Periculosidade: caracterizada conforme '+per.map(x=>x.ref).join('; ')+' (adicional de 30%).');
-  else if(itens.some(x=>x.tipo==='per')) L.push('Periculosidade: nenhum dos anexos consultados caracterizou pelos dados informados.');
+  if(ins.length){ const g=['máximo','médio','mínimo'].find(g=>ins.some(x=>x.grau===g)), top=ins.filter(x=>x.grau===g); L.push('Insalubridade: pelos dados informados, o maior grau indicado nas consultas é o '+g+' ('+GRAU[g]+'%), em '+top.map(x=>x.ref).join('; ')+(ins.length>1?'. Pela NR-15, item 15.3, havendo mais de um fator de insalubridade, considera-se apenas o de grau mais elevado, vedada a percepção cumulativa.':'.')); }
+  else if(itens.some(x=>x.tipo==='ins')) L.push('Insalubridade: nenhum dos anexos consultados indicou enquadramento pelos dados informados.');
+  if(per.length) L.push('Periculosidade: pelos itens marcados, a consulta indica enquadramento em '+per.map(x=>x.ref).join('; ')+' (adicional de 30% sobre o salário-base: CLT, art. 193, §1º).');
+  else if(itens.some(x=>x.tipo==='per')) L.push('Periculosidade: nenhum dos anexos consultados indicou enquadramento pelos dados informados.');
   if(ins.length&&per.length) L.push('Insalubridade e periculosidade ao mesmo tempo: os adicionais não se acumulam; o empregado opta por um deles (CLT, art. 193, §2º; TST, IRR Tema 17).');
   return L;
 }
@@ -738,7 +739,7 @@ const TRAB_AVISO='É uma fonte de consulta: organiza as regras aplicadas aos dad
 function trabAddBtn(tipo){ const u=ULT[tipo]; if(!u||u.st==='I') return ''; if(tipo==='ins'&&insExemplo()) return '<p class="fine trabadd">Para adicionar ao resumo trabalhista, informe os dados do caso: os valores na tela são de exemplo.</p>'; return '<div class="btns trabadd"><button class="ghost sm" data-tradd="'+tipo+'">Adicionar ao resumo trabalhista</button><button class="linkbtn small" data-trver="1">Ver resumo ('+TRAB.itens.length+')</button></div>'; }
 function trabHtml(){
   const n=TRAB.itens.length;
-  return '<section class="panel trab" id="trab"><div class="ph"><div class="fhead"><h3>Resumo trabalhista: insalubridade e periculosidade</h3><span class="btns">'+(n?'<button class="printbtn" data-print="trab">Imprimir / PDF</button>':'')+'</span></div><p class="muted small">Junte os resultados consultados nos anexos da NR-15 e da NR-16 (botão "Adicionar ao resumo trabalhista" abaixo de cada resultado) e imprima tudo numa folha só, com a identificação e a sua assinatura. '+TRAB_AVISO+'</p></div>'+
+  return '<section class="panel trab" id="trab"><div class="ph"><div class="fhead"><h3>Resumo trabalhista: insalubridade e periculosidade</h3><span class="btns">'+(n?'<button class="printbtn" data-print="trab">Imprimir / PDF</button>':'')+'</span></div><p class="muted small">Junte os resultados consultados nos anexos da NR-15 e da NR-16 (botão "Adicionar ao resumo trabalhista" abaixo de cada resultado) e imprima tudo numa folha de consulta, com a identificação do caso. A folha registra as consultas feitas; não é laudo e não substitui o laudo previsto no art. 195 da CLT. '+TRAB_AVISO+'</p></div>'+
    '<details'+(n?' open':'')+'><summary>Identificação (opcional)</summary><div class="fields">'+TRAB_ID.map(([k,l,tp])=>'<label class="f'+(k==='instr'?' wide':'')+'" for="tr-'+k+'"><span>'+l+'</span><input id="tr-'+k+'" type="'+(tp||'text')+'" data-trf="'+k+'" maxlength="300" value="'+esc(TRAB.id[k]||'')+'"></label>').join('')+'</div></details>'+
    (n?'<div class="scrollx"><table class="pt trabt"><thead><tr><th>#</th><th>Norma e anexo</th><th>Resultado da consulta</th><th>Fundamento e dados</th><th>Observação</th><th><span class="sr">Remover</span></th></tr></thead><tbody>'+TRAB.itens.map((x,i)=>'<tr><td class="mono">'+(i+1)+'</td><td>'+esc(x.ref)+'</td><td>'+trabSt(x)+'</td><td><small>'+esc(x.txt)+'</small></td><td><input type="text" data-trobs="'+i+'" maxlength="300" aria-label="Observação do item '+(i+1)+'" placeholder="Ex.: agente, fonte, posto" value="'+esc(x.obs||'')+'"></td><td><button class="ghost sm" data-trdel="'+i+'" aria-label="Remover item '+(i+1)+'">Remover</button></td></tr>').join('')+'</tbody></table></div>'+
      '<div class="note"><b>Resultado das consultas</b><ul>'+trabConclusao(TRAB.itens).map(t=>'<li>'+esc(t)+'</li>').join('')+'</ul></div>'+
@@ -879,7 +880,7 @@ function quim11(){
   const n=v=>num(insv(v,INS_PADRAO[v]??'')); const q=insv('q11',''); const sel=insv('sub',null); const s= sel===null?null:A11[+sel];
   const un=insv('un', s&&s.ppm===null?'mg':'ppm');
   let lt = s ? (un==='ppm'?s.ppm:s.mg) : n('lt'); const teto = s ? s.teto : insv('teto',false); const g = s ? (s.g||'médio') : insv('gq','médio');
-  const amL=String(insv('am11','')).split(/[;\s]+/).map(v=>num(v)).filter(v=>v!==null&&v>=0).slice(0,30);
+  const amTok=String(insv('am11','')).split(/[;\s]+/).filter(Boolean), amL=amTok.map(v=>num(v,true)).filter(v=>v!==null&&v>=0).slice(0,30);
   const md=amL.length?+(amL.reduce((a,b)=>a+b,0)/amL.length).toFixed(4):n('md'), mx=amL.length?Math.max(...amL):n('mx'), hs=n('hs');
   const list=A11.map((x,k)=>[x,k]).filter(([x])=>a11Match(x,q));
   if(q){ const nq=normTxt(q), rank=x=>{ const n=normTxt(x.n); return n.startsWith(nq)?0: new RegExp('(^|[^a-z0-9])'+nq.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')).test(n)?1: n.includes(nq)?2:3; }; list.sort((a,b)=>rank(a[0])-rank(b[0])); } /* nome principal antes dos sinônimos */
@@ -892,15 +893,16 @@ function quim11(){
   if(s) h+=isel('un','Unidade','ppm',[...(s.ppm!==null?[['ppm','ppm (LT '+brn(s.ppm)+')']]:[]),...(s.mg!==null?[['mg','mg/m³ (LT '+brn(s.mg)+')']]:[])])+(s?'<button class="ghost sm" data-a11clr="1">Limpar escolha</button>':'');
   else h+=iin('lt','LT do Quadro 1','')+isel('gq','Grau','médio',[['mínimo','Mínimo'],['médio','Médio'],['máximo','Máximo']])+icb('teto','Agente com valor teto');
   h+=iin('hs','Jornada semanal (h) · opcional','','step="0.5"')+'<label class="f wide" for="i-am11"><span>Amostras instantâneas · opcional (cole os valores separados por ponto e vírgula ou espaço; a média e a maior amostra são calculadas)</span><input id="i-am11" type="text" inputmode="decimal" data-ins="am11" placeholder="Ex.: 12; 15,5; 9,8; 14; 11; 13; 16; 10,2; 12,7; 14,1" value="'+esc(insv('am11',''))+'"></label>'+
-    (amL.length?'<p class="fine">'+plural(amL.length,'amostra','amostras')+': média '+brn(md)+', maior '+brn(mx)+'.'+(amL.length<10?' O item 6 do Anexo 11 pede no mínimo 10 amostragens por ponto, com intervalo mínimo de 20 minutos.':'')+' Com as amostras informadas, os campos de média e maior amostra abaixo são ignorados.</p>':'')+
+    (amL.length?'<p class="fine">'+plural(amL.length,'amostra','amostras')+': média '+brn(md)+', maior '+brn(mx)+'.'+(amL.length<10?' O item 6 do Anexo 11 pede no mínimo 10 amostragens por ponto, com intervalo mínimo de 20 minutos.':'')+(amTok.length>amL.length?' '+plural(amTok.length-amL.length,'valor não reconhecido ou acima do limite de 30 foi ignorado','valores não reconhecidos ou acima do limite de 30 foram ignorados')+': confira a lista (separe por ponto e vírgula; vírgula só para decimais).':'')+' Com as amostras informadas, os campos de média e maior amostra abaixo são ignorados.</p>':'')+
     iin('md','Média das amostras ('+(s?(un==='ppm'?'ppm':'mg/m³'):'mesma unidade')+')','')+iin('mx','Maior amostra','');
   if(lt===null||lt===undefined||(md===null&&mx===null)) return h+'</div>'+resultado(null,g,'Informe os resultados das amostras (mínimo de 10 amostragens instantâneas por ponto, intervalo de 20 min — item 6).');
   let bs='';
-  if(hs!==null && hs>48 && hs<168 && !teto){ const fr=(48/hs)*((168-hs)/120); bs=' Jornada de '+brn(hs)+' h/semana (acima das 48 h do item 10): LT corrigido por Brief & Scala, FR = (48/h)·((168 − h)/120) = '+fr.toFixed(3).replace('.',',')+' → LT '+brn(+(lt*fr).toFixed(3))+'. Pressuposto da ferramenta: base semanal de 48 h e recuperação de 120 h, como no modelo semanal de Brief & Scala; a NR-15 não traz a fórmula.'; lt=+(lt*fr).toFixed(4); }
+  if(hs!==null && hs>48 && hs<168 && !teto){ const fr=(48/hs)*((168-hs)/120); bs=' Jornada de '+brn(hs)+' h/semana (acima das 48 h do item 10): LT corrigido por Brief & Scala, FR = (48/h)·((168 − h)/120) = '+fr.toFixed(3).replace('.',',')+' → LT '+brn(+(lt*fr).toFixed(3))+'. Pressuposto da ferramenta: base semanal de 48 h e recuperação de 120 h, como no modelo semanal de Brief & Scala; a NR-15 não traz a fórmula. O item 10.1 do Anexo 11 remete, nessas jornadas, ao art. 60 da CLT (prorrogação em atividade insalubre depende de licença prévia).'; lt=+(lt*fr).toFixed(4); }
   const fd= lt<=1?3: lt<=10?2: lt<=100?1.5: lt<=1000?1.25:1.1, vmax=lt*fd; let ok, txt;
   if(teto){ ok=(mx??md)>lt; txt='Valor teto (item 9): nenhuma amostra pode superar o LT de '+brn(lt)+'.'; }
   else { ok=md===null?null:md>lt; txt=(md===null?'Informe a média das amostras para aplicar o item 8. ':'')+'Item 8: média '+(md===null?'—':brn(md))+(ok?' > ':' ≤ ')+'LT '+brn(lt)+'. FD = '+brn(fd)+'; valor máximo = '+brn(+vmax.toFixed(3))+(mx!==null&&mx>vmax?' — amostra acima do valor máximo: risco grave e iminente (item 7).':'.'); }
   if(s) txt=s.n+' ('+(un==='ppm'?'ppm':'mg/m³')+'). '+txt;
+  if(amL.length&&amL.length<10) txt+=' Atenção: só '+plural(amL.length,'amostra informada','amostras informadas')+'; o item 6 do Anexo 11 exige no mínimo 10 amostragens por ponto, ao nível respiratório, com intervalo mínimo de 20 min.';
   const grave = !teto && mx!==null && mx>vmax;
   return h+'</div>'+resultado(ok,g,txt+bs)+(grave?'<div class="verdict v-c"><b>Risco grave e iminente (item 7)</b><p>Amostra de '+brn(mx)+' acima do valor máximo '+brn(+vmax.toFixed(3))+' (LT × FD). A situação exige ação imediata, independentemente da média.</p></div>':'');
 }
@@ -978,7 +980,7 @@ function renderInsal(){
   else if(an.tipo==='lista' && an.lista==='a13') h+=qualiTexto(an)+a13Lista()+qualiNotas(an);
   else h+='<p class="muted">Anexo revogado. Não gera adicional.</p>';
   h+=trabAddBtn('ins');
-  h+='</div></section><aside class="panel">'+quesitosHtml('ins','Roteiro de quesitos — insalubridade')+'<div class="ph"><h3>Valor do adicional</h3></div>'+'<label class="f" for="i-base"><span>Base de cálculo (R$)</span><input id="i-base" type="text" inputmode="decimal" step="0.01" data-ins="base" value="'+esc(insv('base',''))+'" placeholder="Salário mínimo ou piso da norma coletiva"></label><p class="fine">Informe a base para ver o valor mensal no resultado.</p><div class="ph"><h3>Súmulas e OJs</h3></div><ul class="sm-list">'+['s47','s80','s289','s448','oj173','sv4','irr17','tst180','tst209'].map(k=>'<li><b>'+TESES[k].num+'</b> '+esc(TESES[k].tese)+'</li>').join('')+'</ul><div class="ph"><h3>Itens gerais</h3></div><dl class="dl16 small"><dt>NR-15, 15.4.1.3</dt><dd>O laudo caracterizador da insalubridade deve ficar disponível aos trabalhadores, aos sindicatos das categorias profissionais e à inspeção do trabalho (Portaria MTE 2.021/2025, vigente desde 03/04/2026).</dd><dt>NR-01, 1.5.2</dt><dd>A caracterização de atividades insalubres ou perigosas segue a NR-15 e a NR-16. Os fatores de risco psicossociais (item 1.5.3.1.4, vigente desde 26/05/2026, Portarias MTE 1.419/2024 e 765/2025) entram no PGR, mas não geram adicional nem tempo especial.</dd></dl></aside></div>';
+  h+='</div></section><aside class="panel">'+quesitosHtml('ins','Roteiro de quesitos — insalubridade')+'<div class="ph"><h3>Valor do adicional</h3></div>'+'<label class="f" for="i-base"><span>Base de cálculo (R$)</span><input id="i-base" type="text" inputmode="decimal" step="0.01" data-ins="base" value="'+esc(insv('base',''))+'" placeholder="Salário mínimo, ou a base que a norma coletiva fixar para o adicional (SV 4)"></label><p class="fine">Informe a base para ver o valor mensal no resultado.</p><div class="ph"><h3>Súmulas e OJs</h3></div><ul class="sm-list">'+['s47','s80','s289','s448','oj173','sv4','irr17','tst180','tst209'].map(k=>'<li><b>'+TESES[k].num+'</b> '+esc(TESES[k].tese)+'</li>').join('')+'</ul><div class="ph"><h3>Itens gerais</h3></div><dl class="dl16 small"><dt>NR-15, 15.4.1.3</dt><dd>O laudo caracterizador da insalubridade deve ficar disponível aos trabalhadores, aos sindicatos das categorias profissionais e à inspeção do trabalho (Portaria MTE 2.021/2025, vigente desde 03/04/2026).</dd><dt>NR-01, 1.5.2</dt><dd>A caracterização de atividades insalubres ou perigosas segue a NR-15 e a NR-16. Os fatores de risco psicossociais (item 1.5.3.1.4, vigente desde 26/05/2026, Portarias MTE 1.419/2024 e 765/2025) entram no PGR, mas não geram adicional nem tempo especial.</dd></dl></aside></div>';
   return h+trabHtml()+verTambemHtml('a15:'+S.a15);
 }
 
