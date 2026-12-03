@@ -254,7 +254,9 @@ const SAUDE = {
       ['Neoplasia maligna da bexiga (alcatrão, fuligem)', 'C67', 'LDRT'],
       ['Hiperpigmentação pela melanina, outras formas', 'L81.4', 'LDRT'],
       ['Dermatite alérgica de contato devida a outros produtos químicos', 'L23.5', 'LDRT'],
-      ['Dermatite de contato por irritantes devida a óleos e gorduras', 'L24.1', 'LDRT']
+      ['Dermatite de contato por irritantes devida a óleos e gorduras', 'L24.1', 'LDRT'],
+      ['Artrite reumatoide com comprometimento de outros órgãos (síndrome de Caplan, poeira de carvão)', 'M05.3', 'LDRT'],
+      ['Transtornos respiratórios em doenças sistêmicas do tecido conjuntivo (síndrome de Caplan, poeira de carvão)', 'J99.1', 'LDRT']
     ],
     iarc: 'Grupo 1: breu de alcatrão de hulha, destilação de alcatrão de hulha, produção de coque, gaseificação de carvão, fuligem, óleos minerais não tratados ou pouco tratados, óleos de xisto, benzo[a]pireno. Grupo 2A: betumes oxidados (impermeabilização). Grupo 2B: betumes duros e de destilação direta. Poeira de carvão mineral: Grupo 3.',
     linach: 'Grupo 1 (breu e destilação de alcatrão de hulha, produção de coque, gaseificação de carvão, fuligem, óleos minerais não tratados ou pouco tratados, óleos de xisto, benzo[a]pireno); Grupo 2A (betumes oxidados); Grupo 2B (betumes duros e de destilação direta)',
