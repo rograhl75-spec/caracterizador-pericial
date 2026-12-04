@@ -32,7 +32,7 @@
    "https://www.gov.br/trabalho-e-emprego/pt-br/assuntos/inspecao-do-trabalho/seguranca-e-saude-no-trabalho/sst-portarias/2020/portaria_seprt_6-735_-altera_a_nr_09.pdf"
   ],
   "falhas": 0,
-  "ok": "2026-12-03"
+  "ok": "2026-12-04"
  },
  "nr01": {
   "links": [
@@ -60,7 +60,7 @@
    "https://www.gov.br/trabalho-e-emprego/pt-br/assuntos/inspecao-do-trabalho/seguranca-e-saude-no-trabalho/sst-portarias/2025/portaria-mte-no-765-prorroga-inicio-de-vigencia-cap-1-5-da-nr-01.pdf"
   ],
   "falhas": 0,
-  "ok": "2026-12-03"
+  "ok": "2026-12-04"
  },
  "nr10": {
   "links": [
@@ -77,7 +77,7 @@
    "https://www.gov.br/trabalho-e-emprego/pt-br/assuntos/inspecao-do-trabalho/seguranca-e-saude-no-trabalho/sst-portarias/2026-1/portaria-mte-no-737-nova-nr-10.pdf"
   ],
   "falhas": 0,
-  "ok": "2026-12-03"
+  "ok": "2026-12-04"
  },
  "nr15": {
   "links": [
@@ -117,7 +117,7 @@
    "https://www.gov.br/trabalho-e-emprego/pt-br/assuntos/inspecao-do-trabalho/seguranca-e-saude-no-trabalho/sst-portarias/2021/portaria-mtp-no-426-anexos-i-vibracao-e-iii-calor-da-nr-09.pdf"
   ],
   "falhas": 0,
-  "ok": "2026-12-03"
+  "ok": "2026-12-04"
  },
  "nr16": {
   "links": [
@@ -148,7 +148,7 @@
    "https://www.gov.br/trabalho-e-emprego/pt-br/assuntos/inspecao-do-trabalho/seguranca-e-saude-no-trabalho/sst-portarias/2018/portaria_sit_787_-estrutura_e_interpretacao_de_nrs-_atualizada_2019.pdf"
   ],
   "falhas": 0,
-  "ok": "2026-12-03"
+  "ok": "2026-12-04"
  },
  "nho": {
   "links": [
@@ -167,7 +167,7 @@
    "https://www.gov.br/fundacentro/search"
   ],
   "falhas": 0,
-  "ok": "2026-12-03"
+  "ok": "2026-12-04"
  },
  "in128": {
   "links": [
@@ -208,7 +208,7 @@
    "https://www.gov.br/inss/pt-br/centrais-de-conteudo/legislacao/instrucao-normativa/2026/instrucao-normativa-pres-inss-no-215-de-15-de-outubro-de-2026"
   ],
   "falhas": 0,
-  "ok": "2026-12-03"
+  "ok": "2026-12-04"
  },
  "sst": {
   "links": [
@@ -220,22 +220,22 @@
    "https://www.gov.br/trabalho-e-emprego/pt-br/assuntos/inspecao-do-trabalho/seguranca-e-saude-no-trabalho/sst-portarias/2026-1/portaria-mte-no-737-nova-nr-10.pdf"
   ],
   "falhas": 0,
-  "ok": "2026-12-03"
+  "ok": "2026-12-04"
  },
  "ec103": {
   "hash": "1e69fa2d87ff8155d5db9e423d46d0bca400616e84b06f8d0ec7507cc32bd8fd",
   "falhas": 0,
-  "ok": "2026-12-03"
+  "ok": "2026-12-04"
  },
  "lei8213": {
   "hash": "a9c7f79d083e13cb9bbc546ee6849ed92f1949e3fd96f4d1a9a15a1d2b9ae7a4",
   "falhas": 0,
-  "ok": "2026-12-03"
+  "ok": "2026-12-04"
  },
  "d3048": {
   "hash": "97a0e09e8c1e19df09e034f8c07caf8e68582b7365818cf4435587d6ff0ab033",
   "falhas": 0,
-  "ok": "2026-12-03"
+  "ok": "2026-12-04"
  },
  "dou": {
   "links": [
@@ -247,8 +247,8 @@
    "https://www.in.gov.br/web/dou/-/portaria-srsul/inss-n-238-de-26-de-outubro-de-2026-740940658",
    "https://www.in.gov.br/web/dou/-/resolucao-n-246-de-22-de-outubro-de-2026-741114023"
   ],
-  "falhas": 16,
+  "falhas": 17,
   "ok": "2026-11-26",
-  "erro": "formato da busca do DOU mudou"
+  "erro": "HTTP 502"
  }
 }
